@@ -12,6 +12,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import { Color } from "@tiptap/extension-color";
 import { TextStyle } from "@tiptap/extension-text-style";
 import YoutubeExtension from "@tiptap/extension-youtube";
+import { TableKit } from "@tiptap/extension-table";
 import slugify from "slugify";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
@@ -109,6 +110,8 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
           class: "rounded-none border border-border-glass max-w-full h-auto my-6",
         },
       }),
+      // Without this, pasted tables were flattened into a single paragraph
+      TableKit,
     ],
     content: "",
     immediatelyRender: false,
@@ -247,8 +250,9 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
     }
 
     setIsDirty(false);
+    // No router.refresh() here: savePost already revalidates /admin/posts, and refreshing while the
+    // sidebar's metrics action (fired by runAction) is in flight cancels this navigation.
     router.push("/admin/posts");
-    router.refresh();
   }
 
   async function generateSummary() {

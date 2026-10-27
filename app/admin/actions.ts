@@ -4,11 +4,13 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import slugify from "slugify";
 import bcrypt from "bcryptjs";
 import { generateTID } from "@/lib/tid";
 import { resend } from "@/lib/resend";
 import { TIDWelcomeEmail } from "@/components/emails/TIDWelcomeEmail";
+import { changedPaths, submitToIndexNow } from "@/lib/indexnow";
 
 /**
  * Result of a mutating server action.
@@ -28,6 +30,11 @@ function isUniqueViolation(err: unknown): boolean {
 async function hasAdminSession(): Promise<boolean> {
   const session = await getServerSession(authOptions);
   return Boolean(session?.user);
+}
+
+/** Tell IndexNow search engines (Bing, …) about changed public pages once the response has been sent. */
+function notifySearchEngines(paths: string[]) {
+  if (paths.length > 0) after(() => submitToIndexNow(paths));
 }
 
 async function getAdminUser() {
@@ -86,10 +93,12 @@ export async function getPostCategories(): Promise<string[]> {
 export async function togglePublishStatus(id: string, currentStatus: boolean): Promise<ActionResult> {
   if (!(await hasAdminSession())) return { ok: false, error: SESSION_EXPIRED };
 
+  let post;
   try {
-    await prisma.post.update({
+    post = await prisma.post.update({
       where: { id },
       data: { published: !currentStatus },
+      select: { slug: true, published: true },
     });
   } catch (err) {
     console.error("togglePublishStatus failed:", err);
@@ -99,15 +108,18 @@ export async function togglePublishStatus(id: string, currentStatus: boolean): P
   revalidatePath("/admin");
   revalidatePath("/admin/posts");
   revalidatePath("/blog");
+  notifySearchEngines(changedPaths("/blog", { slug: post.slug, published: !post.published }, post));
   return { ok: true, data: null };
 }
 
 export async function deletePost(id: string): Promise<ActionResult> {
   if (!(await hasAdminSession())) return { ok: false, error: SESSION_EXPIRED };
 
+  let deleted;
   try {
-    await prisma.post.delete({
+    deleted = await prisma.post.delete({
       where: { id },
+      select: { slug: true, published: true },
     });
   } catch (err) {
     console.error("deletePost failed:", err);
@@ -117,6 +129,7 @@ export async function deletePost(id: string): Promise<ActionResult> {
   revalidatePath("/admin");
   revalidatePath("/admin/posts");
   revalidatePath("/blog");
+  notifySearchEngines(changedPaths("/blog", deleted, null));
   return { ok: true, data: null };
 }
 
@@ -157,6 +170,7 @@ export async function savePost(data: {
   }
 
   let savedPost;
+  let before: { slug: string; published: boolean } | null = null;
 
   try {
     if (data.id === "new") {
@@ -173,6 +187,7 @@ export async function savePost(data: {
         },
       });
     } else {
+      before = await prisma.post.findUnique({ where: { id: data.id }, select: { slug: true, published: true } });
       savedPost = await prisma.post.update({
         where: { id: data.id },
         data: {
@@ -201,6 +216,7 @@ export async function savePost(data: {
   revalidatePath("/admin/posts");
   revalidatePath("/blog");
   revalidatePath(`/blog/${finalSlug}`);
+  notifySearchEngines(changedPaths("/blog", before, savedPost));
 
   return { ok: true, data: { id: savedPost.id, slug: savedPost.slug } };
 }
@@ -286,6 +302,7 @@ export async function saveJob(data: {
       : `https://${trimmedApply}`;
 
   let savedJob;
+  let before: { slug: string; published: boolean } | null = null;
 
   try {
     if (data.id === "new") {
@@ -305,6 +322,7 @@ export async function saveJob(data: {
         },
       });
     } else {
+      before = await prisma.job.findUnique({ where: { id: data.id }, select: { slug: true, published: true } });
       savedJob = await prisma.job.update({
         where: { id: data.id },
         data: {
@@ -336,6 +354,7 @@ export async function saveJob(data: {
   revalidatePath("/admin/jobs");
   revalidatePath("/jobs");
   revalidatePath(`/jobs/${finalSlug}`);
+  notifySearchEngines(changedPaths("/jobs", before, savedJob));
 
   return { ok: true, data: { id: savedJob.id, slug: savedJob.slug } };
 }
@@ -343,9 +362,11 @@ export async function saveJob(data: {
 export async function deleteJob(id: string): Promise<ActionResult> {
   if (!(await hasAdminSession())) return { ok: false, error: SESSION_EXPIRED };
 
+  let deleted;
   try {
-    await prisma.job.delete({
+    deleted = await prisma.job.delete({
       where: { id },
+      select: { slug: true, published: true },
     });
   } catch (err) {
     console.error("deleteJob failed:", err);
@@ -355,16 +376,19 @@ export async function deleteJob(id: string): Promise<ActionResult> {
   revalidatePath("/admin");
   revalidatePath("/admin/jobs");
   revalidatePath("/jobs");
+  notifySearchEngines(changedPaths("/jobs", deleted, null));
   return { ok: true, data: null };
 }
 
 export async function toggleJobPublish(id: string, currentStatus: boolean): Promise<ActionResult> {
   if (!(await hasAdminSession())) return { ok: false, error: SESSION_EXPIRED };
 
+  let job;
   try {
-    await prisma.job.update({
+    job = await prisma.job.update({
       where: { id },
       data: { published: !currentStatus },
+      select: { slug: true, published: true },
     });
   } catch (err) {
     console.error("toggleJobPublish failed:", err);
@@ -374,6 +398,7 @@ export async function toggleJobPublish(id: string, currentStatus: boolean): Prom
   revalidatePath("/admin");
   revalidatePath("/admin/jobs");
   revalidatePath("/jobs");
+  notifySearchEngines(changedPaths("/jobs", { slug: job.slug, published: !job.published }, job));
   return { ok: true, data: null };
 }
 

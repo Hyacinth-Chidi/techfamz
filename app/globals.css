@@ -263,6 +263,39 @@
     font-style: normal;
     font-weight: 400;
   }
+
+  /* Tables: a wide table scrolls sideways inside the article instead of widening the page */
+  .article table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+
+  .article th,
+  .article td {
+    min-width: 6em;
+    padding: 0.5em 0.75em;
+    border: 1px solid var(--border-glass-hover);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .article th {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .article :where(th, td) > p {
+    margin: 0;
+  }
+
+  /* Cells selected by dragging across them in the editor */
+  .article .selectedCell {
+    background: var(--accent-blue-glow-soft);
+  }
 }
 
 @layer base {

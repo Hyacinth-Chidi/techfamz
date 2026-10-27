@@ -10,6 +10,10 @@ import {
   AlignLeft,
   AlignRight,
   Baseline,
+  BetweenHorizontalEnd,
+  BetweenHorizontalStart,
+  BetweenVerticalEnd,
+  BetweenVerticalStart,
   Bold,
   Heading1,
   Heading2,
@@ -21,10 +25,13 @@ import {
   ListOrdered,
   LoaderCircle,
   MousePointerClick,
+  PanelTop,
   Quote,
   Redo2,
   SquareCode,
   Strikethrough,
+  Table as TableIcon,
+  Trash2,
   Underline as UnderlineIcon,
   Undo2,
   Unlink,
@@ -35,8 +42,10 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { adminInputClass, adminLabelClass } from "@/components/admin/AdminUI";
@@ -77,6 +86,7 @@ export function EditorToolbar({ editor, className }: { editor: Editor; className
       orderedList: e.isActive("orderedList"),
       blockquote: e.isActive("blockquote"),
       codeBlock: e.isActive("codeBlock"),
+      table: e.isActive("table"),
     }),
   });
 
@@ -133,6 +143,7 @@ export function EditorToolbar({ editor, className }: { editor: Editor; className
       />
       <ToolButton label="Quote" icon={Quote} pressed={state.blockquote} onClick={() => chain().toggleBlockquote().run()} />
       <ToolButton label="Code block" icon={SquareCode} pressed={state.codeBlock} onClick={() => chain().toggleCodeBlock().run()} />
+      <TableControl editor={editor} inTable={state.table} />
       <Divider />
 
       <ImageControl editor={editor} />
@@ -314,6 +325,60 @@ function AlignControl({ editor, align }: { editor: Editor; align: Align }) {
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function TableControl({ editor, inTable }: { editor: Editor; inTable: boolean }) {
+  const chain = () => editor.chain().focus();
+  // Row and column commands only apply with the cursor inside a table
+  const editItems: { label: string; icon: LucideIcon; run: () => boolean }[] = [
+    { label: "Add row above", icon: BetweenHorizontalStart, run: () => chain().addRowBefore().run() },
+    { label: "Add row below", icon: BetweenHorizontalEnd, run: () => chain().addRowAfter().run() },
+    { label: "Add column left", icon: BetweenVerticalStart, run: () => chain().addColumnBefore().run() },
+    { label: "Add column right", icon: BetweenVerticalEnd, run: () => chain().addColumnAfter().run() },
+    { label: "Toggle header row", icon: PanelTop, run: () => chain().toggleHeaderRow().run() },
+  ];
+  const deleteItems: { label: string; run: () => boolean }[] = [
+    { label: "Delete row", run: () => chain().deleteRow().run() },
+    { label: "Delete column", run: () => chain().deleteColumn().run() },
+    { label: "Delete table", run: () => chain().deleteTable().run() },
+  ];
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <ToolButton label="Table" icon={TableIcon} active={inTable} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        className="w-48"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          editor.commands.focus();
+        }}
+      >
+        <DropdownMenuItem
+          disabled={inTable}
+          onSelect={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+        >
+          <TableIcon size={14} aria-hidden="true" />
+          Insert table
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        {editItems.map(({ label, icon: Icon, run }) => (
+          <DropdownMenuItem key={label} disabled={!inTable} onSelect={run}>
+            <Icon size={14} aria-hidden="true" />
+            {label}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        {deleteItems.map(({ label, run }) => (
+          <DropdownMenuItem key={label} variant="destructive" disabled={!inTable} onSelect={run}>
+            <Trash2 size={14} aria-hidden="true" />
+            {label}
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );

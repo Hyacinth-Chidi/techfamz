@@ -67,6 +67,8 @@ The admin editors (`app/admin/(shell)/editor/[id]` for posts and `jobs/editor/[i
 
 The allowlist only permits the `text-align` style, so text colours from the `Color` extension and the inline styles of `components/editor/CustomButtonExtension.ts` are removed on the public pages. When you add an editor feature, update the allowlist in `app/(site)/blog/[slug]/page.tsx` (and in `jobs/[slug]` if it applies) to match.
 
+Tables come from `TableKit` (`@tiptap/extension-table`) in the post editor only; the job editor has no tables. The blog allowlist keeps `colspan` and `rowspan` on `th` and `td`, and `.article` in `globals.css` styles tables so a wide one scrolls sideways inside the article. Keep `@tiptap/extension-table` on the same version as `@tiptap/core`: a plain `npm install` of the latest version also upgrades core and pm.
+
 ### TID flow
 
 1. `app/(site)/identity/claim` (client form) sends `POST /api/tid`.
@@ -88,7 +90,14 @@ Admins can also create developers with `createDeveloperAdmin`, which repeats the
 - **Per-page metadata**: the `metadata` exports and `generateMetadata` functions in `app/(site)/**` pages and layouts, including `alternates.canonical`. Blog posts and job listings build their titles, descriptions, Open Graph/Twitter tags, and canonical URLs from database fields. `/tid/[tid]` builds profile metadata.
 - **Structured data**: `BlogPosting` JSON-LD in `blog/[slug]` and `JobPosting` JSON-LD in `jobs/[slug]`.
 - **Generated files**: `app/sitemap.ts` (static routes plus published posts and jobs, read from the database), `app/robots.ts` (disallows `/admin`), `app/manifest.ts`, and `app/not-found.tsx` (`noindex`).
-- **Static files** in `public/`: `og-image.png`, `logo.png`, `favicon.ico`, and `app-ads.txt`.
+  - The sitemap uses `dynamic = "force-dynamic"`. Without it, Next.js renders it once at deploy time and new posts never appear (that happened until October 2026).
+  - `lastModified` must be accurate, because Google and Bing ignore lastmod they can't trust. The static routes have none; `/blog` and `/jobs` take their newest published item's `updatedAt`; each post or job uses its own `updatedAt`.
+- **Static files** in `public/`: `og-image.png`, `logo.png`, `favicon.ico`, `app-ads.txt`, and the IndexNow key file `7ce0815f36dae623ac7ec3b02c43e1d3.txt`.
+- **IndexNow** (`lib/indexnow.ts`) tells Bing, Yandex and the other IndexNow engines when a public post or job page is added, changed or removed. Google doesn't use it.
+  - The post and job actions in `app/admin/actions.ts` (save, publish toggle, delete) call `notifySearchEngines(changedPaths(...))`, which submits through `after()` so saving isn't slowed. Any new action that changes a public post or job page must do the same.
+  - It only sends when `VERCEL_ENV === "production"`, so local runs and preview deploys submit nothing. Submissions show up in Bing Webmaster Tools under IndexNow.
+  - The key is public by design. `INDEXNOW_KEY` and the key file in `public/` must match; if the key changes, rename the file too.
+  - Submit only real changes. Don't bulk-submit old URLs, and don't submit on page views.
 - **URLs**: the canonical host is `https://www.techfamz.com`, written directly into several files. Keep URL paths and slugs stable: `/blog/[slug]`, `/jobs/[slug]`, `/tid/[tid]`, `/identity`, `/identity/claim`, `/about`, and `/partners`.
 
 When you change UI:
@@ -157,8 +166,9 @@ The owner's direction: **clean, normal, content-first design, where nothing may 
 
 - In production builds, Next.js replaces the message of an `Error` thrown inside a server action with a generic one. That is why admin mutations return `ActionResult` (see "Admin conventions"). Never show `err.message` from a thrown server-action error to the user.
 - API routes that serve admin data or spend paid quota check the admin session with `getToken`: `GET /api/comments?admin=1`, `POST /api/generate-summary`, and `POST /api/upload`. Any new route of that kind needs the same check, because `proxy.ts` does not cover `/api/*`.- Public URLs in `/tid/[tid]` and in the welcome email are built from `NEXTAUTH_URL`.
+- The Turbopack dev server can keep serving an old compiled `globals.css` after the file changes, even across restarts. If a CSS change doesn't show up in `npm run dev`, stop the server and delete `.next/dev`.
 - `generated/` is listed in `.gitignore` but its files are already committed. `lint_output*.txt` files are stale output from an old lint run. The README describes an older folder layout.
 - Lists that are duplicated in several files and must be kept in sync: post categories (`app/admin/actions.ts` and the post editor) and TID roles (`app/api/tid/route.ts` and the claim page).
 - `components/sections/{TIDSection,PartnersSection,LegalSection,VisionSection}.tsx` are not imported anywhere, and they still use effect classes that have since been removed.
-- `POST /api/views` increments `Post.views`, which also updates `updatedAt`, which feeds `dateModified` in the JSON-LD and `lastmod` in the sitemap. Every real visit therefore changes a post's "last modified" date. When testing in a browser against the real database, block `/api/views` so test visits are not counted and the post's date does not change.
+- `POST /api/views` increments `Post.views` with raw SQL on purpose: `prisma.post.update()` would bump `updatedAt`, which feeds `dateModified` in the JSON-LD and `lastmod` in the sitemap. Keep it that way. When testing in a browser against the real database, still block `/api/views` so test visits are not counted.
 - Copy must describe what the system actually does. TIDs are random IDs, not hashes; nothing is encrypted or "cryptographically" verified; skills are self-reported. What is true: the public `/tid/[tid]` page and its QR code let anyone confirm that a TID exists.

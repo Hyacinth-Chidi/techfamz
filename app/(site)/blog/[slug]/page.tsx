@@ -227,6 +227,8 @@ async function PostDetail({ slug }: { slug: string }) {
                 a: ["href", "target", "rel", "class"],
                 img: ["src", "alt", "class", "width", "height"],
                 iframe: ["src", "width", "height", "allowfullscreen", "allow", "frameborder", "title", "class", "style", "data-youtube-video"],
+                th: ["colspan", "rowspan"],
+                td: ["colspan", "rowspan"],
                 "*": ["class", "style"],
               },
               allowedStyles: {
