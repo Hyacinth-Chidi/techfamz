@@ -143,10 +143,13 @@ Overview (drafts, keys, models) | Topics and sources | Schedule | Humanizer | Hi
 
 **Which sites may be used (my call).** The writer only uses sites that do not forbid it. A site is left out if its terms or robots.txt forbid scraping or AI use, or if it blocks well-known AI bots by name. That rules out BBC, Al Jazeera, DW, France 24, NPR, TechCrunch, The Verge, Ars Technica and The Register. If the owner adds such a site, the page shows a warning before saving.
 
-**Starting feeds** (loading and robots.txt checked on 23 December from the owner's PC). Before launch, read each site's full terms and retest from the VPS.
-- AI: The Decoder, AWS Machine Learning, OpenAI, Google AI, DeepMind, Hugging Face, NVIDIA, MIT News.
-- Tech: TechCabal, Disrupt Africa, Cloudflare, GitHub Blog, and Hacker News for spotting stories (the rule applies to the pages it links to).
-- Global: UN News and Global Voices. Both welcome reuse with credit, but together they gave only about 5 stories in 24 hours. More global sources that pass the rule should be found during the build. Until then, expect fewer global articles.
+**Starting feeds** (loading, robots.txt and written terms checked on 23 December from the owner's PC; retest from the VPS). The full lists, and the sites left out with the reason, are in `lib/writer/config.ts`.
+- AI: SiliconANGLE AI, OpenAI, Google AI, Google DeepMind, Google Research, Hugging Face, Mistral, MIT News. 10 stories in 24 hours.
+- Tech: TechCabal, Condia, Disrupt Africa, The Hacker News, InfoQ, EFF, Krebs on Security. 28 stories.
+- Global: UN Press, Global Voices, Mongabay, Channels TV, Premium Times, NASA, UK Foreign Office. 66 stories.
+- Search only: The Decoder and UN News, whose rules close their feeds to robots but not their stories.
+- Dropped from the first list after reading their terms: AWS, NVIDIA, Hacker News, Cloudflare and GitHub.
+- OpenAI is a judgment call: its terms forbid extracting data from its services by program, but it publishes this feed for others to read and its robots.txt allows it. The owner decides.
 
 ## The publish date
 

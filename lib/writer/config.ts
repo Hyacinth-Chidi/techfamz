@@ -29,42 +29,58 @@ export type DefaultTopic = {
   feeds: { name: string; url: string }[];
 };
 
-/** Only sites whose robots.txt and terms do not forbid AI use. See scripts/check-sources.mts. */
+/**
+ * Only sites whose robots.txt and written terms do not forbid robots or AI. Checked on 23 December
+ * 2026 with scripts/check-sources.mts and by reading each site's terms of use.
+ *
+ * Left out because of their rules: BBC, Al Jazeera, DW, France 24, TechCrunch, The Verge, Ars
+ * Technica (they shut out AI robots); NVIDIA, AWS, Apple, Hacker News, KDnuggets, WeeTracker (their
+ * terms forbid robots); Cloudflare, Phys.org, Meta, GitHub (their terms limit AI or automated use);
+ * Punch, Africanews, ProPublica (their terms forbid rewriting or automated use).
+ * The Decoder and UN News close only their feeds to robots, so they are search sites here.
+ */
 export const DEFAULT_TOPICS: DefaultTopic[] = [
   {
     name: "AI",
     postCategory: "Ai",
-    searchSites: ["the-decoder.com", "openai.com", "blog.google", "deepmind.google", "huggingface.co", "blogs.nvidia.com", "news.mit.edu", "aws.amazon.com"],
+    searchSites: ["the-decoder.com", "siliconangle.com", "openai.com", "blog.google", "deepmind.google", "research.google", "huggingface.co", "mistral.ai", "news.mit.edu", "infoq.com"],
     feeds: [
-      { name: "The Decoder", url: "https://the-decoder.com/feed/" },
-      { name: "AWS Machine Learning", url: "https://aws.amazon.com/blogs/machine-learning/feed/" },
+      { name: "SiliconANGLE AI", url: "https://siliconangle.com/category/ai/feed/" },
       { name: "OpenAI", url: "https://openai.com/news/rss.xml" },
       { name: "Google AI", url: "https://blog.google/technology/ai/rss/" },
       { name: "Google DeepMind", url: "https://deepmind.google/blog/rss.xml" },
+      { name: "Google Research", url: "https://research.google/blog/rss/" },
       { name: "Hugging Face", url: "https://huggingface.co/blog/feed.xml" },
-      { name: "NVIDIA", url: "https://blogs.nvidia.com/feed/" },
+      { name: "Mistral", url: "https://mistral.ai/rss.xml" },
       { name: "MIT News", url: "https://news.mit.edu/rss/topic/artificial-intelligence2" },
     ],
   },
   {
     name: "Tech updates",
     postCategory: "Tech News",
-    searchSites: ["techcabal.com", "disrupt-africa.com", "blog.cloudflare.com", "github.blog"],
+    searchSites: ["techcabal.com", "thecondia.com", "disruptafrica.com", "thehackernews.com", "infoq.com", "eff.org", "krebsonsecurity.com", "siliconangle.com"],
     feeds: [
       { name: "TechCabal", url: "https://techcabal.com/feed/" },
-      { name: "Disrupt Africa", url: "https://disrupt-africa.com/feed/" },
-      { name: "Cloudflare", url: "https://blog.cloudflare.com/rss/" },
-      { name: "GitHub Blog", url: "https://github.blog/feed/" },
-      { name: "Hacker News", url: "https://news.ycombinator.com/rss" },
+      { name: "Condia", url: "https://thecondia.com/rss/" },
+      { name: "Disrupt Africa", url: "https://disruptafrica.com/feed/" },
+      { name: "The Hacker News", url: "https://feeds.feedburner.com/TheHackersNews" },
+      { name: "InfoQ", url: "https://feed.infoq.com/" },
+      { name: "EFF", url: "https://www.eff.org/rss/updates.xml" },
+      { name: "Krebs on Security", url: "https://krebsonsecurity.com/feed/" },
     ],
   },
   {
     name: "Global news",
     postCategory: "News",
-    searchSites: ["news.un.org", "globalvoices.org"],
+    searchSites: ["news.un.org", "press.un.org", "globalvoices.org", "news.mongabay.com", "channelstv.com", "premiumtimesng.com", "nasa.gov", "gov.uk"],
     feeds: [
-      { name: "UN News", url: "https://news.un.org/feed/subscribe/en/news/all/rss.xml" },
+      { name: "UN Press", url: "https://press.un.org/en/rss.xml" },
       { name: "Global Voices", url: "https://globalvoices.org/feed/" },
+      { name: "Mongabay", url: "https://news.mongabay.com/feed/" },
+      { name: "Channels TV", url: "https://www.channelstv.com/feed/" },
+      { name: "Premium Times", url: "https://www.premiumtimesng.com/feed" },
+      { name: "NASA", url: "https://www.nasa.gov/news-release/feed/" },
+      { name: "UK Foreign Office", url: "https://www.gov.uk/government/organisations/foreign-commonwealth-development-office.atom" },
     ],
   },
 ];
