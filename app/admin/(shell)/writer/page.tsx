@@ -1,4 +1,4 @@
-import { getWriterOverview } from "@/app/admin/writer-actions";
+import { getWriterDetails, getWriterOverview } from "@/app/admin/writer-actions";
 import WriterClient from "./WriterClient";
 
 export const metadata = {
@@ -8,6 +8,6 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AdminWriterPage() {
-  const overview = await getWriterOverview();
-  return <WriterClient overview={overview} />;
+  const [overview, details] = await Promise.all([getWriterOverview(), getWriterDetails()]);
+  return <WriterClient overview={overview} details={details} />;
 }

@@ -5,11 +5,14 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { checkFeed, checkWebsite, type FeedCheck } from "@/lib/writer/check-source";
+import { DEFAULT_GUIDE } from "@/lib/writer/guide";
 import { listModels } from "@/lib/writer/models";
 import type { ModelInfo } from "@/lib/writer/openrouter";
 import { finishRun, startManualRun } from "@/lib/writer/run";
 import { nextSession, sessionLabel } from "@/lib/writer/schedule";
 import { decryptSecret, encryptSecret } from "@/lib/writer/secrets";
+import { feedAddress, readSites, scheduleProblem } from "@/lib/writer/settings-input";
 import { ensureDefaults, OPEN_SESSIONS, SESSIONS } from "@/lib/writer/store";
 import type { ActionResult } from "./actions";
 
@@ -22,6 +25,8 @@ const SESSION_EXPIRED = "Your session has expired. Please sign in again.";
 const FAILED = "Something went wrong. Please try again.";
 const MAX_BACKUPS = 2;
 const PAGE = "/admin/writer";
+
+const isDuplicate = (error: unknown) => (error as { code?: string } | null)?.code === "P2002";
 
 async function isAdmin(): Promise<boolean> {
   const session = await getServerSession(authOptions);
@@ -132,11 +137,18 @@ async function missingSetup(): Promise<string | null> {
   return null;
 }
 
-export async function setWriterEnabled(on: boolean): Promise<ActionResult> {
+/** `browserZone` becomes the time zone the first time, unless the owner has already chosen one. */
+export async function setWriterEnabled(on: boolean, browserZone: string): Promise<ActionResult> {
   return change(async () => {
     const missing = on ? await missingSetup() : null;
     if (missing) return { ok: false, error: missing };
-    await prisma.writerSettings.update({ where: { id: "default" }, data: on ? { enabled: true, enabledAt: new Date() } : { enabled: false } });
+    const settings = await ensureDefaults();
+    const firstTime = !settings.enabledAt && settings.timeZone === "UTC";
+    const zoneIsFine = !scheduleProblem({ hours: [7], timeZone: browserZone, maxWaiting: 9 });
+    await prisma.writerSettings.update({
+      where: { id: "default" },
+      data: on ? { enabled: true, enabledAt: new Date(), ...(firstTime && zoneIsFine && { timeZone: browserZone }) } : { enabled: false },
+    });
     return done;
   });
 }
@@ -253,6 +265,182 @@ export async function setWriterSearch(on: boolean): Promise<ActionResult> {
   return change(async () => {
     await ensureDefaults();
     await prisma.writerSettings.update({ where: { id: "default" }, data: { searchEnabled: on } });
+    return done;
+  });
+}
+
+/* ─── Topics and sources ─── */
+
+const HISTORY_ROWS = 50;
+
+/** Everything the other tabs show. */
+export async function getWriterDetails() {
+  if (!(await isAdmin())) throw new Error("Unauthorized");
+  const settings = await ensureDefaults();
+  const [topics, runs, posts] = await Promise.all([
+    prisma.writerTopic.findMany({ orderBy: { position: "asc" }, include: { sources: { orderBy: { name: "asc" } } } }),
+    prisma.writerRun.findMany({
+      orderBy: { startedAt: "desc" },
+      take: HISTORY_ROWS,
+      select: {
+        id: true, slot: true, trigger: true, status: true, step: true, note: true, storyTitle: true, voice: true, modelsUsed: true,
+        requests: true, costUsd: true, startedAt: true, post: { select: { id: true, title: true, published: true } },
+      },
+    }),
+    prisma.post.findMany({ where: { category: { not: null } }, select: { category: true }, distinct: ["category"] }),
+  ]);
+  const when = new Intl.DateTimeFormat("en-GB", { timeZone: settings.timeZone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+  return {
+    topics: topics.map((t) => ({
+      id: t.id,
+      name: t.name,
+      postCategory: t.postCategory,
+      enabled: t.enabled,
+      searchSites: t.searchSites,
+      sources: t.sources.map((s) => ({ id: s.id, name: s.name, feedUrl: s.feedUrl, enabled: s.enabled, read: s.lastOkAt !== null, failures: s.failures, lastError: s.lastError })),
+    })),
+    categories: [...new Set(posts.flatMap((p) => p.category?.trim() || []))].sort(),
+    schedule: { hours: settings.sessionHours, timeZone: settings.timeZone, maxWaiting: settings.maxWaitingDrafts, isNew: !settings.enabledAt && settings.timeZone === "UTC" },
+    guide: { text: settings.humanizerGuide ?? DEFAULT_GUIDE, isDefault: settings.humanizerGuide === null },
+    history: runs.map((r) => ({
+      id: r.id,
+      when: when.format(r.startedAt),
+      session: r.trigger === "humanize" ? "Humanize" : r.trigger === "manual" ? "Write now" : sessionLabel(Number(r.slot.split("#")[1])),
+      status: r.status,
+      step: r.step,
+      note: r.note,
+      story: r.post?.title ?? r.storyTitle,
+      post: r.post && { id: r.post.id, published: r.post.published },
+      voice: r.voice,
+      models: r.modelsUsed,
+      requests: r.requests,
+      costUsd: r.costUsd,
+    })),
+  };
+}
+
+/**
+ * Saves a topic. When a newly added search site has rules against AI, nothing is saved and the
+ * rules come back, until the owner has read them and accepts.
+ */
+export async function saveWriterTopic(
+  topic: { id: string | null; name: string; postCategory: string; searchSites: string },
+  accepted: boolean
+): Promise<ActionResult<{ rules: { site: string; lines: string[] }[] }>> {
+  return change(async () => {
+    const name = topic.name.trim().slice(0, 60);
+    const postCategory = topic.postCategory.trim().slice(0, 60);
+    if (!name) return { ok: false, error: "Give the topic a name." };
+    if (!postCategory) return { ok: false, error: "Choose the blog category its articles go to." };
+    const { sites, wrong } = readSites(topic.searchSites);
+    if (wrong.length > 0) return { ok: false, error: `This is not a website name: ${wrong[0].slice(0, 80)}` };
+    if (sites.length > 30) return { ok: false, error: "A topic can have up to 30 search sites." };
+
+    const before = topic.id ? await prisma.writerTopic.findUnique({ where: { id: topic.id } }) : null;
+    if (topic.id && !before) return { ok: false, error: "This topic no longer exists." };
+    if (!accepted) {
+      const added = sites.filter((s) => !before?.searchSites.includes(s));
+      const checks = await Promise.all(added.map(async (site) => ({ site, check: await checkWebsite(site) })));
+      const failed = checks.find((c) => !c.check.ok)?.check;
+      if (failed && !failed.ok) return { ok: false, error: failed.error };
+      const rules = checks.flatMap(({ site, check }) => (check.ok && check.rules.length > 0 ? [{ site, lines: check.rules }] : []));
+      if (rules.length > 0) return { ok: true, data: { rules } };
+    }
+
+    const data = { name, postCategory, searchSites: sites };
+    try {
+      if (before) await prisma.writerTopic.update({ where: { id: before.id }, data });
+      else await prisma.writerTopic.create({ data: { ...data, position: await prisma.writerTopic.count() } });
+    } catch (error) {
+      if (isDuplicate(error)) return { ok: false, error: `There is already a topic called "${name}".` };
+      throw error;
+    }
+    return { ok: true, data: { rules: [] } };
+  });
+}
+
+export async function setWriterTopicEnabled(id: string, on: boolean): Promise<ActionResult> {
+  return change(async () => {
+    await prisma.writerTopic.updateMany({ where: { id }, data: { enabled: on } });
+    return done;
+  });
+}
+
+export async function deleteWriterTopic(id: string): Promise<ActionResult> {
+  return change(async () => {
+    await prisma.writerTopic.deleteMany({ where: { id } });
+    return done;
+  });
+}
+
+/** Reads a feed and its site's rules, without saving anything. */
+export async function checkWriterSource(feedUrl: string): Promise<ActionResult<Extract<FeedCheck, { ok: true }>>> {
+  if (!(await isAdmin())) return { ok: false, error: SESSION_EXPIRED };
+  const address = feedAddress(feedUrl);
+  if (!address) return { ok: false, error: "This is not a web address." };
+  const known = await prisma.writerSource.findUnique({ where: { feedUrl: address }, select: { topic: { select: { name: true } } } });
+  if (known) return { ok: false, error: `This feed is already in the topic "${known.topic.name}".` };
+  const check = await checkFeed(address);
+  return check.ok ? { ok: true, data: check } : check;
+}
+
+export async function addWriterSource(source: { topicId: string; name: string; feedUrl: string }, accepted: boolean): Promise<ActionResult> {
+  return change(async () => {
+    const feedUrl = feedAddress(source.feedUrl);
+    const name = source.name.trim().slice(0, 60);
+    if (!feedUrl) return { ok: false, error: "This is not a web address." };
+    if (!name) return { ok: false, error: "Give the feed a name." };
+    if (!accepted) {
+      const check = await checkFeed(feedUrl);
+      if (!check.ok) return check;
+      if (check.rules.length > 0) return { ok: false, error: "This site has rules against AI. Test the feed again to read them." };
+    }
+    try {
+      await prisma.writerSource.create({ data: { topicId: source.topicId, name, feedUrl } });
+    } catch (error) {
+      if (isDuplicate(error)) return { ok: false, error: "This feed is already on the list." };
+      throw error;
+    }
+    return done;
+  });
+}
+
+export async function setWriterSourceEnabled(id: string, on: boolean): Promise<ActionResult> {
+  return change(async () => {
+    // Switching a feed on again gives it a fresh start
+    await prisma.writerSource.updateMany({ where: { id }, data: { enabled: on, ...(on && { failures: 0, lastError: null }) } });
+    return done;
+  });
+}
+
+export async function deleteWriterSource(id: string): Promise<ActionResult> {
+  return change(async () => {
+    await prisma.writerSource.deleteMany({ where: { id } });
+    return done;
+  });
+}
+
+/* ─── Schedule and humanizer ─── */
+
+export async function saveWriterSchedule(hours: number[], timeZone: string, maxWaiting: number): Promise<ActionResult> {
+  return change(async () => {
+    const problem = scheduleProblem({ hours, timeZone, maxWaiting });
+    if (problem) return { ok: false, error: problem };
+    await ensureDefaults();
+    await prisma.writerSettings.update({ where: { id: "default" }, data: { sessionHours: [...hours].sort((a, b) => a - b), timeZone, maxWaitingDrafts: maxWaiting } });
+    return done;
+  });
+}
+
+/** Null restores the default guide. */
+export async function saveHumanizerGuide(text: string | null): Promise<ActionResult> {
+  return change(async () => {
+    const guide = text?.replaceAll("\r\n", "\n").trim() ?? null;
+    if (guide === "") return { ok: false, error: "The guide is empty. Write something, or restore the default." };
+    if (guide && guide.length > 12_000) return { ok: false, error: "The guide is too long. Keep it under 12,000 characters." };
+    await ensureDefaults();
+    await prisma.writerSettings.update({ where: { id: "default" }, data: { humanizerGuide: guide === DEFAULT_GUIDE.trim() ? null : guide } });
     return done;
   });
 }

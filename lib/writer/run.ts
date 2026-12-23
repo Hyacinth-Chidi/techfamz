@@ -1,6 +1,7 @@
 /** Runs the writer: collects headlines, starts sessions and takes them step by step. */
 import { randomUUID } from "node:crypto";
 import { prisma } from "../prisma.ts";
+import { FEED_LIMITS, fetchRobots, hostOf, mainSite } from "./check-source.ts";
 import { LIMITS } from "./config.ts";
 import { extractArticle } from "./extract.ts";
 import { parseFeed } from "./feeds.ts";
@@ -34,7 +35,7 @@ export async function collectHeadlines(): Promise<void> {
   for (const feed of feeds) {
     const now = new Date();
     try {
-      const page = await fetchPublic(feed.feedUrl, { maxBytes: 8_000_000 });
+      const page = await fetchPublic(feed.feedUrl, FEED_LIMITS);
       if (page.status !== 200) throw new Error(`The site answered with HTTP ${page.status}`);
       const oldest = now.getTime() - LIMITS.headlineDays * 24 * HOUR;
       const items = (await parseFeed(page.body, feed.feedUrl, now)).filter((h) => h.publishedAt.getTime() >= oldest);
@@ -50,21 +51,15 @@ export async function collectHeadlines(): Promise<void> {
 
 /* ─── What a step needs ─── */
 
-const hostOf = (address: string) => (URL.canParse(address) ? new URL(address).hostname : address).toLowerCase().replace(/^www\./, "");
-
 /** Reads pages that the site allows. The owner's own sites were checked when they were added. */
 function createPageReader(ownSites: string[]): Deps["readPage"] {
   const rules = new Map<string, string | null>();
 
   async function allowed(address: string): Promise<boolean> {
     const { origin, hostname, pathname, search } = new URL(address);
-    if (!rules.has(origin)) {
-      const answer = await fetchPublic(`${origin}/robots.txt`, { maxBytes: 600_000 }).catch(() => null);
-      // No robots.txt means no rules. A site in trouble cannot be asked, so it is left alone
-      const missing = answer !== null && answer.status >= 400 && answer.status < 500;
-      rules.set(origin, answer?.status === 200 ? answer.body : missing ? "" : null);
-    }
+    if (!rules.has(origin)) rules.set(origin, await fetchRobots(origin));
     const txt = rules.get(origin);
+    // A site whose rules cannot be read right now is left alone
     if (typeof txt !== "string") return false;
     const host = hostOf(hostname);
     return mayUse(readRobots(txt, pathname + search), ownSites.some((site) => host === site || host.endsWith(`.${site}`)));
@@ -101,10 +96,18 @@ export async function createWriterAi(needsSearch = false): Promise<Ai> {
   });
 }
 
+/** Websites the owner has added, as a search site or through a feed, after seeing their rules. */
+async function findOwnSites(): Promise<string[]> {
+  const topics = await prisma.writerTopic.findMany({
+    select: { searchSites: true, sources: { select: { feedUrl: true, headlines: { select: { url: true } } } } },
+  });
+  const feeds = topics.flatMap((t) => t.sources).flatMap((s) => [hostOf(s.feedUrl), mainSite(s.headlines.map((h) => h.url)) ?? []].flat());
+  return [...new Set([...topics.flatMap((t) => t.searchSites), ...feeds])];
+}
+
 async function createDeps(run: Run, collect: Collect): Promise<Deps> {
   const settings = await ensureDefaults();
-  const topics = await prisma.writerTopic.findMany({ select: { searchSites: true, sources: { select: { feedUrl: true } } } });
-  const ownSites = topics.flatMap((t) => [...t.searchSites, ...t.sources.map((s) => s.feedUrl)]).map(hostOf);
+  const ownSites = run.step === "research" ? await findOwnSites() : [];
   return {
     store: createStore(run.id, settings.timeZone),
     ai: await createWriterAi(run.step === "research"),

@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import type { ModelInfo } from "@/lib/writer/openrouter";
 import { newsAge, plural } from "./format";
 import ModelPicker from "./ModelPicker";
+import OnOff from "./OnOff";
 import type { WriterOverview } from "./WriterClient";
 
 const rowClass = "flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3";
@@ -294,22 +295,16 @@ function Models({ overview }: { overview: WriterOverview }) {
             </p>
             {searchEnabled && cannotSearch && <p className={warnClass}>None of your models can search the web, so sources come from your feeds only.</p>}
           </div>
-          <Button
-            variant="outline"
-            size="xs"
+          <OnOff
+            on={searchEnabled}
+            label="Web search"
             disabled={busy}
-            role="switch"
-            aria-checked={searchEnabled}
-            aria-label="Web search"
             onClick={async () => {
               setBusy(true);
               await runAction(setWriterSearch(!searchEnabled), searchEnabled ? "Web search is off" : "Web search is on");
               setBusy(false);
             }}
-          >
-            <span className={cn("h-1.5 w-1.5 rounded-full", searchEnabled ? "bg-emerald-500" : "bg-text-muted")} aria-hidden="true" />
-            {searchEnabled ? "On" : "Off"}
-          </Button>
+          />
         </li>
       </ul>
       <ModelPicker
