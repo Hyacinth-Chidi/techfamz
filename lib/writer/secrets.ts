@@ -28,3 +28,8 @@ export function decryptSecret(stored: string, key: string): string | null {
     return null;
   }
 }
+
+/** True when at least one stored key is ready and can still be read with `key`. */
+export function hasWorkingKey(keys: { status: string; encrypted: string }[], key: string): boolean {
+  return keys.some((k) => k.status === "ready" && decryptSecret(k.encrypted, key) !== null);
+}

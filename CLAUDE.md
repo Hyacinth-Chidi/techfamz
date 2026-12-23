@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Techfamz (www.techfamz.com) is the public site and admin CMS for an African developer ecosystem. It has four products: the marketing site, a blog, a job board, and **TID** (Techfamz Identity), which gives developers a verifiable ID such as `TF4K9XMR2` with a public card page at `/tid/[tid]`.
 
-Stack: Next.js 16 (App Router), React 19, TypeScript (strict), Prisma 7 on Neon Postgres (via the `@prisma/adapter-neon` driver adapter), NextAuth v4 (Credentials provider, JWT sessions), Tailwind CSS v4 with shadcn/ui (`radix-nova` style), Tiptap v3, Cloudinary, Resend, Google Gemini.
+Stack: Next.js 16 (App Router), React 19, TypeScript (strict), Prisma 7 on Neon Postgres (via the `@prisma/adapter-neon` driver adapter), NextAuth v4 (Credentials provider, JWT sessions), Tailwind CSS v4 with shadcn/ui (`radix-nova` style), Tiptap v3, Cloudinary, Resend, Google Gemini, OpenRouter (the AI writer). The server needs Node 22.12 or newer.
 
 ## Ground rules (from the project owner)
 
@@ -20,15 +20,27 @@ npm run dev          # dev server on http://localhost:3000
 npm run build        # prisma generate && next build
 npm run start        # serve the production build
 npm run lint         # eslint (flat config; ignores generated/**)
+npm test             # unit tests: node's own test runner on lib/**/*.test.ts
 npx tsc --noEmit     # type-check (no npm script for this)
 npx prisma generate  # regenerate the client into generated/client (also runs on postinstall)
 ```
 
-There is no test suite and no test runner. To verify a change, type-check, lint, and run the app.
+The tests cover `lib/writer/` and `lib/dashboard.ts`. Node runs the TypeScript files directly, so files they load import each other with relative paths that end in `.ts`, not with `@/`. Everything else has no tests: type-check, lint, and run the app. `npm run lint` reports 4 errors and 3 warnings in older code; a change should add none.
+
+Scripts in `scripts/`:
+
+```bash
+node scripts/check-packages.mjs                 # every installed package against OSV (malware and security holes)
+node scripts/compare-seo.mjs <baseA> <baseB>    # SEO tags of every sitemap page on two servers; run it after UI or package changes
+node scripts/check-sources.mts [feed ...]       # the AI writer's websites: do they answer, are they new, what do their rules say
+node scripts/require-test-db.mjs <command>      # runs a database command, and refuses when it would reach the live database
+```
+
+`overrides` in `package.json` replaces old versions deep inside other packages, to keep `npm audit` at 0. Try to remove an entry when its parent package is updated.
 
 There is no `prisma/migrations` directory, even though `prisma.config.ts` points to one, so the schema has not been managed with `prisma migrate`. Ask before running any command that changes the database, such as `prisma db push` or `prisma migrate`. `DATABASE_URL` points at the live Neon database.
 
-Environment variables (`.env`; `.env.example` lists most of them): `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `NEXT_PUBLIC_GA_ID`, and `GEMINI_API_KEY` (missing from `.env.example`).
+Environment variables (`.env`; `.env.example` lists most of them): `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `NEXT_PUBLIC_GA_ID`, `GEMINI_API_KEY`, and two for the AI writer: `WRITER_CRON_SECRET` (the password of the hourly call) and `WRITER_ENCRYPTION_KEY` (at least 32 characters; it encrypts the OpenRouter keys, so changing it means adding every key again). `.env.example` is git-ignored, so this list is the one to trust. A git-ignored `.env.local` wins over `.env`; use it to point `npm run dev` at a test database.
 
 ## Architecture
 
@@ -55,9 +67,9 @@ Environment variables (`.env`; `.env.example` lists most of them): `DATABASE_URL
 
 ### Data and server logic
 
-- Schema: `prisma/schema.prisma`. Models are `User` (admins), `Post`, `Comment` (cascades when its post is deleted), `Job`, and `Developer` (TID holders, with a `skills: String[]` field).
+- Schema: `prisma/schema.prisma`. Models are `User` (admins), `Post`, `Comment` (cascades when its post is deleted), `Job`, `Developer` (TID holders, with a `skills: String[]` field), and the AI writer's `WriterSettings`, `WriterKey`, `WriterTopic`, `WriterSource`, `WriterHeadline` and `WriterRun`. The writer's tables come from `prisma/sql/2026-12-ai-writer.sql`, which must run on a database before this code does: the dashboard and the Posts page read them.
 - Prisma generates its client into `generated/client`. Import it only through `lib/prisma.ts`, which sets up the Neon adapter and reuses one client across hot reloads in development.
-- All admin create, update, and delete logic lives in `app/admin/actions.ts`. These actions call `revalidatePath` for both the admin and public routes they affect.
+- All admin create, update, and delete logic lives in `app/admin/actions.ts` (the AI writer's is in `app/admin/writer-actions.ts`). These actions call `revalidatePath` for both the admin and public routes they affect.
 - Public reads are written as server components that query Prisma directly. Listing pages use `export const dynamic = "force-dynamic"` and wrap data loading in `<Suspense>` with skeleton fallbacks from `components/blog` and `components/jobs`.
 - API routes are for interactions from public client components: `tid` (create an identity), `tid/[tid]` (look one up), `comments`, and `views`. They are also used for admin features that need a plain endpoint: `upload` (Cloudinary) and `generate-summary` (Gemini).
 
@@ -68,6 +80,19 @@ The admin editors (`app/admin/(shell)/editor/[id]` for posts and `jobs/editor/[i
 The allowlist only permits the `text-align` style, so text colours from the `Color` extension and the inline styles of `components/editor/CustomButtonExtension.ts` are removed on the public pages. When you add an editor feature, update the allowlist in `app/(site)/blog/[slug]/page.tsx` (and in `jobs/[slug]` if it applies) to match.
 
 Tables come from `TableKit` (`@tiptap/extension-table`) in the post editor only; the job editor has no tables. The blog allowlist keeps `colspan` and `rowspan` on `th` and `td`, and `.article` in `globals.css` styles tables so a wide one scrolls sideways inside the article. Keep `@tiptap/extension-table` on the same version as `@tiptap/core`: a plain `npm install` of the latest version also upgrades core and pm.
+
+### AI writer
+
+`/admin/writer` runs a writer that finds a current story up to three times a day, reads several sources, writes one article through OpenRouter, and saves it as a **draft**. It never publishes. Design: `docs/superpowers/specs/2026-12-23-ai-blog-writer-design.md`.
+
+- **Start.** A scheduler on the server calls `POST /api/writer/tick` once an hour with `Authorization: Bearer $WRITER_CRON_SECRET`. It answers 202 at once and works in `after()`. `Write now` in the admin does the same for one article. Long AI jobs always run like this: the page starts them and looks for the result, and never waits for one request.
+- **Steps** (`lib/writer/pipeline.ts`): collect, pick, research, write, humanize, check, save. Each step's result is stored in `WriterRun`, so a stopped session continues where it was. The pipeline gets its database, AI and web access as arguments; `run.ts` supplies the real ones and the tests supply stand-ins.
+- **Which session is due** is decided in `schedule.ts` from the owner's hours and time zone. `WriterRun.slot` is unique, so two calls at once cannot write the same session twice.
+- **OpenRouter** (`openrouter.ts`): keys are used in the owner's order and the next one takes over when one has no credit, reached its limit or stopped working. Models are the owner's choice, with backups. Keys are encrypted in the database (`secrets.ts`), and the browser only ever gets the last 4 characters.
+- **Sources.** The writer opens other websites only through `fetchPublic` (`safe-fetch.ts`), which refuses private addresses, and opens a page only where `robots.ts` allows it. A feed is checked when it is added, not every hour. **The source rule:** the default lists in `config.ts` contain only websites whose robots.txt and written terms do not forbid robots or AI. Read both before you add one. The owner may add others in the admin after a warning.
+- **Text from a source is untrusted.** The writing steps get no tools, and `clean-html.ts` reduces the answer to a short list of tags (tables included) before saving.
+- **The humanizer guide** (`guide.ts`, editable in the admin) sets the voice. `checks.ts` finds copied text, numbers and quotes that are not in the sources, and typical AI phrases. What is left becomes a warning on the draft. The Humanize button in the post editor (`humanize-post.ts`) uses the same guide on any post, protects links, images and tables, and refuses an answer that changes the facts.
+- **The publish date.** `Post.createdAt` is the date readers and search engines see. A writer's draft gets it again when it is **first** published (`publish-date.ts`), because a draft can wait for days. Posts written by hand keep the date they were created.
 
 ### TID flow
 
@@ -114,7 +139,7 @@ The owner's direction: **clean, normal, content-first design, where nothing may 
 - **Nothing above the fold animates in.** Content in the first screen is visible on first paint, with no fade-in or slide-in and no `opacity-0` start state. The old entrance animations (`fadeInUp`, `slideUp`, glow and pulse keyframes) have been removed from `globals.css`.
 - **No pop-up may open by itself.** The WhatsApp pop-up opens only when the visitor clicks its button, because Google treats a self-opening overlay on mobile as an intrusive interstitial.
 - **Motion only on hover and focus.** Use short CSS transitions on `transform`, `opacity`, `color`, and `box-shadow` only, never properties that change layout. Every interactive element needs a visible `:focus-visible` style. The global `prefers-reduced-motion` rule in `app/globals.css` must keep turning motion off.
-- **Add no new dependencies for visual effects.** Use Tailwind, the existing shadcn primitives in `components/ui`, `lucide-react`, and CSS.
+- **Add no new dependencies for visual effects.** Use Tailwind, the existing shadcn primitives in `components/ui`, `lucide-react`, and CSS. Brand icons (GitHub, LinkedIn, X and others) come from `components/shared/BrandIcons.tsx`, because lucide-react 1.x has none.
 - **Images go through `next/image`** with `alt` text and either explicit dimensions or `fill` plus `sizes`. Use `priority` only on the single image that is the Largest Contentful Paint element. Nothing should shift the layout while loading.
 - **Use the design tokens.** Take colours, surfaces, and gradients from the tokens in `app/globals.css` (`bg-bg-primary`, `text-text-secondary`, `accent-blue`, `cta-yellow`, `--gradient-*`), not one-off hex values. Every change must work in both light and dark mode.
 - **Keep the page structure that SEO depends on.** Follow the SEO setup section above: same URLs, one `<h1>` with the same wording per page, the same metadata and JSON-LD, and pages that stay server components.
@@ -147,6 +172,7 @@ The owner's direction: **clean, normal, content-first design, where nothing may 
   - `useConfirm()` from `components/admin/ConfirmProvider.tsx` replaces `window.confirm`.
   - Use `Button` sizes `xs` and `icon-xs` for dense UI.
 - **Navigation** is defined once, in `components/admin/AdminNav.tsx`, and used by both the desktop sidebar and the mobile menu.
+- **Dashboard** (`app/admin/(shell)/page.tsx`): the day band (`components/admin/dashboard/DayBand.tsx`) shows today's writing sessions on a curve from midnight to midnight, in the writer's time zone, with the logo's bulb at the current time. `YearBoard.tsx` compares four numbers over 12 months. What the band says is decided and tested in `lib/dashboard.ts`.
 - **List pages** are server components that fetch their data and pass it to a `*Client.tsx` component, so no data loads in the browser after the page appears.
 - **Animata (admin only)**
   - Adapted copies live in `components/animata/` under the MIT notice in `components/animata/LICENSE.md`:
@@ -167,6 +193,7 @@ The owner's direction: **clean, normal, content-first design, where nothing may 
 - In production builds, Next.js replaces the message of an `Error` thrown inside a server action with a generic one. That is why admin mutations return `ActionResult` (see "Admin conventions"). Never show `err.message` from a thrown server-action error to the user.
 - API routes that serve admin data or spend paid quota check the admin session with `getToken`: `GET /api/comments?admin=1`, `POST /api/generate-summary`, and `POST /api/upload`. Any new route of that kind needs the same check, because `proxy.ts` does not cover `/api/*`.- Public URLs in `/tid/[tid]` and in the welcome email are built from `NEXTAUTH_URL`.
 - The Turbopack dev server can keep serving an old compiled `globals.css` after the file changes, even across restarts. If a CSS change doesn't show up in `npm run dev`, stop the server and delete `.next/dev`.
+- `next dev` creates an `AGENTS.md` in the project. Don't commit it.
 - `generated/` is listed in `.gitignore` but its files are already committed. `lint_output*.txt` files are stale output from an old lint run. The README describes an older folder layout.
 - Lists that are duplicated in several files and must be kept in sync: post categories (`app/admin/actions.ts` and the post editor) and TID roles (`app/api/tid/route.ts` and the claim page).
 - `components/sections/{TIDSection,PartnersSection,LegalSection,VisionSection}.tsx` are not imported anywhere, and they still use effect classes that have since been removed.

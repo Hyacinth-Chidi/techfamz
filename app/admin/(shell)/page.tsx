@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { countByMonth, startOfMonthUTC } from "@/lib/analytics";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_HOURS } from "@/lib/writer/config";
+import { hasWorkingKey } from "@/lib/writer/secrets";
 import { SESSIONS, waitingDrafts } from "@/lib/writer/store";
 import { newsAge, plural } from "./writer/format";
 
@@ -34,7 +35,7 @@ async function loadDashboard() {
     openJobs, jobCount, jobDates,
   ] = await Promise.all([
     prisma.writerSettings.findUnique({ where: { id: "default" } }),
-    prisma.writerKey.findMany({ select: { status: true } }),
+    prisma.writerKey.findMany({ select: { status: true, encrypted: true } }),
     prisma.writerRun.findMany({
       where: { ...SESSIONS, startedAt: { gte: new Date(now.getTime() - 48 * HOUR) } },
       orderBy: { startedAt: "asc" },
@@ -93,7 +94,7 @@ export default async function AdminDashboard() {
         newestDraftId={d.drafts[0]?.id ?? null}
         writer={{
           hasKey: d.keys.length > 0,
-          keyWorks: d.keys.some((k) => k.status === "ready"),
+          keyWorks: hasWorkingKey(d.keys, process.env.WRITER_ENCRYPTION_KEY ?? ""),
           hasModel: Boolean(d.settings?.mainModel),
           enabled: d.settings?.enabled ?? false,
           waiting: d.writerDrafts,
