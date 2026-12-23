@@ -268,7 +268,7 @@ function needed(run: Run) {
 const STEPS: Record<Step, (run: Run, deps: Deps, ai: Ai) => Promise<void>> = { collect, pick, research, write, humanize, check, save };
 
 /** Counts requests and cost on the run, including the ones that fail. */
-function counted(run: Run, ai: Ai): Ai {
+export function counted(run: Pick<Run, "requests" | "costUsd" | "modelsUsed">, ai: Ai): Ai {
   const count = async <T extends { model: string; costUsd: number }>(call: () => Promise<T>): Promise<T> => {
     try {
       const reply = await call();

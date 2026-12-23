@@ -87,6 +87,26 @@ ${FORMAT}`,
   };
 }
 
+/** For the Humanize button: only the words of a finished post change. */
+export function humanizePostPrompt(o: { title: string; html: string; guide: string; advice: string | null }): Prompt {
+  return {
+    system: `You are an editor. Rewrite the article so that it reads as if a person wrote it, following this guide.
+
+${o.guide}
+
+Use the SERIOUS VOICE for deaths, war, disasters, crime and illness, and the NORMAL VOICE for everything else.
+
+- Keep every fact, number, name, date and quote exactly as it is, and add none. Keep the length about the same.
+- Keep every heading in its place and at its level: an h2 stays an h2. You may reword a heading. Add none and remove none.
+- Markers such as [[KEEP-1]] stand for images, tables, links and other parts. Use each one exactly once, unchanged, in the same place. In a link such as <a href="[[KEEP-2]]">some words</a>, change only the words.
+
+Answer with only the article in simple HTML, with nothing before or after it. Do not repeat the title.`,
+    user: `${o.advice ? `Your last answer was refused. ${o.advice}\n\n` : ""}TITLE: ${o.title}
+ARTICLE:
+${o.html}`,
+  };
+}
+
 export function factCheckPrompt(o: { article: string; sources: Source[] }): Prompt {
   return {
     system: `You check facts. Compare the article with the sources and list each statement that the sources do not support or that they contradict.

@@ -6,7 +6,9 @@ import { after } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { checkFeed, checkWebsite, type FeedCheck } from "@/lib/writer/check-source";
+import { articleText } from "@/lib/writer/clean-html";
 import { DEFAULT_GUIDE } from "@/lib/writer/guide";
+import { finishHumanizeRun, readHumanizeRun, startHumanizeRun, type HumanizeJob } from "@/lib/writer/humanize-run";
 import { listModels } from "@/lib/writer/models";
 import type { ModelInfo } from "@/lib/writer/openrouter";
 import { finishRun, startManualRun } from "@/lib/writer/run";
@@ -179,6 +181,25 @@ export async function getWriterRun(id: string): Promise<RunView | null> {
   if (!(await isAdmin())) throw new Error("Unauthorized");
   const run = await prisma.writerRun.findUnique({ where: { id }, select: RUN_COLUMNS });
   return run && toRunView(run);
+}
+
+/* ─── The Humanize button in the post editor ─── */
+
+/** Starts a rewrite of the text in the editor. Nothing is saved to the post. */
+export async function startHumanize(title: string, html: string): Promise<ActionResult<{ id: string }>> {
+  return change(async () => {
+    if (articleText(html).split(/\s+/).length < 20) return { ok: false, error: "Write a few sentences first." };
+    const missing = await missingSetup();
+    if (missing) return { ok: false, error: `${missing} You can do that on the AI Writer page.` };
+    const id = await startHumanizeRun(title.trim() || "Untitled post");
+    after(() => finishHumanizeRun(id, { title, html }).catch((error) => console.error("Humanize stopped:", error)));
+    return { ok: true, data: { id } };
+  });
+}
+
+export async function getHumanized(id: string): Promise<HumanizeJob> {
+  if (!(await isAdmin())) throw new Error("Unauthorized");
+  return readHumanizeRun(id);
 }
 
 /* ─── Keys ─── */

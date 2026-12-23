@@ -9,7 +9,8 @@ export { escapeHtml };
 
 function inlineMarkdown(text: string): string {
   return escapeHtml(text)
-    .replace(/\[([^\]]+)\]\((https?:[^\s)]+)\)/g, '<a href="$2">$1</a>')
+    // The address may also be a marker (see humanize-post.ts)
+    .replace(/\[([^\]]+)\]\((https?:[^\s)]+|\[\[KEEP-\d+\]\])\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/(?<![\w*])\*([^*\n]+)\*(?![\w*])/g, "<em>$1</em>");
 }
@@ -49,9 +50,12 @@ function fromMarkdown(text: string): string {
 
 const isHtml = (text: string) => /<(p|h[1-6]|ul|ol|table)\b[^>]*>/i.test(text);
 
+/** The answer as HTML, also when the model wrote Markdown. */
+export const toArticleHtml = (answer: string) => (isHtml(answer) ? answer : fromMarkdown(answer));
+
 /** Only plain article tags. With `allowedLinks`, any other link becomes ordinary text. */
 export function cleanArticleHtml(answer: string, allowedLinks?: string[]): string {
-  return sanitizeHtml(isHtml(answer) ? answer : fromMarkdown(answer), {
+  return sanitizeHtml(toArticleHtml(answer), {
     allowedTags: ["h2", "h3", "p", "ul", "ol", "li", "strong", "em", "blockquote", "a", "table", "thead", "tbody", "tr", "th", "td"],
     allowedAttributes: { a: ["href"], th: ["colspan", "rowspan"], td: ["colspan", "rowspan"] },
     allowedSchemes: ["http", "https"],

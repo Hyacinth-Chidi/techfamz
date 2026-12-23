@@ -36,7 +36,7 @@ export default function HistoryTab({ history }: { history: Row[] }) {
     );
   }
   return (
-    <Panel title="History" description={`The last ${history.length === 1 ? "session" : `${history.length} sessions`}, newest first.`}>
+    <Panel title="History" description="Every session and every use of Humanize, newest first.">
       <div className={adminTable.wrapper}>
         <table className={adminTable.table}>
           <thead>

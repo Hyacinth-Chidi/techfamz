@@ -160,6 +160,10 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
 
   async function handleTogglePublish(post: PostRow) {
     const wasPublished = post.published;
+    if (!wasPublished && post.writerRun && !post.coverImage) {
+      const ok = await confirm({ title: "This post has no cover image. Publish it anyway?", confirmLabel: "Publish anyway" });
+      if (!ok) return;
+    }
     setBusyPostIds((s) => withId(s, post.id, true));
     setPosts((prev) => prev.map((p) => (p.id === post.id ? { ...p, published: !wasPublished } : p)));
 

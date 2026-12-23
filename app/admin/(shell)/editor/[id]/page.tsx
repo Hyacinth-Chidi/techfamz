@@ -16,9 +16,10 @@ import { TableKit } from "@tiptap/extension-table";
 import slugify from "slugify";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
-import { ArrowLeft, Check, ExternalLink, Eye, LoaderCircle, Plus, Save, Send, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, Eye, LoaderCircle, Plus, Save, Send, Sparkles, WandSparkles, X } from "lucide-react";
 import { CustomButtonExtension } from "@/components/editor/CustomButtonExtension";
 import { getPost, getPostCategories, savePost } from "@/app/admin/actions";
+import { startHumanize } from "@/app/admin/writer-actions";
 import { Button } from "@/components/ui/button";
 import {
   EmptyState,
@@ -34,7 +35,9 @@ import { runAction } from "@/components/admin/run-action";
 import { cn } from "@/lib/utils";
 import { EditorToolbar } from "./EditorToolbar";
 import { CoverImagePanel } from "./CoverImagePanel";
+import { HumanizeDialog } from "./HumanizeDialog";
 import { PreviewDialog } from "./PreviewDialog";
+import { WriterNotesPanel, type WriterNotes } from "./WriterNotesPanel";
 import { useLeaveGuard } from "./use-leave-guard";
 import { EXCERPT_MAX, EXCERPT_MIN, countWords, readingMinutes } from "./editor-utils";
 
@@ -51,6 +54,7 @@ const DEFAULT_CATEGORIES = [
 
 type LoadState = "loading" | "ready" | "not-found" | "error";
 type SavedPost = { published: boolean; slug: string; updatedAt: Date };
+type Humanizing = { attempt: number; html: string; jobId: string | null };
 
 const toSlug = (value: string) => slugify(value, { lower: true, strict: true });
 
@@ -60,6 +64,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
   const router = useRouter();
   const confirm = useConfirm();
   const titleRef = useRef<HTMLTextAreaElement>(null);
+  const humanizeAttempts = useRef(0);
 
   const [loadState, setLoadState] = useState<LoadState>(isNew ? "ready" : "loading");
   const [saved, setSaved] = useState<SavedPost | null>(null);
@@ -78,6 +83,8 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
   const [generatingSummary, setGeneratingSummary] = useState(false);
   const [addingCategory, setAddingCategory] = useState(false);
   const [newCategory, setNewCategory] = useState("");
+  const [writerNotes, setWriterNotes] = useState<{ notes: WriterNotes; now: number } | null>(null);
+  const [humanizing, setHumanizing] = useState<Humanizing | null>(null);
   const [preview, setPreview] = useState<{ open: boolean; html: string }>({ open: false, html: "" });
 
   const editor = useEditor({
@@ -166,6 +173,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
         if (postCategory) {
           setCategories((prev) => (prev.includes(postCategory) ? prev : [...prev, postCategory].sort()));
         }
+        setWriterNotes(post.writerRun && { notes: post.writerRun, now: Date.now() });
         setSaved({ published: post.published, slug: post.slug, updatedAt: new Date(post.updatedAt) });
         // emitUpdate: false so loading the post doesn't count as an unsaved change
         editor.commands.setContent(post.content, { emitUpdate: false });
@@ -212,6 +220,11 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
         description: "Your changes will be saved and the post will be taken off the blog until you publish it again.",
         confirmLabel: "Unpublish",
       });
+      if (!ok) return;
+    }
+
+    if (publish && !isPublished && writerNotes && !coverImage) {
+      const ok = await confirm({ title: "This post has no cover image. Publish it anyway?", confirmLabel: "Publish anyway" });
       if (!ok) return;
     }
 
@@ -307,6 +320,25 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
     setAddingCategory(false);
   }
 
+  async function humanize() {
+    if (!editor) return;
+    const html = editor.getHTML();
+    const attempt = ++humanizeAttempts.current;
+    setHumanizing({ attempt, html, jobId: null });
+    const started = await runAction(startHumanize(title, html));
+    // The window may have been closed, or opened again, in the meantime
+    setHumanizing((current) => (current?.attempt !== attempt ? current : started && { ...current, jobId: started.data.id }));
+  }
+
+  function applyHumanized(html: string) {
+    if (!editor) return;
+    editor.commands.setContent(html, { emitUpdate: true });
+    setHumanizing(null);
+    toast.success("The new version is in the editor. Save the post to keep it.", {
+      action: { label: "Undo", onClick: () => editor.commands.undo() },
+    });
+  }
+
   function openPreview() {
     if (!editor) return;
     setPreview({ open: true, html: editor.isEmpty ? "" : editor.getHTML() });
@@ -388,6 +420,10 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
         }
         actions={
           <>
+            <Button type="button" variant="ghost" size="xs" onClick={humanize} disabled={editorIsEmpty || humanizing !== null} title="Rewrite this post so it sounds human">
+              <WandSparkles size={14} />
+              Humanize
+            </Button>
             <Button type="button" variant="ghost" size="xs" onClick={openPreview}>
               <Eye size={14} />
               Preview
@@ -489,6 +525,8 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
 
         {/* ─── Side column: settings ─── */}
         <div className="space-y-6">
+          {writerNotes && !isPublished && <WriterNotesPanel notes={writerNotes.notes} now={writerNotes.now} />}
+
           <Panel title="Post settings" bodyClassName="space-y-5 p-4">
             <div>
               <div className="flex items-center justify-between gap-2">
@@ -672,6 +710,17 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
           />
         </div>
       </div>
+
+      {humanizing && (
+        <HumanizeDialog
+          key={humanizing.attempt}
+          jobId={humanizing.jobId}
+          oldHtml={humanizing.html}
+          onUse={applyHumanized}
+          onRetry={humanize}
+          onClose={() => setHumanizing(null)}
+        />
+      )}
 
       <PreviewDialog
         open={preview.open}
