@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Copy, Check, Twitter, Linkedin } from "lucide-react";
+import { Copy, Check } from "lucide-react";
+import { Linkedin, Twitter } from "@/components/shared/BrandIcons";
 
 interface ShareButtonsProps {
   url: string;

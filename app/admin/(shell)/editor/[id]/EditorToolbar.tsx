@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentProps, type ComponentType, type FormEvent, type ReactNode } from "react";
 import { useEditorState, type Editor } from "@tiptap/react";
 import { Popover } from "radix-ui";
 import { toast } from "sonner";
@@ -35,9 +35,9 @@ import {
   Underline as UnderlineIcon,
   Undo2,
   Unlink,
-  Youtube,
   type LucideIcon,
 } from "lucide-react";
+import { Youtube } from "@/components/shared/BrandIcons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -157,7 +157,7 @@ export function EditorToolbar({ editor, className }: { editor: Editor; className
 
 type ToolButtonProps = ComponentProps<"button"> & {
   label: string;
-  icon?: LucideIcon;
+  icon?: ComponentType<{ size?: number | string; className?: string }>;
   shortcut?: string;
   /** Toggle state (bold, lists…): highlights the button and sets aria-pressed. */
   pressed?: boolean;

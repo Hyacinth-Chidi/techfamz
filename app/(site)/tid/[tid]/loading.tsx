@@ -1,5 +1,5 @@
 import React from "react";
-import { ShieldCheck, Download, Copy, Twitter, Linkedin } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
 export default function LoadingTIDCard() {
   return (

@@ -1,6 +1,7 @@
 "use client";
 
-import { Linkedin, Facebook, Link as LinkIcon, Check } from "lucide-react";
+import { Link as LinkIcon, Check } from "lucide-react";
+import { Facebook, Linkedin } from "@/components/shared/BrandIcons";
 import { useState, useEffect } from "react";
 
 interface SharePostProps {

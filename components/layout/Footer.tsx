@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Twitter, Linkedin, Github, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
+import { Github, Linkedin, Twitter } from "@/components/shared/BrandIcons";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
