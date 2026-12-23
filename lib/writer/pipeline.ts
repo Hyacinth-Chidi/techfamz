@@ -72,7 +72,7 @@ const skip = (run: Run, note: string) => {
 async function collect(run: Run, deps: Deps) {
   if (run.trigger === "schedule") {
     const waiting = await deps.store.waitingDrafts();
-    if (waiting >= deps.maxWaiting) return skip(run, `${waiting} drafts are already waiting for you`);
+    if (waiting >= deps.maxWaiting) return skip(run, `${waiting === 1 ? "1 draft is" : `${waiting} drafts are`} already waiting for you`);
   }
   await deps.collect();
   run.step = "pick";
@@ -188,11 +188,12 @@ async function humanize(run: Run, deps: Deps, ai: Ai) {
 
 /** Everything code can find wrong, in words that both the owner and the AI understand. */
 function problemsIn(draft: Draft, sources: Source[], dates: Date[]): string[] {
-  const text = `${draft.title}\n${draft.excerpt}\n${articleText(draft.html)}`;
+  const parts = [draft.title, draft.excerpt, articleText(draft.html)];
+  const text = parts.join("\n");
   // The run's own dates count as known, so "23 December 2026" is never questioned
   const known = [...sources.map((s) => `${s.title}\n${s.text}`), ...dates.map((d) => `${d.getUTCDate()} ${d.getUTCFullYear()}`)];
   return [
-    ...copiedPhrases(text, known).map((p) => `Copied from a source: "${p}"`),
+    ...parts.flatMap((part) => copiedPhrases(part, known)).map((p) => `Copied from a source: "${p}"`),
     ...unsupportedNumbers(text, known).map((n) => `Number not found in the sources: ${n}`),
     ...unsupportedQuotes(text, known).map((q) => `Quote not found in the sources: "${q}"`),
     ...foreignLinks(draft.html, sources.map((s) => s.url)).map((l) => `Link that is not one of the sources: ${l}`),
@@ -271,7 +272,8 @@ function counted(run: Run, ai: Ai): Ai {
   const count = async <T extends { model: string; costUsd: number }>(call: () => Promise<T>): Promise<T> => {
     try {
       const reply = await call();
-      run.requests++;
+      // Without a model that can search, nothing was sent
+      if (reply.model) run.requests++;
       run.costUsd += reply.costUsd;
       if (reply.model && !run.modelsUsed.includes(reply.model)) run.modelsUsed.push(reply.model);
       return reply;

@@ -11,6 +11,7 @@ import { generateTID } from "@/lib/tid";
 import { resend } from "@/lib/resend";
 import { TIDWelcomeEmail } from "@/components/emails/TIDWelcomeEmail";
 import { changedPaths, submitToIndexNow } from "@/lib/indexnow";
+import { firstPublishDate } from "@/lib/writer/publish-date";
 
 /**
  * Result of a mutating server action.
@@ -37,6 +38,12 @@ function notifySearchEngines(paths: string[]) {
   if (paths.length > 0) after(() => submitToIndexNow(paths));
 }
 
+/** What to add to a post update so that a writer draft gets its date when it is first published. */
+function firstPublishData(willPublish: boolean, run: { firstPublishedAt: Date | null } | null | undefined) {
+  const date = firstPublishDate({ willPublish, run: run ?? null, now: new Date() });
+  return date ? { createdAt: date, writerRun: { update: { firstPublishedAt: date } } } : {};
+}
+
 async function getAdminUser() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) return null;
@@ -55,9 +62,11 @@ export async function getPosts() {
       slug: true,
       published: true,
       category: true,
+      coverImage: true,
       createdAt: true,
       views: true,
       _count: { select: { comments: true } },
+      writerRun: { select: { topicName: true, storyAt: true, firstPublishedAt: true } },
     },
   });
 }
@@ -95,9 +104,10 @@ export async function togglePublishStatus(id: string, currentStatus: boolean): P
 
   let post;
   try {
+    const run = await prisma.writerRun.findUnique({ where: { postId: id }, select: { firstPublishedAt: true } });
     post = await prisma.post.update({
       where: { id },
-      data: { published: !currentStatus },
+      data: { published: !currentStatus, ...firstPublishData(!currentStatus, run) },
       select: { slug: true, published: true },
     });
   } catch (err) {
@@ -141,6 +151,9 @@ export async function getPost(id: string) {
 
   return await prisma.post.findUnique({
     where: { id },
+    include: {
+      writerRun: { select: { topicName: true, storyAt: true, voice: true, sources: true, warnings: true, firstPublishedAt: true } },
+    },
   });
 }
 
@@ -170,7 +183,7 @@ export async function savePost(data: {
   }
 
   let savedPost;
-  let before: { slug: string; published: boolean } | null = null;
+  let before: { slug: string; published: boolean; writerRun: { firstPublishedAt: Date | null } | null } | null = null;
 
   try {
     if (data.id === "new") {
@@ -187,7 +200,10 @@ export async function savePost(data: {
         },
       });
     } else {
-      before = await prisma.post.findUnique({ where: { id: data.id }, select: { slug: true, published: true } });
+      before = await prisma.post.findUnique({
+        where: { id: data.id },
+        select: { slug: true, published: true, writerRun: { select: { firstPublishedAt: true } } },
+      });
       savedPost = await prisma.post.update({
         where: { id: data.id },
         data: {
@@ -198,6 +214,7 @@ export async function savePost(data: {
           coverImage: data.coverImage,
           category: data.category || null,
           published: data.published,
+          ...firstPublishData(data.published, before?.writerRun),
         },
       });
     }

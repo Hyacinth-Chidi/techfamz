@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dueSlot, latestSlot, nextSession, sessionLabel } from "./schedule.ts";
+import { dueSlot, latestSlot, nextSession, sessionLabel, localDay } from "./schedule.ts";
 
 // Times are in Africa/Lagos, one hour ahead of UTC
 const base = { timeZone: "Africa/Lagos", hours: [7, 13, 18], enabledAt: new Date("2026-12-20T00:00Z"), doneSlots: [] as string[] };
@@ -36,3 +36,7 @@ test("the next session is today's, or tomorrow's first", () => {
 });
 test("labels follow the hour", () =>
   assert.deepEqual([0, 11, 12, 16, 17, 23].map(sessionLabel), ["Morning", "Morning", "Afternoon", "Afternoon", "Evening", "Evening"]));
+test("localDay follows the owner's time zone", () => {
+  const at = new Date("2026-12-23T23:30:00Z");
+  assert.deepEqual([localDay(at, "UTC"), localDay(at, "Africa/Lagos")], ["2026-12-23", "2026-12-24"]);
+});

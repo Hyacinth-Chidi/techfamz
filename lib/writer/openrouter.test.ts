@@ -145,3 +145,15 @@ test("the model list shows free and paid text models only", () => {
   ]);
   assert.deepEqual(parseModels({ error: "down" }), []);
 });
+test("without a chosen model nothing is sent, so OpenRouter cannot pick a paid one", async () => {
+  let sent = 0;
+  const ai = createAi({
+    keys: [key(1)], models: [], searchModels: [], onKeyStatus: async () => {},
+    fetch: async () => {
+      sent++;
+      return new Response("{}");
+    },
+  });
+  await assert.rejects(ai.complete({ system: "s", user: "u", maxTokens: 10 }), (e) => e instanceof AiWaitError && /model/i.test(e.message));
+  assert.equal(sent, 0);
+});

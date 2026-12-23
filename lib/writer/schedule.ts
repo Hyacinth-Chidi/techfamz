@@ -15,6 +15,9 @@ function localTime(at: Date, timeZone: string): { day: string; hour: number } {
   return { day: `${part("year")}-${part("month")}-${part("day")}`, hour: Number(part("hour")) };
 }
 
+/** The date where the owner is, such as "2026-12-23". */
+export const localDay = (at: Date, timeZone: string) => localTime(at, timeZone).day;
+
 function dayBefore(day: string): string {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() - 1);

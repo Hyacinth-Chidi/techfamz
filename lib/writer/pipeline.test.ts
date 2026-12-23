@@ -347,3 +347,24 @@ test("the owner is told when fixing a problem removes a table", async () => {
   const { deps } = setup([PICK, article(`<p>${words(230, "art")}</p>${wrong}`), article(`<p>${words(230, "art")}</p><p>[[TABLE-1]]</p>`), NO_PROBLEMS, article()], { pages: priced });
   assert.deepEqual((await finish(newRun(), deps)).warnings, ["A table was removed while a problem was being fixed."]);
 });
+test("the title and the next sentence are not read as one copied phrase", async () => {
+  // Eight words in the title and six in the excerpt match the source, but no single part has twelve
+  const title = "Google puts a new quantum computer at MIT";
+  const excerpt = "Students there will use it first. The rest is new: who pays for the machine, how long it stays on campus, and what the two sides still have to agree.";
+  const source = page("https://lab.test/h1", title);
+  const { deps } = setup([PICK, article(undefined, title, excerpt), article(undefined, title, excerpt), NO_PROBLEMS, article(undefined, title, excerpt)], {
+    pages: { "https://lab.test/h1": { ...source, text: `Students there will use it first. ${source.text}` }, "https://news.test/quantum": page("https://news.test/quantum", STORY) },
+  });
+  assert.deepEqual((await finish(newRun(), deps)).warnings.filter((w) => w.startsWith("Copied")), []);
+});
+test("a search that no chosen model can do is not counted as a request", async () => {
+  const { deps } = setup([PICK, article(), article(), NO_PROBLEMS], {
+    headlines: [headline("h1", STORY), { ...headline("h2", "Google and MIT sign quantum computer deal", 2), url: "https://other.test/q", fullText: `Google MIT quantum computer deal signed. ${words(160, "full")}` }],
+  });
+  deps.ai.search = async () => ({ text: "", model: "", costUsd: 0, hits: [] });
+  assert.equal((await finish(newRun(), deps)).requests, 4);
+});
+test("one waiting draft is written about in the singular", async () => {
+  const { deps } = setup([], { store: { waitingDrafts: async () => 1 }, deps: { maxWaiting: 1 } });
+  assert.equal((await finish(newRun(), deps)).note, "1 draft is already waiting for you");
+});

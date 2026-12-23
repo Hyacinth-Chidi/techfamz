@@ -54,7 +54,9 @@ export function createAi(o: {
     await o.onKeyStatus(key.id, status);
   }
 
-  async function ask(body: object): Promise<ChatAnswer> {
+  async function ask(body: { models: string[] } & Record<string, unknown>): Promise<ChatAnswer> {
+    // OpenRouter would choose a model itself, and it might not be free
+    if (body.models.length === 0) throw new AiWaitError("No model is chosen yet. Choose one on the AI Writer page.");
     for (const key of keys.filter(usable)) {
       const hide = (text: string) => text.replaceAll(key.secret, "[key]").slice(0, 300);
       let status: number;
