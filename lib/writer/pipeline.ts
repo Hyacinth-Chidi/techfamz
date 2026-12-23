@@ -1,0 +1,305 @@
+/**
+ * One article, step by step. Each call to advance() does one step and returns the run, so a
+ * run can be saved in between, continue after a failure, and never hold the server for long.
+ */
+import slugify from "slugify";
+import { aiHabits, copiedPhrases, foreignLinks, isAbout, overLimit, sameAddress, sameStory, unsupportedNumbers, unsupportedQuotes } from "./checks.ts";
+import { articleText, cleanArticleHtml, escapeHtml, hideTables, showTables, wordCount } from "./clean-html.ts";
+import { LIMITS } from "./config.ts";
+import { AiFailError, AiWaitError, type Ai } from "./openrouter.ts";
+import { factCheckPrompt, fixPrompt, humanizePrompt, pickPrompt, readDraft, readJsonArray, writePrompt, type Draft } from "./prompts.ts";
+import type { Headline, Source, Topic, Voice } from "./types.ts";
+
+export type { Draft } from "./prompts.ts";
+export type Step = "collect" | "pick" | "research" | "write" | "humanize" | "check" | "save";
+export type Candidate = { headlineId: string; topicId: string; title: string; url: string; publishedAt: string; voice: Voice };
+export type RunState = { candidates?: Candidate[]; chosen?: Candidate; searches?: number; sources?: Source[]; draft?: Draft };
+export type Run = {
+  id: string;
+  slot: string;
+  trigger: "schedule" | "manual";
+  status: "running" | "waiting" | "saved" | "skipped" | "failed";
+  step: Step;
+  state: RunState;
+  attempts: number;
+  requests: number;
+  costUsd: number;
+  modelsUsed: string[];
+  warnings: string[];
+  note: string | null;
+  postId: string | null;
+};
+
+export type PipelineStore = {
+  /** Headlines published since a time, newest first, from topics that are switched on. */
+  headlinesSince(d: Date): Promise<Headline[]>;
+  lastSessionAt(): Promise<Date | null>;
+  /** Titles of posts and past runs, so a deleted draft is not written again. */
+  coveredTitles(since: Date): Promise<string[]>;
+  topics(): Promise<Topic[]>;
+  topicIdsWrittenToday(): Promise<string[]>;
+  waitingDrafts(): Promise<number>;
+  slugExists(slug: string): Promise<boolean>;
+  createDraft(d: Draft & { slug: string; category: string }): Promise<string>;
+};
+
+export type Deps = {
+  store: PipelineStore;
+  ai: Ai;
+  collect(): Promise<void>;
+  /** The article on a page, or null when it cannot or may not be read. */
+  readPage(url: string): Promise<Source | null>;
+  guide: string;
+  maxWaiting: number;
+  searchEnabled: boolean;
+  now(): Date;
+};
+
+const MAX_TOKENS = { pick: 4000, article: 12_000, check: 6000 };
+const SOURCE_CHARS = 12_000;
+const MIN_SOURCE_WORDS = 80;
+const SLUG_CHARS = 80;
+const ENOUGH_SITES = 3;
+const HOUR = 3_600_000;
+
+const skip = (run: Run, note: string) => {
+  run.status = "skipped";
+  run.note = note;
+};
+
+/* ─── Steps ─── */
+
+async function collect(run: Run, deps: Deps) {
+  if (run.trigger === "schedule") {
+    const waiting = await deps.store.waitingDrafts();
+    if (waiting >= deps.maxWaiting) return skip(run, `${waiting} drafts are already waiting for you`);
+  }
+  await deps.collect();
+  run.step = "pick";
+}
+
+async function pick(run: Run, deps: Deps, ai: Ai) {
+  const now = deps.now();
+  const lookBack = new Date(now.getTime() - LIMITS.quietTopicHours * HOUR);
+  const [topics, recent, lastSession, covered, writtenToday] = await Promise.all([
+    deps.store.topics(),
+    deps.store.headlinesSince(lookBack),
+    deps.store.lastSessionAt(),
+    deps.store.coveredTitles(new Date(now.getTime() - LIMITS.coveredDays * 24 * HOUR)),
+    deps.store.topicIdsWrittenToday(),
+  ]);
+  const unused = recent.filter((h) => !covered.some((title) => sameStory(title, h.title)));
+  const groups = topics
+    .map((topic) => {
+      const all = unused.filter((h) => h.topicId === topic.id).sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
+      const fresh = all.filter((h) => !lastSession || h.publishedAt >= lastSession);
+      return { topic, headlines: (fresh.length >= LIMITS.quietTopicHeadlines ? fresh : all).slice(0, LIMITS.headlinesPerTopic) };
+    })
+    .filter((g) => g.headlines.length > 0);
+  const offered = groups.flatMap((g) => g.headlines);
+  if (offered.length === 0) return skip(run, "No good new story");
+
+  const names = topics.filter((t) => writtenToday.includes(t.id)).map((t) => t.name);
+  const { text } = await ai.complete({ ...pickPrompt({ groups, covered: covered.slice(0, 100), writtenToday: names, now }), maxTokens: MAX_TOKENS.pick });
+  const answers = readJsonArray(text) as { id?: unknown; voice?: unknown }[];
+  const candidates = answers.flatMap((a): Candidate[] => {
+    const h = offered[Number(a?.id) - 1];
+    if (!h) return [];
+    return [{ headlineId: h.id, topicId: h.topicId, title: h.title, url: h.url, publishedAt: h.publishedAt.toISOString(), voice: a.voice === "reporter" ? "reporter" : "friend" }];
+  });
+  if (candidates.length === 0) return skip(run, "No good new story");
+  run.state = { candidates: candidates.slice(0, 3), searches: 0 };
+  run.step = "research";
+}
+
+const sameSite = (a: string, b: string) => a === b || a.endsWith(`.${b}`) || b.endsWith(`.${a}`);
+const siteOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+
+/** Tries one story per call. */
+async function research(run: Run, deps: Deps, ai: Ai) {
+  const [story, ...others] = run.state.candidates ?? [];
+  if (!story) return skip(run, "No good story had two sources that could be read");
+
+  const sources: Source[] = [];
+  let pagesRead = 0;
+  const sites = () => sources.reduce<string[]>((list, s) => (list.some((site) => sameSite(site, s.site)) ? list : [...list, s.site]), []);
+  const add = (source: Source) => {
+    if (source.text.split(/\s+/).length >= MIN_SOURCE_WORDS) sources.push({ ...source, site: siteOf(source.url), text: source.text.slice(0, SOURCE_CHARS) });
+  };
+  const read = async (url: string, fullText: string | null = null, title = story.title) => {
+    if (sources.some((s) => sameAddress(s.url, url))) return;
+    if (fullText) return add({ url, site: "", title, text: fullText });
+    if (pagesRead >= LIMITS.maxPages) return;
+    pagesRead++;
+    const page = await deps.readPage(url);
+    if (page && isAbout(story.title, `${page.title} ${page.text.slice(0, 3000)}`)) add({ ...page, title: page.title || title });
+  };
+
+  const recent = await deps.store.headlinesSince(new Date(deps.now().getTime() - LIMITS.quietTopicHours * HOUR));
+  await read(story.url, recent.find((h) => h.id === story.headlineId)?.fullText);
+  // Other feeds may carry the same story, which costs nothing
+  for (const h of recent) if (h.id !== story.headlineId && sources.length < LIMITS.maxPages && sameStory(h.title, story.title)) await read(h.url, h.fullText, h.title);
+
+  const searches = run.state.searches ?? 0;
+  if (deps.searchEnabled && searches < LIMITS.maxSearches && sites().length < ENOUGH_SITES) {
+    const topic = (await deps.store.topics()).find((t) => t.id === story.topicId);
+    run.state.searches = searches + 1;
+    // A search that fails counts as one that found nothing
+    const hits = await ai.search(story.title, topic?.searchSites ?? []).then((r) => r.hits, (error) => {
+      if (error instanceof AiFailError) return [];
+      throw error;
+    });
+    for (const hit of hits) if (sources.length < LIMITS.maxPages) await read(hit.url, null, hit.title);
+  }
+
+  if (sites().length < LIMITS.minSources) {
+    run.state.candidates = others;
+    return;
+  }
+  run.state = { chosen: story, sources };
+  run.step = "write";
+}
+
+function readArticle(answer: string): Draft {
+  const draft = readDraft(answer);
+  const html = cleanArticleHtml(draft.html);
+  if (!draft.title || wordCount(html) < LIMITS.bodyFailWords) throw new AiFailError("The article was far too short.");
+  return { ...draft, html };
+}
+
+async function write(run: Run, deps: Deps, ai: Ai) {
+  const { chosen, sources } = needed(run);
+  const topic = (await deps.store.topics()).find((t) => t.id === chosen.topicId);
+  const prompt = writePrompt({ story: chosen.title, publishedAt: new Date(chosen.publishedAt), topic: topic?.name ?? "News", sources, now: deps.now() });
+  run.state.draft = readArticle((await ai.complete({ ...prompt, maxTokens: MAX_TOKENS.article })).text);
+  run.step = "humanize";
+}
+
+async function humanize(run: Run, deps: Deps, ai: Ai) {
+  const { chosen, draft } = needed(run);
+  const hidden = hideTables(draft.html);
+  const prompt = humanizePrompt({ draft: { ...draft, html: hidden.html }, guide: deps.guide, voice: chosen.voice });
+  const rewritten = readArticle((await ai.complete({ ...prompt, maxTokens: MAX_TOKENS.article })).text);
+  const shown = showTables(rewritten.html, hidden.tables);
+  if (shown.lost > 0) run.warnings.push("A table was moved to the end of the article. Check its place.");
+  run.state.draft = { ...rewritten, html: shown.html };
+  run.step = "check";
+}
+
+/** Everything code can find wrong, in words that both the owner and the AI understand. */
+function problemsIn(draft: Draft, sources: Source[], dates: Date[]): string[] {
+  const text = `${draft.title}\n${draft.excerpt}\n${articleText(draft.html)}`;
+  // The run's own dates count as known, so "23 December 2026" is never questioned
+  const known = [...sources.map((s) => `${s.title}\n${s.text}`), ...dates.map((d) => `${d.getUTCDate()} ${d.getUTCFullYear()}`)];
+  return [
+    ...copiedPhrases(text, known).map((p) => `Copied from a source: "${p}"`),
+    ...unsupportedNumbers(text, known).map((n) => `Number not found in the sources: ${n}`),
+    ...unsupportedQuotes(text, known).map((q) => `Quote not found in the sources: "${q}"`),
+    ...foreignLinks(draft.html, sources.map((s) => s.url)).map((l) => `Link that is not one of the sources: ${l}`),
+    ...overLimit(aiHabits(articleText(draft.html))).map((h) => `Writing style: ${h}`),
+    ...(draft.excerpt.length < LIMITS.excerptMin ? [`The excerpt has ${draft.excerpt.length} characters. It should have ${LIMITS.excerptMin} to ${LIMITS.excerptMax}.`] : []),
+  ];
+}
+
+type Claim = { sentence: string; why: string };
+
+async function findClaims(run: Run, ai: Ai, draft: Draft, sources: Source[]): Promise<Claim[]> {
+  try {
+    const { text } = await ai.complete({ ...factCheckPrompt({ article: `${draft.title}\n${articleText(draft.html)}`, sources }), maxTokens: MAX_TOKENS.check });
+    return (readJsonArray(text) as Partial<Claim>[])
+      .filter((c) => typeof c?.sentence === "string" && c.sentence.trim())
+      .slice(0, 10)
+      .map((c) => ({ sentence: String(c.sentence).trim(), why: String(c.why ?? "").trim() }));
+  } catch (error) {
+    // The article is ready, so after the last try the owner gets it with a clear warning
+    if (!(error instanceof AiFailError) || run.attempts + 1 < LIMITS.attemptsPerStep) throw error;
+    run.warnings.push("The AI fact check did not work this time. Check the facts yourself.");
+    return [];
+  }
+}
+
+async function check(run: Run, deps: Deps, ai: Ai) {
+  const { chosen, sources, draft } = needed(run);
+  const dates = [deps.now(), new Date(chosen.publishedAt)];
+  const claims = await findClaims(run, ai, draft, sources);
+  const describe = (c: Claim) => `Check this claim: "${c.sentence}" ${c.why}`.trim();
+  const problems = [...problemsIn(draft, sources, dates), ...claims.map(describe)];
+
+  let final = draft;
+  if (problems.length > 0) {
+    try {
+      const prompt = fixPrompt({ draft, problems, sources, voice: chosen.voice, guide: deps.guide });
+      final = readArticle((await ai.complete({ ...prompt, maxTokens: MAX_TOKENS.article })).text);
+    } catch (error) {
+      if (!(error instanceof AiFailError)) throw error;
+    }
+    const squash = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const text = squash(articleText(final.html));
+    if (hideTables(final.html).tables.length < hideTables(draft.html).tables.length) run.warnings.push("A table was removed while a problem was being fixed.");
+    run.warnings.push(...problemsIn(final, sources, dates), ...claims.filter((c) => text.includes(squash(c.sentence))).map(describe));
+  }
+  run.state.draft = final;
+  run.step = "save";
+}
+
+async function save(run: Run, deps: Deps) {
+  const { chosen, sources, draft } = needed(run);
+  const topic = (await deps.store.topics()).find((t) => t.id === chosen.topicId);
+  const list = sources.map((s) => `<li><a href="${escapeHtml(s.url)}">${escapeHtml(s.title || s.site)}</a> (${escapeHtml(s.site)})</li>`).join("");
+  const html = `${cleanArticleHtml(draft.html, sources.map((s) => s.url))}<h2>Sources</h2><ul>${list}</ul>`;
+
+  const full = slugify(draft.title, { lower: true, strict: true });
+  const base = (full.length > SLUG_CHARS ? full.slice(0, full.lastIndexOf("-", SLUG_CHARS)) : full) || "article";
+  let slug = base;
+  for (let n = 2; await deps.store.slugExists(slug); n++) slug = `${base}-${n}`;
+
+  run.postId = await deps.store.createDraft({ title: draft.title, excerpt: draft.excerpt, html, slug, category: topic?.postCategory ?? "News" });
+  run.status = "saved";
+  run.state = {};
+}
+
+function needed(run: Run) {
+  const { chosen, sources, draft } = run.state;
+  if (!chosen || !sources) throw new Error(`Run ${run.id} has no story at step ${run.step}`);
+  return { chosen, sources, draft: draft as Draft };
+}
+
+const STEPS: Record<Step, (run: Run, deps: Deps, ai: Ai) => Promise<void>> = { collect, pick, research, write, humanize, check, save };
+
+/** Counts requests and cost on the run, including the ones that fail. */
+function counted(run: Run, ai: Ai): Ai {
+  const count = async <T extends { model: string; costUsd: number }>(call: () => Promise<T>): Promise<T> => {
+    try {
+      const reply = await call();
+      run.requests++;
+      run.costUsd += reply.costUsd;
+      if (reply.model && !run.modelsUsed.includes(reply.model)) run.modelsUsed.push(reply.model);
+      return reply;
+    } catch (error) {
+      if (error instanceof AiFailError) {
+        run.requests++;
+        run.costUsd += error.costUsd;
+      }
+      throw error;
+    }
+  };
+  return { complete: (p) => count(() => ai.complete(p)), search: (query, sites) => count(() => ai.search(query, sites)) };
+}
+
+export async function advance(run: Run, deps: Deps): Promise<Run> {
+  if (run.status !== "running" && run.status !== "waiting") return run;
+  const next: Run = { ...structuredClone(run), status: "running", note: null };
+  const usage = () => ({ requests: next.requests, costUsd: next.costUsd, modelsUsed: next.modelsUsed });
+  try {
+    await STEPS[run.step](next, deps, counted(next, deps.ai));
+    next.attempts = 0;
+    return next;
+  } catch (error) {
+    // The step starts again from what was saved before it, but its cost is kept
+    if (error instanceof AiWaitError) return { ...run, ...usage(), status: "waiting", note: error.message };
+    if (!(error instanceof AiFailError)) console.error(`AI writer: step "${run.step}" failed`, error);
+    const attempts = run.attempts + 1;
+    const note = error instanceof AiFailError ? error.message : "Something went wrong on the server.";
+    return { ...run, ...usage(), attempts, note, status: attempts >= LIMITS.attemptsPerStep ? "failed" : "running" };
+  }
+}

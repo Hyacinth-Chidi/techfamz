@@ -68,7 +68,10 @@ async function worker() {
     const factsB = isHtml ? seoFacts(b.body) : b.body.trim().split(/\r?\n/);
     const onlyA = factsA.filter((f) => !factsB.includes(f));
     const onlyB = factsB.filter((f) => !factsA.includes(f));
-    if (a.status !== b.status) onlyA.push(`HTTP ${a.status}`), onlyB.push(`HTTP ${b.status}`);
+    if (a.status !== b.status) {
+      onlyA.push(`HTTP ${a.status}`);
+      onlyB.push(`HTTP ${b.status}`);
+    }
     differences += onlyA.length + onlyB.length;
     console.log(`${onlyA.length + onlyB.length === 0 ? "same     " : "DIFFERENT"} ${path} (${factsA.length} items)`);
     for (const f of onlyA) console.log(`   only on ${baseA}: ${f.slice(0, 220)}`);
