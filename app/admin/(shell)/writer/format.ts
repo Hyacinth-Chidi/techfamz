@@ -3,7 +3,7 @@
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** 13 becomes "1:00 pm". */
-export const formatHour = (hour: number) => `${hour % 12 || 12}:00 ${hour < 12 ? "am" : "pm"}`;
+export { clock as formatHour } from "@/lib/dashboard";
 
 export const formatCost = (usd: number) => (usd > 0 && usd < 0.01 ? "under $0.01" : `$${usd.toFixed(2)}`);
 

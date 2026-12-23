@@ -1,0 +1,22 @@
+/* The one moving moment of the dashboard: the day is drawn up to now, then the bulb lights up.
+   globals.css switches it off for people who prefer reduced motion. */
+.passed {
+  animation: draw 1.1s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.bulb {
+  animation: light 0.5s 0.95s ease-out both;
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes light {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
