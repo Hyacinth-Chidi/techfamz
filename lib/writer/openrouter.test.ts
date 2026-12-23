@@ -157,3 +157,8 @@ test("without a chosen model nothing is sent, so OpenRouter cannot pick a paid o
   await assert.rejects(ai.complete({ system: "s", user: "u", maxTokens: 10 }), (e) => e instanceof AiWaitError && /model/i.test(e.message));
   assert.equal(sent, 0);
 });
+test("batch models are left out, because they can take a day to answer", () => {
+  const model = (id: string, endpoints?: string[]) => ({ id, name: id, endpoints, pricing: { prompt: "0", completion: "0" }, architecture: { output_modalities: ["text"] } });
+  const list = parseModels({ data: [model("a/new:batch", ["/api/v1/batches"]), model("a/old:batch"), model("a/both", ["/api/v1/chat/completions", "/api/v1/batches"]), model("a/plain")] });
+  assert.deepEqual(list.map((m) => m.id), ["a/both", "a/plain"]);
+});

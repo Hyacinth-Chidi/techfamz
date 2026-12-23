@@ -12,7 +12,7 @@ import { mayUse, readRobots } from "./robots.ts";
 import { fetchPublic } from "./safe-fetch.ts";
 import { dueSlot } from "./schedule.ts";
 import { decryptSecret } from "./secrets.ts";
-import { createStore, deleteOldHeadlines, ensureDefaults, OPEN_SESSIONS, SESSIONS } from "./store.ts";
+import { createStore, deleteOldHeadlines, ensureDefaults, OPEN_SESSIONS } from "./store.ts";
 import type { Source } from "./types.ts";
 
 const HOUR = 3_600_000;
@@ -176,12 +176,8 @@ async function takeStep(id: string, collect: Collect): Promise<Run | null> {
   }
 }
 
-export async function advanceRun(id: string): Promise<Run> {
-  return (await takeStep(id, collectHeadlines)) ?? toRun(await prisma.writerRun.findUniqueOrThrow({ where: { id, ...SESSIONS } }));
-}
-
 /** Goes on until the session ends, has to wait, or a step fails. The next hourly call tries again. */
-async function finish(id: string, collect: Collect) {
+export async function finishRun(id: string, collect: Collect = collectHeadlines): Promise<void> {
   let run: Run | null;
   do run = await takeStep(id, collect);
   while (run?.status === "running" && run.attempts === 0);
@@ -222,7 +218,7 @@ export async function tick(): Promise<void> {
 
   if (!settings.enabled || !settings.enabledAt) {
     const manual = await prisma.writerRun.findFirst({ where: { ...OPEN_SESSIONS, trigger: "manual" }, select: { id: true } });
-    if (manual) await finish(manual.id, collectHeadlines);
+    if (manual) await finishRun(manual.id);
     return;
   }
 
@@ -236,8 +232,8 @@ export async function tick(): Promise<void> {
   if (slot) await closeSessions({ trigger: "schedule", slot: { not: slot } }, "The next session's time came first");
 
   const open = await prisma.writerRun.findFirst({ where: OPEN_SESSIONS, orderBy: { startedAt: "asc" }, select: { id: true } });
-  if (open) await finish(open.id, collected);
+  if (open) await finishRun(open.id, collected);
   if (!slot) return;
   const id = await openSession(slot, "schedule");
-  if (id && id !== open?.id) await finish(id, collected);
+  if (id && id !== open?.id) await finishRun(id, collected);
 }

@@ -162,9 +162,13 @@ type RawModel = {
   pricing?: { prompt?: string; completion?: string };
   architecture?: { output_modalities?: string[] };
   supported_parameters?: string[];
+  endpoints?: string[];
 } | null;
 
-/** Text models with a known price, by name. Leaves out image and music models, and routers whose price varies. */
+/**
+ * Text models with a known price, by name. Leaves out image and music models, routers whose
+ * price varies, and batch models, which can take a day to answer.
+ */
 export function parseModels(json: unknown): ModelInfo[] {
   const data = (json as { data?: RawModel[] } | null)?.data;
   if (!Array.isArray(data)) return [];
@@ -174,6 +178,7 @@ export function parseModels(json: unknown): ModelInfo[] {
       const output = Number(m?.pricing?.completion ?? NaN);
       const onlyText = m?.architecture?.output_modalities?.join() === "text";
       if (!m?.id || !onlyText || !(input >= 0) || !(output >= 0)) return [];
+      if (m.id.endsWith(":batch") || (m.endpoints && !m.endpoints.some((e) => e.endsWith("/chat/completions")))) return [];
       const perMillion = (price: number) => Number((price * 1_000_000).toFixed(4));
       return {
         id: m.id,

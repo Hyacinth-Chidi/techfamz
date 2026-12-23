@@ -14,6 +14,7 @@ import {
   Settings,
   ExternalLink,
   Menu,
+  Bot,
 } from "lucide-react";
 import { getAdminSidebarMetrics } from "@/app/admin/actions";
 import { ADMIN_DATA_CHANGED } from "@/components/admin/run-action";
@@ -70,6 +71,7 @@ const NAV: { section?: string; items: NavItem[] }[] = [
     section: "Content",
     items: [
       { href: "/admin/posts", label: "Posts", icon: FileText, count: (m) => m.draftPosts, countLabel: "drafts" },
+      { href: "/admin/writer", label: "AI Writer", icon: Bot },
       { href: "/admin/comments", label: "Comments", icon: MessageSquare, count: (m) => m.hiddenComments, countLabel: "hidden" },
       { href: "/admin/jobs", label: "Jobs", icon: Briefcase, count: (m) => m.draftJobs, countLabel: "drafts" },
     ],
