@@ -1,0 +1,102 @@
+import { Parser } from "htmlparser2";
+
+/**
+ * Article text from a web page, read as a stream. Building a full page tree took about eight
+ * times the memory in tests on real articles, for the same text.
+ */
+
+const words = (list: string) => new Set(list.split(" "));
+const IGNORED = words("script style svg noscript template iframe nav footer aside form button select figure figcaption header dialog");
+const TEXT_BLOCKS = words("p h2 h3 h4 li blockquote pre td");
+const EMPTY_TAGS = words("area base br col embed hr img input link meta source track wbr");
+const ENOUGH_TEXT = 600;
+
+type Block = { tag: string; text: string; linkedChars: number; article: number; inMain: boolean };
+
+export function extractArticle(html: string): { title: string; text: string } {
+  const blocks: Block[] = [];
+  let block: Block | null = null;
+  let socialTitle = "";
+  let pageTitle = "";
+  let inTitle = false;
+  let ignoring = 0;
+  let linkDepth = 0;
+  let articleDepth = 0;
+  let articleCount = 0;
+  let mainDepth = 0;
+
+  const finishBlock = () => {
+    if (!block) return;
+    block.text = block.text.replace(/\s+/g, " ").trim();
+    if (block.text) blocks.push(block);
+    block = null;
+  };
+
+  const parser = new Parser({
+    onopentag(name, attributes) {
+      if (name === "br" && block) block.text += " ";
+      if (name === "meta" && attributes.property === "og:title") socialTitle ||= attributes.content ?? "";
+      if (EMPTY_TAGS.has(name)) return;
+      if (IGNORED.has(name)) ignoring++;
+      if (ignoring > 0) return;
+      if (name === "title") inTitle = true;
+      if (name === "a") linkDepth++;
+      if (name === "main") mainDepth++;
+      if (name === "article" && articleDepth++ === 0) articleCount++;
+      if (TEXT_BLOCKS.has(name)) {
+        finishBlock();
+        block = { tag: name, text: "", linkedChars: 0, article: articleDepth > 0 ? articleCount : 0, inMain: mainDepth > 0 };
+      }
+    },
+    ontext(text) {
+      if (inTitle) pageTitle += text;
+      if (ignoring > 0 || !block) return;
+      block.text += text;
+      if (linkDepth > 0) block.linkedChars += text.length;
+    },
+    onclosetag(name) {
+      if (EMPTY_TAGS.has(name)) return;
+      if (IGNORED.has(name)) {
+        ignoring = Math.max(0, ignoring - 1);
+        return;
+      }
+      if (ignoring > 0) return;
+      if (name === "title") inTitle = false;
+      if (name === "a") linkDepth = Math.max(0, linkDepth - 1);
+      if (name === "main") mainDepth = Math.max(0, mainDepth - 1);
+      if (name === "article") articleDepth = Math.max(0, articleDepth - 1);
+      if (TEXT_BLOCKS.has(name)) finishBlock();
+    },
+  });
+  parser.write(html);
+  parser.end();
+  finishBlock();
+
+  const useful = blocks.filter((b) => {
+    if (b.linkedChars >= b.text.length / 2) return false;
+    if (b.tag === "p") return b.text.length >= 25;
+    return !["li", "td"].includes(b.tag) || b.text.length >= 40;
+  });
+  const size = (list: Block[]) => list.reduce((sum, b) => sum + b.text.length, 0);
+  const articles = Array.from({ length: articleCount }, (_, i) => useful.filter((b) => b.article === i + 1));
+  const longest = articles.sort((a, b) => size(b) - size(a))[0] ?? [];
+  const main = useful.filter((b) => b.inMain);
+  const chosen = size(longest) > ENOUGH_TEXT ? longest : size(main) > ENOUGH_TEXT ? main : useful;
+  return { title: (socialTitle || pageTitle).replace(/\s+/g, " ").trim(), text: chosen.map((b) => b.text).join("\n\n") };
+}
+
+/** Every word of a small piece of HTML, such as a feed summary. */
+export function plainText(html: string): string {
+  let text = "";
+  const parser = new Parser({
+    onopentag: (name) => {
+      if (TEXT_BLOCKS.has(name) || name === "br") text += " ";
+    },
+    ontext: (t) => {
+      text += t;
+    },
+  });
+  parser.write(html);
+  parser.end();
+  return text.replace(/\s+/g, " ").trim();
+}
