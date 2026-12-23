@@ -58,7 +58,7 @@ The same hourly call starts a session when its time has come. Each step is saved
 
 1. **Pick.** The AI ranks the headlines that arrived since the last session and returns its best three. It skips stories covered in the last 60 days and prefers a topic not yet written about that day. If a topic is quiet, it may look back 48 hours.
 2. **Research.** A web search limited to the topic's trusted sites finds more reports on the same story. The site then fetches up to 5 pages and extracts the article text. It needs at least 2 readable sources from different websites. If it cannot get them, it tries the next story, with at most 2 searches per session.
-3. **Write.** The AI writes the title, excerpt (120 to 155 characters) and article from the source text only. The length is about 700 to 1,100 words, shorter when the facts are few, and never padded.
+3. **Write.** The AI writes the title, excerpt (120 to 155 characters) and article from the source text only. The length is about 700 to 1,100 words, shorter when the facts are few, and never padded. It adds a table when one makes the facts clearer, such as prices, versions or a comparison, and only with facts from the sources. Most articles need none. (Added by the owner on 23 December, during the build.)
 4. **Humanize.** A second pass rewrites the draft using the humanizer guide (below).
 5. **Check.** Code looks for 12 or more words in a row copied from a source outside a quotation, numbers and quotes that are not in the sources, links that are not sources, and the AI writing habits listed below. The AI then lists any claim the sources do not support. If there are problems, it gets one attempt to fix them. Anything left is shown to the owner as a warning.
 6. **Save.** The article becomes a normal draft in Posts, with its blog category set, no cover image, and a "Sources" list with links at the end.
@@ -93,7 +93,7 @@ So the voice is **not** copied from existing posts. It is written from scratch.
 
 **A code check backs it up.** AI models slip back into these habits, so code counts them after the rewrite. A draft over the limits goes into the single fix attempt in step 5.
 
-**Humanize button (my call).** The post editor gets a Humanize button that works on any post, including the 30 already published. It shows the old and new versions side by side, and nothing changes until the owner accepts and saves. It must keep the title, URL, facts, links, images and headings order.
+**Humanize button (my call).** The post editor gets a Humanize button that works on any post, including the 30 already published. It shows the old and new versions side by side, and nothing changes until the owner accepts and saves. It must keep the title, URL, facts, links, images, tables and headings order.
 
 The aim is good, natural writing. Passing AI detectors is not a goal and is not promised.
 

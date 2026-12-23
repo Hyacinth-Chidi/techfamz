@@ -283,8 +283,8 @@ test("keeps full text only when the feed carries 150 words or more", async () =>
 - [ ] **Step 4: Implement `robots.ts`.** Named AI bots: GPTBot, ClaudeBot, anthropic-ai, CCBot, Google-Extended, PerplexityBot. A bot counts as blocked when its group has `Disallow: /`. `restrictions` are comment lines that combine a prohibition ("no", "prohibited", "not permitted", "without permission") with scraping, data mining, AI, LLM, machine learning or RAG. `mayUse` needs `pathAllowed` always, and no AI blocks or restrictions unless `ownerListed`.
 - [ ] **Step 5: Implement `extract.ts`** with `htmlparser2`'s streaming `Parser`. Never build a DOM: in tests on 7 real articles, streaming used 20 MB against 160 MB, and found 93 to 100% of the same text. Rules:
   - Ignore everything inside `script style svg noscript template iframe nav footer aside form button select figure figcaption header dialog`.
-  - Collect text blocks from `p h2 h3 h4 li blockquote pre td`, noting which `<article>` or `<main>` they are in, and how much of the text is links.
-  - Drop blocks that are half links or more, `p` under 25 characters, and `li` or `td` under 40.
+  - Collect text blocks from `p h2 h3 h4 li blockquote pre tr`, noting which `<article>` or `<main>` they are in, and how much of the text is links.
+  - Drop blocks that are half links or more, `p` under 25 characters, and `li` under 40. A table row stays one block, written `cell | cell`.
   - Use the longest `<article>` if it has over 600 characters, else `<main>` if it has, else every block. Join with blank lines. Title: `og:title`, else `<title>`.
 - [ ] **Step 6: Implement `feeds.ts`** with `rss-parser`'s `parseString` (never `parseURL`, which bypasses `fetchPublic`). Plain-text summary up to 500 characters. Missing or future dates become `now`. Skip items with no title or link.
 - [ ] **Step 7:** Fill `config.ts` with the Global Constraints limits and `DEFAULT_TOPICS`: AI → "Ai", Tech → "Tech News", Global → "News", with the spec's starting feeds.
@@ -497,6 +497,7 @@ test("quiet topic looks back 48 hours, busy topic does not", ...);
   - **pick:** up to 25 newest headlines per topic since the last session. A topic with fewer than 3 looks back 48 hours. Ask for a JSON array of up to 3 `{ id, voice, reason }`, and ignore unknown ids. Topics already written today are listed as "prefer others".
   - **research:** the chosen headline's own page first, or its `fullText`, then search hits, up to 5 pages, one at a time. Needs 2 different websites.
   - **write, humanize, fix:** the answer format is `TITLE:`, `EXCERPT:`, `BODY:` followed by HTML. This is more reliable than JSON on free models. Accept code fences around it. Source text goes inside numbered `<source>` blocks, described to the model as untrusted material.
+  - **tables (the owner's rule):** the write step may add one HTML table when it makes facts clearer. Tables are swapped for a marker before humanizing and put back after, so a rewrite can never change or lose one. If the marker is missing, the table goes at the end with a warning. Source tables reach the model as `cell | cell` rows.
   - **check:** code checks, then one AI request listing unsupported claims as a JSON array, then one fix request if needed, then the code checks again. Leftovers become `warnings`.
   - **save:** append a "Sources" `<h2>` with a list of links, clean the HTML, and trim `state` to `{}` so old runs stay small.
 - [ ] **Step 7:** Run `npm test`. Expected: PASS. **Commit** `feat(writer): write, humanize and check articles`

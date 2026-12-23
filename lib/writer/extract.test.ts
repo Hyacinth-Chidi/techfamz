@@ -42,3 +42,14 @@ test("a page with 30,000 articles cannot keep the server busy", () => {
   extractArticle("<article><p>A paragraph with enough words to be kept.</p></article>".repeat(30_000));
   assert.ok(performance.now() - start < 1000);
 });
+
+const PRICES = `<article><p>Prices for the new models. ${filler.repeat(3)}</p>
+<table><thead><tr><th>Model</th><th>Price</th><th>Speed</th></tr></thead>
+<tbody><tr><td>Small</td><td>$0.10</td><td>120 tokens/s</td></tr><tr><td><p>Large</p></td><td><p>$2.50</p><p>per million</p></td><td><p></p></td></tr></tbody></table>
+<table><tr><td><a href="/1">Share on X</a></td><td><a href="/2">Share by email</a></td></tr></table></article>`;
+
+test("keeps a table's rows together, with short cells and empty cells", () => {
+  const { text } = extractArticle(PRICES);
+  assert.ok(text.includes("Model | Price | Speed\nSmall | $0.10 | 120 tokens/s\nLarge | $2.50 per million |"), text.slice(-200));
+});
+test("drops a table that only holds links", () => assert.ok(!extractArticle(PRICES).text.includes("Share")));

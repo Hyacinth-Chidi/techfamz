@@ -7,7 +7,7 @@ import { Parser, type Handler } from "htmlparser2";
 
 const words = (list: string) => new Set(list.split(" "));
 const IGNORED = words("script style svg noscript template iframe nav footer aside form button select figure figcaption header dialog");
-const TEXT_BLOCKS = words("p h2 h3 h4 li blockquote pre td");
+const TEXT_BLOCKS = words("p h2 h3 h4 li blockquote pre tr");
 const EMPTY_TAGS = words("area base br col embed hr img input link meta source track wbr");
 const ENOUGH_TEXT = 600;
 /** Browsers stop at 512. The parser slows down with depth, so a hostile page could freeze the site. */
@@ -36,7 +36,7 @@ function read(html: string, handler: Partial<Handler>) {
   }
 }
 
-type Block = { tag: string; text: string; linkedChars: number; article: number; inMain: boolean };
+type Block = { tag: string; text: string; linkedChars: number; cells: number; article: number; inMain: boolean };
 
 export function extractArticle(html: string): { title: string; text: string } {
   const blocks: Block[] = [];
@@ -49,6 +49,7 @@ export function extractArticle(html: string): { title: string; text: string } {
   let articleDepth = 0;
   let articleCount = 0;
   let mainDepth = 0;
+  let rowDepth = 0;
 
   const finishBlock = () => {
     if (!block) return;
@@ -68,9 +69,14 @@ export function extractArticle(html: string): { title: string; text: string } {
       if (name === "a") linkDepth++;
       if (name === "main") mainDepth++;
       if (name === "article" && articleDepth++ === 0) articleCount++;
-      if (TEXT_BLOCKS.has(name)) {
+      if (name === "tr") rowDepth++;
+      // A table row stays one block, written as "cell | cell", so its numbers keep their meaning
+      if (block?.tag === "tr" && name !== "tr") {
+        if (name === "td" || name === "th") block.text += block.cells++ > 0 ? " | " : "";
+        else if (TEXT_BLOCKS.has(name)) block.text += " ";
+      } else if (TEXT_BLOCKS.has(name)) {
         finishBlock();
-        block = { tag: name, text: "", linkedChars: 0, article: articleDepth > 0 ? articleCount : 0, inMain: mainDepth > 0 };
+        block = { tag: name, text: "", linkedChars: 0, cells: 0, article: articleDepth > 0 ? articleCount : 0, inMain: mainDepth > 0 };
       }
     },
     ontext(text) {
@@ -90,7 +96,8 @@ export function extractArticle(html: string): { title: string; text: string } {
       if (name === "a") linkDepth = Math.max(0, linkDepth - 1);
       if (name === "main") mainDepth = Math.max(0, mainDepth - 1);
       if (name === "article") articleDepth = Math.max(0, articleDepth - 1);
-      if (TEXT_BLOCKS.has(name)) finishBlock();
+      if (name === "tr") rowDepth = Math.max(0, rowDepth - 1);
+      if (TEXT_BLOCKS.has(name) && (name === "tr" || rowDepth === 0)) finishBlock();
     },
   });
   finishBlock();
@@ -98,7 +105,8 @@ export function extractArticle(html: string): { title: string; text: string } {
   const useful = blocks.filter((b) => {
     if (b.linkedChars >= b.text.length / 2) return false;
     if (b.tag === "p") return b.text.length >= 25;
-    return !["li", "td"].includes(b.tag) || b.text.length >= 40;
+    if (b.tag === "tr") return b.cells > 1 || b.text.length >= 40;
+    return b.tag !== "li" || b.text.length >= 40;
   });
   const size = (list: Block[]) => list.reduce((sum, b) => sum + b.text.length, 0);
   const articles = Map.groupBy(useful, (b) => b.article);
@@ -106,7 +114,12 @@ export function extractArticle(html: string): { title: string; text: string } {
   const longest = [...articles.values()].map((list) => ({ list, size: size(list) })).sort((a, b) => b.size - a.size)[0]?.list ?? [];
   const main = useful.filter((b) => b.inMain);
   const chosen = size(longest) > ENOUGH_TEXT ? longest : size(main) > ENOUGH_TEXT ? main : useful;
-  return { title: (socialTitle || pageTitle).replace(/\s+/g, " ").trim(), text: chosen.map((b) => b.text).join("\n\n") };
+  return { title: (socialTitle || pageTitle).replace(/\s+/g, " ").trim(), text: joinBlocks(chosen) };
+}
+
+/** Blank lines between blocks, but table rows directly under each other. */
+function joinBlocks(blocks: Block[]): string {
+  return blocks.map((b, i) => (i === 0 ? "" : b.tag === "tr" && blocks[i - 1].tag === "tr" ? "\n" : "\n\n") + b.text).join("");
 }
 
 /** Every word of a small piece of HTML, such as a feed summary. */
