@@ -38,6 +38,36 @@ export type Job = $Result.DefaultSelection<Prisma.$JobPayload>
  * 
  */
 export type Developer = $Result.DefaultSelection<Prisma.$DeveloperPayload>
+/**
+ * Model WriterSettings
+ * 
+ */
+export type WriterSettings = $Result.DefaultSelection<Prisma.$WriterSettingsPayload>
+/**
+ * Model WriterKey
+ * 
+ */
+export type WriterKey = $Result.DefaultSelection<Prisma.$WriterKeyPayload>
+/**
+ * Model WriterTopic
+ * 
+ */
+export type WriterTopic = $Result.DefaultSelection<Prisma.$WriterTopicPayload>
+/**
+ * Model WriterSource
+ * 
+ */
+export type WriterSource = $Result.DefaultSelection<Prisma.$WriterSourcePayload>
+/**
+ * Model WriterHeadline
+ * 
+ */
+export type WriterHeadline = $Result.DefaultSelection<Prisma.$WriterHeadlinePayload>
+/**
+ * Model WriterRun
+ * 
+ */
+export type WriterRun = $Result.DefaultSelection<Prisma.$WriterRunPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -209,6 +239,66 @@ export class PrismaClient<
     * ```
     */
   get developer(): Prisma.DeveloperDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.writerSettings`: Exposes CRUD operations for the **WriterSettings** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WriterSettings
+    * const writerSettings = await prisma.writerSettings.findMany()
+    * ```
+    */
+  get writerSettings(): Prisma.WriterSettingsDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.writerKey`: Exposes CRUD operations for the **WriterKey** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WriterKeys
+    * const writerKeys = await prisma.writerKey.findMany()
+    * ```
+    */
+  get writerKey(): Prisma.WriterKeyDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.writerTopic`: Exposes CRUD operations for the **WriterTopic** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WriterTopics
+    * const writerTopics = await prisma.writerTopic.findMany()
+    * ```
+    */
+  get writerTopic(): Prisma.WriterTopicDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.writerSource`: Exposes CRUD operations for the **WriterSource** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WriterSources
+    * const writerSources = await prisma.writerSource.findMany()
+    * ```
+    */
+  get writerSource(): Prisma.WriterSourceDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.writerHeadline`: Exposes CRUD operations for the **WriterHeadline** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WriterHeadlines
+    * const writerHeadlines = await prisma.writerHeadline.findMany()
+    * ```
+    */
+  get writerHeadline(): Prisma.WriterHeadlineDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.writerRun`: Exposes CRUD operations for the **WriterRun** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WriterRuns
+    * const writerRuns = await prisma.writerRun.findMany()
+    * ```
+    */
+  get writerRun(): Prisma.WriterRunDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -660,7 +750,13 @@ export namespace Prisma {
     Post: 'Post',
     Comment: 'Comment',
     Job: 'Job',
-    Developer: 'Developer'
+    Developer: 'Developer',
+    WriterSettings: 'WriterSettings',
+    WriterKey: 'WriterKey',
+    WriterTopic: 'WriterTopic',
+    WriterSource: 'WriterSource',
+    WriterHeadline: 'WriterHeadline',
+    WriterRun: 'WriterRun'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -676,7 +772,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "post" | "comment" | "job" | "developer"
+      modelProps: "user" | "post" | "comment" | "job" | "developer" | "writerSettings" | "writerKey" | "writerTopic" | "writerSource" | "writerHeadline" | "writerRun"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1050,6 +1146,450 @@ export namespace Prisma {
           }
         }
       }
+      WriterSettings: {
+        payload: Prisma.$WriterSettingsPayload<ExtArgs>
+        fields: Prisma.WriterSettingsFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WriterSettingsFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSettingsPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WriterSettingsFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSettingsPayload>
+          }
+          findFirst: {
+            args: Prisma.WriterSettingsFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSettingsPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WriterSettingsFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSettingsPayload>
+          }
+          findMany: {
+            args: Prisma.WriterSettingsFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSettingsPayload>[]
+          }
+          create: {
+            args: Prisma.WriterSettingsCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSettingsPayload>
+          }
+          createMany: {
+            args: Prisma.WriterSettingsCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WriterSettingsCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSettingsPayload>[]
+          }
+          delete: {
+            args: Prisma.WriterSettingsDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSettingsPayload>
+          }
+          update: {
+            args: Prisma.WriterSettingsUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSettingsPayload>
+          }
+          deleteMany: {
+            args: Prisma.WriterSettingsDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WriterSettingsUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WriterSettingsUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSettingsPayload>[]
+          }
+          upsert: {
+            args: Prisma.WriterSettingsUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSettingsPayload>
+          }
+          aggregate: {
+            args: Prisma.WriterSettingsAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWriterSettings>
+          }
+          groupBy: {
+            args: Prisma.WriterSettingsGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WriterSettingsGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WriterSettingsCountArgs<ExtArgs>
+            result: $Utils.Optional<WriterSettingsCountAggregateOutputType> | number
+          }
+        }
+      }
+      WriterKey: {
+        payload: Prisma.$WriterKeyPayload<ExtArgs>
+        fields: Prisma.WriterKeyFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WriterKeyFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterKeyPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WriterKeyFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterKeyPayload>
+          }
+          findFirst: {
+            args: Prisma.WriterKeyFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterKeyPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WriterKeyFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterKeyPayload>
+          }
+          findMany: {
+            args: Prisma.WriterKeyFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterKeyPayload>[]
+          }
+          create: {
+            args: Prisma.WriterKeyCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterKeyPayload>
+          }
+          createMany: {
+            args: Prisma.WriterKeyCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WriterKeyCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterKeyPayload>[]
+          }
+          delete: {
+            args: Prisma.WriterKeyDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterKeyPayload>
+          }
+          update: {
+            args: Prisma.WriterKeyUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterKeyPayload>
+          }
+          deleteMany: {
+            args: Prisma.WriterKeyDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WriterKeyUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WriterKeyUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterKeyPayload>[]
+          }
+          upsert: {
+            args: Prisma.WriterKeyUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterKeyPayload>
+          }
+          aggregate: {
+            args: Prisma.WriterKeyAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWriterKey>
+          }
+          groupBy: {
+            args: Prisma.WriterKeyGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WriterKeyGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WriterKeyCountArgs<ExtArgs>
+            result: $Utils.Optional<WriterKeyCountAggregateOutputType> | number
+          }
+        }
+      }
+      WriterTopic: {
+        payload: Prisma.$WriterTopicPayload<ExtArgs>
+        fields: Prisma.WriterTopicFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WriterTopicFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterTopicPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WriterTopicFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterTopicPayload>
+          }
+          findFirst: {
+            args: Prisma.WriterTopicFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterTopicPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WriterTopicFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterTopicPayload>
+          }
+          findMany: {
+            args: Prisma.WriterTopicFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterTopicPayload>[]
+          }
+          create: {
+            args: Prisma.WriterTopicCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterTopicPayload>
+          }
+          createMany: {
+            args: Prisma.WriterTopicCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WriterTopicCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterTopicPayload>[]
+          }
+          delete: {
+            args: Prisma.WriterTopicDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterTopicPayload>
+          }
+          update: {
+            args: Prisma.WriterTopicUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterTopicPayload>
+          }
+          deleteMany: {
+            args: Prisma.WriterTopicDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WriterTopicUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WriterTopicUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterTopicPayload>[]
+          }
+          upsert: {
+            args: Prisma.WriterTopicUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterTopicPayload>
+          }
+          aggregate: {
+            args: Prisma.WriterTopicAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWriterTopic>
+          }
+          groupBy: {
+            args: Prisma.WriterTopicGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WriterTopicGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WriterTopicCountArgs<ExtArgs>
+            result: $Utils.Optional<WriterTopicCountAggregateOutputType> | number
+          }
+        }
+      }
+      WriterSource: {
+        payload: Prisma.$WriterSourcePayload<ExtArgs>
+        fields: Prisma.WriterSourceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WriterSourceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSourcePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WriterSourceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSourcePayload>
+          }
+          findFirst: {
+            args: Prisma.WriterSourceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSourcePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WriterSourceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSourcePayload>
+          }
+          findMany: {
+            args: Prisma.WriterSourceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSourcePayload>[]
+          }
+          create: {
+            args: Prisma.WriterSourceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSourcePayload>
+          }
+          createMany: {
+            args: Prisma.WriterSourceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WriterSourceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSourcePayload>[]
+          }
+          delete: {
+            args: Prisma.WriterSourceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSourcePayload>
+          }
+          update: {
+            args: Prisma.WriterSourceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSourcePayload>
+          }
+          deleteMany: {
+            args: Prisma.WriterSourceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WriterSourceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WriterSourceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSourcePayload>[]
+          }
+          upsert: {
+            args: Prisma.WriterSourceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterSourcePayload>
+          }
+          aggregate: {
+            args: Prisma.WriterSourceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWriterSource>
+          }
+          groupBy: {
+            args: Prisma.WriterSourceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WriterSourceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WriterSourceCountArgs<ExtArgs>
+            result: $Utils.Optional<WriterSourceCountAggregateOutputType> | number
+          }
+        }
+      }
+      WriterHeadline: {
+        payload: Prisma.$WriterHeadlinePayload<ExtArgs>
+        fields: Prisma.WriterHeadlineFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WriterHeadlineFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterHeadlinePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WriterHeadlineFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterHeadlinePayload>
+          }
+          findFirst: {
+            args: Prisma.WriterHeadlineFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterHeadlinePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WriterHeadlineFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterHeadlinePayload>
+          }
+          findMany: {
+            args: Prisma.WriterHeadlineFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterHeadlinePayload>[]
+          }
+          create: {
+            args: Prisma.WriterHeadlineCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterHeadlinePayload>
+          }
+          createMany: {
+            args: Prisma.WriterHeadlineCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WriterHeadlineCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterHeadlinePayload>[]
+          }
+          delete: {
+            args: Prisma.WriterHeadlineDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterHeadlinePayload>
+          }
+          update: {
+            args: Prisma.WriterHeadlineUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterHeadlinePayload>
+          }
+          deleteMany: {
+            args: Prisma.WriterHeadlineDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WriterHeadlineUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WriterHeadlineUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterHeadlinePayload>[]
+          }
+          upsert: {
+            args: Prisma.WriterHeadlineUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterHeadlinePayload>
+          }
+          aggregate: {
+            args: Prisma.WriterHeadlineAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWriterHeadline>
+          }
+          groupBy: {
+            args: Prisma.WriterHeadlineGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WriterHeadlineGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WriterHeadlineCountArgs<ExtArgs>
+            result: $Utils.Optional<WriterHeadlineCountAggregateOutputType> | number
+          }
+        }
+      }
+      WriterRun: {
+        payload: Prisma.$WriterRunPayload<ExtArgs>
+        fields: Prisma.WriterRunFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WriterRunFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterRunPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WriterRunFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterRunPayload>
+          }
+          findFirst: {
+            args: Prisma.WriterRunFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterRunPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WriterRunFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterRunPayload>
+          }
+          findMany: {
+            args: Prisma.WriterRunFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterRunPayload>[]
+          }
+          create: {
+            args: Prisma.WriterRunCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterRunPayload>
+          }
+          createMany: {
+            args: Prisma.WriterRunCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WriterRunCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterRunPayload>[]
+          }
+          delete: {
+            args: Prisma.WriterRunDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterRunPayload>
+          }
+          update: {
+            args: Prisma.WriterRunUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterRunPayload>
+          }
+          deleteMany: {
+            args: Prisma.WriterRunDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WriterRunUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WriterRunUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterRunPayload>[]
+          }
+          upsert: {
+            args: Prisma.WriterRunUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WriterRunPayload>
+          }
+          aggregate: {
+            args: Prisma.WriterRunAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWriterRun>
+          }
+          groupBy: {
+            args: Prisma.WriterRunGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WriterRunGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WriterRunCountArgs<ExtArgs>
+            result: $Utils.Optional<WriterRunCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1178,6 +1718,12 @@ export namespace Prisma {
     comment?: CommentOmit
     job?: JobOmit
     developer?: DeveloperOmit
+    writerSettings?: WriterSettingsOmit
+    writerKey?: WriterKeyOmit
+    writerTopic?: WriterTopicOmit
+    writerSource?: WriterSourceOmit
+    writerHeadline?: WriterHeadlineOmit
+    writerRun?: WriterRunOmit
   }
 
   /* Types for Logging */
@@ -1321,6 +1867,68 @@ export namespace Prisma {
    */
   export type PostCountOutputTypeCountCommentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CommentWhereInput
+  }
+
+
+  /**
+   * Count Type WriterTopicCountOutputType
+   */
+
+  export type WriterTopicCountOutputType = {
+    sources: number
+  }
+
+  export type WriterTopicCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sources?: boolean | WriterTopicCountOutputTypeCountSourcesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * WriterTopicCountOutputType without action
+   */
+  export type WriterTopicCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopicCountOutputType
+     */
+    select?: WriterTopicCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * WriterTopicCountOutputType without action
+   */
+  export type WriterTopicCountOutputTypeCountSourcesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WriterSourceWhereInput
+  }
+
+
+  /**
+   * Count Type WriterSourceCountOutputType
+   */
+
+  export type WriterSourceCountOutputType = {
+    headlines: number
+  }
+
+  export type WriterSourceCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    headlines?: boolean | WriterSourceCountOutputTypeCountHeadlinesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * WriterSourceCountOutputType without action
+   */
+  export type WriterSourceCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSourceCountOutputType
+     */
+    select?: WriterSourceCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * WriterSourceCountOutputType without action
+   */
+  export type WriterSourceCountOutputTypeCountHeadlinesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WriterHeadlineWhereInput
   }
 
 
@@ -2687,6 +3295,7 @@ export namespace Prisma {
     views?: boolean
     author?: boolean | UserDefaultArgs<ExtArgs>
     comments?: boolean | Post$commentsArgs<ExtArgs>
+    writerRun?: boolean | Post$writerRunArgs<ExtArgs>
     _count?: boolean | PostCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["post"]>
 
@@ -2741,6 +3350,7 @@ export namespace Prisma {
   export type PostInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     author?: boolean | UserDefaultArgs<ExtArgs>
     comments?: boolean | Post$commentsArgs<ExtArgs>
+    writerRun?: boolean | Post$writerRunArgs<ExtArgs>
     _count?: boolean | PostCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type PostIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2755,6 +3365,7 @@ export namespace Prisma {
     objects: {
       author: Prisma.$UserPayload<ExtArgs>
       comments: Prisma.$CommentPayload<ExtArgs>[]
+      writerRun: Prisma.$WriterRunPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -3165,6 +3776,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     author<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     comments<T extends Post$commentsArgs<ExtArgs> = {}>(args?: Subset<T, Post$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    writerRun<T extends Post$writerRunArgs<ExtArgs> = {}>(args?: Subset<T, Post$writerRunArgs<ExtArgs>>): Prisma__WriterRunClient<$Result.GetResult<Prisma.$WriterRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3628,6 +4240,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CommentScalarFieldEnum | CommentScalarFieldEnum[]
+  }
+
+  /**
+   * Post.writerRun
+   */
+  export type Post$writerRunArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunInclude<ExtArgs> | null
+    where?: WriterRunWhereInput
   }
 
   /**
@@ -6967,6 +7598,6915 @@ export namespace Prisma {
 
 
   /**
+   * Model WriterSettings
+   */
+
+  export type AggregateWriterSettings = {
+    _count: WriterSettingsCountAggregateOutputType | null
+    _avg: WriterSettingsAvgAggregateOutputType | null
+    _sum: WriterSettingsSumAggregateOutputType | null
+    _min: WriterSettingsMinAggregateOutputType | null
+    _max: WriterSettingsMaxAggregateOutputType | null
+  }
+
+  export type WriterSettingsAvgAggregateOutputType = {
+    sessionHours: number | null
+    maxWaitingDrafts: number | null
+  }
+
+  export type WriterSettingsSumAggregateOutputType = {
+    sessionHours: number[]
+    maxWaitingDrafts: number | null
+  }
+
+  export type WriterSettingsMinAggregateOutputType = {
+    id: string | null
+    enabled: boolean | null
+    enabledAt: Date | null
+    timeZone: string | null
+    mainModel: string | null
+    searchEnabled: boolean | null
+    humanizerGuide: string | null
+    maxWaitingDrafts: number | null
+    updatedAt: Date | null
+  }
+
+  export type WriterSettingsMaxAggregateOutputType = {
+    id: string | null
+    enabled: boolean | null
+    enabledAt: Date | null
+    timeZone: string | null
+    mainModel: string | null
+    searchEnabled: boolean | null
+    humanizerGuide: string | null
+    maxWaitingDrafts: number | null
+    updatedAt: Date | null
+  }
+
+  export type WriterSettingsCountAggregateOutputType = {
+    id: number
+    enabled: number
+    enabledAt: number
+    timeZone: number
+    sessionHours: number
+    mainModel: number
+    backupModels: number
+    searchEnabled: number
+    humanizerGuide: number
+    maxWaitingDrafts: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type WriterSettingsAvgAggregateInputType = {
+    sessionHours?: true
+    maxWaitingDrafts?: true
+  }
+
+  export type WriterSettingsSumAggregateInputType = {
+    sessionHours?: true
+    maxWaitingDrafts?: true
+  }
+
+  export type WriterSettingsMinAggregateInputType = {
+    id?: true
+    enabled?: true
+    enabledAt?: true
+    timeZone?: true
+    mainModel?: true
+    searchEnabled?: true
+    humanizerGuide?: true
+    maxWaitingDrafts?: true
+    updatedAt?: true
+  }
+
+  export type WriterSettingsMaxAggregateInputType = {
+    id?: true
+    enabled?: true
+    enabledAt?: true
+    timeZone?: true
+    mainModel?: true
+    searchEnabled?: true
+    humanizerGuide?: true
+    maxWaitingDrafts?: true
+    updatedAt?: true
+  }
+
+  export type WriterSettingsCountAggregateInputType = {
+    id?: true
+    enabled?: true
+    enabledAt?: true
+    timeZone?: true
+    sessionHours?: true
+    mainModel?: true
+    backupModels?: true
+    searchEnabled?: true
+    humanizerGuide?: true
+    maxWaitingDrafts?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type WriterSettingsAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WriterSettings to aggregate.
+     */
+    where?: WriterSettingsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterSettings to fetch.
+     */
+    orderBy?: WriterSettingsOrderByWithRelationInput | WriterSettingsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WriterSettingsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WriterSettings
+    **/
+    _count?: true | WriterSettingsCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WriterSettingsAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WriterSettingsSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WriterSettingsMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WriterSettingsMaxAggregateInputType
+  }
+
+  export type GetWriterSettingsAggregateType<T extends WriterSettingsAggregateArgs> = {
+        [P in keyof T & keyof AggregateWriterSettings]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWriterSettings[P]>
+      : GetScalarType<T[P], AggregateWriterSettings[P]>
+  }
+
+
+
+
+  export type WriterSettingsGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WriterSettingsWhereInput
+    orderBy?: WriterSettingsOrderByWithAggregationInput | WriterSettingsOrderByWithAggregationInput[]
+    by: WriterSettingsScalarFieldEnum[] | WriterSettingsScalarFieldEnum
+    having?: WriterSettingsScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WriterSettingsCountAggregateInputType | true
+    _avg?: WriterSettingsAvgAggregateInputType
+    _sum?: WriterSettingsSumAggregateInputType
+    _min?: WriterSettingsMinAggregateInputType
+    _max?: WriterSettingsMaxAggregateInputType
+  }
+
+  export type WriterSettingsGroupByOutputType = {
+    id: string
+    enabled: boolean
+    enabledAt: Date | null
+    timeZone: string
+    sessionHours: number[]
+    mainModel: string | null
+    backupModels: string[]
+    searchEnabled: boolean
+    humanizerGuide: string | null
+    maxWaitingDrafts: number
+    updatedAt: Date
+    _count: WriterSettingsCountAggregateOutputType | null
+    _avg: WriterSettingsAvgAggregateOutputType | null
+    _sum: WriterSettingsSumAggregateOutputType | null
+    _min: WriterSettingsMinAggregateOutputType | null
+    _max: WriterSettingsMaxAggregateOutputType | null
+  }
+
+  type GetWriterSettingsGroupByPayload<T extends WriterSettingsGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WriterSettingsGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WriterSettingsGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WriterSettingsGroupByOutputType[P]>
+            : GetScalarType<T[P], WriterSettingsGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WriterSettingsSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    enabled?: boolean
+    enabledAt?: boolean
+    timeZone?: boolean
+    sessionHours?: boolean
+    mainModel?: boolean
+    backupModels?: boolean
+    searchEnabled?: boolean
+    humanizerGuide?: boolean
+    maxWaitingDrafts?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["writerSettings"]>
+
+  export type WriterSettingsSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    enabled?: boolean
+    enabledAt?: boolean
+    timeZone?: boolean
+    sessionHours?: boolean
+    mainModel?: boolean
+    backupModels?: boolean
+    searchEnabled?: boolean
+    humanizerGuide?: boolean
+    maxWaitingDrafts?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["writerSettings"]>
+
+  export type WriterSettingsSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    enabled?: boolean
+    enabledAt?: boolean
+    timeZone?: boolean
+    sessionHours?: boolean
+    mainModel?: boolean
+    backupModels?: boolean
+    searchEnabled?: boolean
+    humanizerGuide?: boolean
+    maxWaitingDrafts?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["writerSettings"]>
+
+  export type WriterSettingsSelectScalar = {
+    id?: boolean
+    enabled?: boolean
+    enabledAt?: boolean
+    timeZone?: boolean
+    sessionHours?: boolean
+    mainModel?: boolean
+    backupModels?: boolean
+    searchEnabled?: boolean
+    humanizerGuide?: boolean
+    maxWaitingDrafts?: boolean
+    updatedAt?: boolean
+  }
+
+  export type WriterSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "enabled" | "enabledAt" | "timeZone" | "sessionHours" | "mainModel" | "backupModels" | "searchEnabled" | "humanizerGuide" | "maxWaitingDrafts" | "updatedAt", ExtArgs["result"]["writerSettings"]>
+
+  export type $WriterSettingsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WriterSettings"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      enabled: boolean
+      enabledAt: Date | null
+      timeZone: string
+      sessionHours: number[]
+      mainModel: string | null
+      backupModels: string[]
+      searchEnabled: boolean
+      humanizerGuide: string | null
+      maxWaitingDrafts: number
+      updatedAt: Date
+    }, ExtArgs["result"]["writerSettings"]>
+    composites: {}
+  }
+
+  type WriterSettingsGetPayload<S extends boolean | null | undefined | WriterSettingsDefaultArgs> = $Result.GetResult<Prisma.$WriterSettingsPayload, S>
+
+  type WriterSettingsCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WriterSettingsFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WriterSettingsCountAggregateInputType | true
+    }
+
+  export interface WriterSettingsDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WriterSettings'], meta: { name: 'WriterSettings' } }
+    /**
+     * Find zero or one WriterSettings that matches the filter.
+     * @param {WriterSettingsFindUniqueArgs} args - Arguments to find a WriterSettings
+     * @example
+     * // Get one WriterSettings
+     * const writerSettings = await prisma.writerSettings.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WriterSettingsFindUniqueArgs>(args: SelectSubset<T, WriterSettingsFindUniqueArgs<ExtArgs>>): Prisma__WriterSettingsClient<$Result.GetResult<Prisma.$WriterSettingsPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WriterSettings that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WriterSettingsFindUniqueOrThrowArgs} args - Arguments to find a WriterSettings
+     * @example
+     * // Get one WriterSettings
+     * const writerSettings = await prisma.writerSettings.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WriterSettingsFindUniqueOrThrowArgs>(args: SelectSubset<T, WriterSettingsFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WriterSettingsClient<$Result.GetResult<Prisma.$WriterSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WriterSettings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSettingsFindFirstArgs} args - Arguments to find a WriterSettings
+     * @example
+     * // Get one WriterSettings
+     * const writerSettings = await prisma.writerSettings.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WriterSettingsFindFirstArgs>(args?: SelectSubset<T, WriterSettingsFindFirstArgs<ExtArgs>>): Prisma__WriterSettingsClient<$Result.GetResult<Prisma.$WriterSettingsPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WriterSettings that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSettingsFindFirstOrThrowArgs} args - Arguments to find a WriterSettings
+     * @example
+     * // Get one WriterSettings
+     * const writerSettings = await prisma.writerSettings.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WriterSettingsFindFirstOrThrowArgs>(args?: SelectSubset<T, WriterSettingsFindFirstOrThrowArgs<ExtArgs>>): Prisma__WriterSettingsClient<$Result.GetResult<Prisma.$WriterSettingsPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WriterSettings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSettingsFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WriterSettings
+     * const writerSettings = await prisma.writerSettings.findMany()
+     * 
+     * // Get first 10 WriterSettings
+     * const writerSettings = await prisma.writerSettings.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const writerSettingsWithIdOnly = await prisma.writerSettings.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WriterSettingsFindManyArgs>(args?: SelectSubset<T, WriterSettingsFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterSettingsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WriterSettings.
+     * @param {WriterSettingsCreateArgs} args - Arguments to create a WriterSettings.
+     * @example
+     * // Create one WriterSettings
+     * const WriterSettings = await prisma.writerSettings.create({
+     *   data: {
+     *     // ... data to create a WriterSettings
+     *   }
+     * })
+     * 
+     */
+    create<T extends WriterSettingsCreateArgs>(args: SelectSubset<T, WriterSettingsCreateArgs<ExtArgs>>): Prisma__WriterSettingsClient<$Result.GetResult<Prisma.$WriterSettingsPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WriterSettings.
+     * @param {WriterSettingsCreateManyArgs} args - Arguments to create many WriterSettings.
+     * @example
+     * // Create many WriterSettings
+     * const writerSettings = await prisma.writerSettings.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WriterSettingsCreateManyArgs>(args?: SelectSubset<T, WriterSettingsCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WriterSettings and returns the data saved in the database.
+     * @param {WriterSettingsCreateManyAndReturnArgs} args - Arguments to create many WriterSettings.
+     * @example
+     * // Create many WriterSettings
+     * const writerSettings = await prisma.writerSettings.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WriterSettings and only return the `id`
+     * const writerSettingsWithIdOnly = await prisma.writerSettings.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WriterSettingsCreateManyAndReturnArgs>(args?: SelectSubset<T, WriterSettingsCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterSettingsPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WriterSettings.
+     * @param {WriterSettingsDeleteArgs} args - Arguments to delete one WriterSettings.
+     * @example
+     * // Delete one WriterSettings
+     * const WriterSettings = await prisma.writerSettings.delete({
+     *   where: {
+     *     // ... filter to delete one WriterSettings
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WriterSettingsDeleteArgs>(args: SelectSubset<T, WriterSettingsDeleteArgs<ExtArgs>>): Prisma__WriterSettingsClient<$Result.GetResult<Prisma.$WriterSettingsPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WriterSettings.
+     * @param {WriterSettingsUpdateArgs} args - Arguments to update one WriterSettings.
+     * @example
+     * // Update one WriterSettings
+     * const writerSettings = await prisma.writerSettings.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WriterSettingsUpdateArgs>(args: SelectSubset<T, WriterSettingsUpdateArgs<ExtArgs>>): Prisma__WriterSettingsClient<$Result.GetResult<Prisma.$WriterSettingsPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WriterSettings.
+     * @param {WriterSettingsDeleteManyArgs} args - Arguments to filter WriterSettings to delete.
+     * @example
+     * // Delete a few WriterSettings
+     * const { count } = await prisma.writerSettings.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WriterSettingsDeleteManyArgs>(args?: SelectSubset<T, WriterSettingsDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WriterSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSettingsUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WriterSettings
+     * const writerSettings = await prisma.writerSettings.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WriterSettingsUpdateManyArgs>(args: SelectSubset<T, WriterSettingsUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WriterSettings and returns the data updated in the database.
+     * @param {WriterSettingsUpdateManyAndReturnArgs} args - Arguments to update many WriterSettings.
+     * @example
+     * // Update many WriterSettings
+     * const writerSettings = await prisma.writerSettings.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WriterSettings and only return the `id`
+     * const writerSettingsWithIdOnly = await prisma.writerSettings.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WriterSettingsUpdateManyAndReturnArgs>(args: SelectSubset<T, WriterSettingsUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterSettingsPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WriterSettings.
+     * @param {WriterSettingsUpsertArgs} args - Arguments to update or create a WriterSettings.
+     * @example
+     * // Update or create a WriterSettings
+     * const writerSettings = await prisma.writerSettings.upsert({
+     *   create: {
+     *     // ... data to create a WriterSettings
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WriterSettings we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WriterSettingsUpsertArgs>(args: SelectSubset<T, WriterSettingsUpsertArgs<ExtArgs>>): Prisma__WriterSettingsClient<$Result.GetResult<Prisma.$WriterSettingsPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WriterSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSettingsCountArgs} args - Arguments to filter WriterSettings to count.
+     * @example
+     * // Count the number of WriterSettings
+     * const count = await prisma.writerSettings.count({
+     *   where: {
+     *     // ... the filter for the WriterSettings we want to count
+     *   }
+     * })
+    **/
+    count<T extends WriterSettingsCountArgs>(
+      args?: Subset<T, WriterSettingsCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WriterSettingsCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WriterSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSettingsAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WriterSettingsAggregateArgs>(args: Subset<T, WriterSettingsAggregateArgs>): Prisma.PrismaPromise<GetWriterSettingsAggregateType<T>>
+
+    /**
+     * Group by WriterSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSettingsGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WriterSettingsGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WriterSettingsGroupByArgs['orderBy'] }
+        : { orderBy?: WriterSettingsGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WriterSettingsGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWriterSettingsGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WriterSettings model
+   */
+  readonly fields: WriterSettingsFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WriterSettings.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WriterSettingsClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WriterSettings model
+   */
+  interface WriterSettingsFieldRefs {
+    readonly id: FieldRef<"WriterSettings", 'String'>
+    readonly enabled: FieldRef<"WriterSettings", 'Boolean'>
+    readonly enabledAt: FieldRef<"WriterSettings", 'DateTime'>
+    readonly timeZone: FieldRef<"WriterSettings", 'String'>
+    readonly sessionHours: FieldRef<"WriterSettings", 'Int[]'>
+    readonly mainModel: FieldRef<"WriterSettings", 'String'>
+    readonly backupModels: FieldRef<"WriterSettings", 'String[]'>
+    readonly searchEnabled: FieldRef<"WriterSettings", 'Boolean'>
+    readonly humanizerGuide: FieldRef<"WriterSettings", 'String'>
+    readonly maxWaitingDrafts: FieldRef<"WriterSettings", 'Int'>
+    readonly updatedAt: FieldRef<"WriterSettings", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WriterSettings findUnique
+   */
+  export type WriterSettingsFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSettings
+     */
+    select?: WriterSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSettings
+     */
+    omit?: WriterSettingsOmit<ExtArgs> | null
+    /**
+     * Filter, which WriterSettings to fetch.
+     */
+    where: WriterSettingsWhereUniqueInput
+  }
+
+  /**
+   * WriterSettings findUniqueOrThrow
+   */
+  export type WriterSettingsFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSettings
+     */
+    select?: WriterSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSettings
+     */
+    omit?: WriterSettingsOmit<ExtArgs> | null
+    /**
+     * Filter, which WriterSettings to fetch.
+     */
+    where: WriterSettingsWhereUniqueInput
+  }
+
+  /**
+   * WriterSettings findFirst
+   */
+  export type WriterSettingsFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSettings
+     */
+    select?: WriterSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSettings
+     */
+    omit?: WriterSettingsOmit<ExtArgs> | null
+    /**
+     * Filter, which WriterSettings to fetch.
+     */
+    where?: WriterSettingsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterSettings to fetch.
+     */
+    orderBy?: WriterSettingsOrderByWithRelationInput | WriterSettingsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WriterSettings.
+     */
+    cursor?: WriterSettingsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterSettings.
+     */
+    distinct?: WriterSettingsScalarFieldEnum | WriterSettingsScalarFieldEnum[]
+  }
+
+  /**
+   * WriterSettings findFirstOrThrow
+   */
+  export type WriterSettingsFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSettings
+     */
+    select?: WriterSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSettings
+     */
+    omit?: WriterSettingsOmit<ExtArgs> | null
+    /**
+     * Filter, which WriterSettings to fetch.
+     */
+    where?: WriterSettingsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterSettings to fetch.
+     */
+    orderBy?: WriterSettingsOrderByWithRelationInput | WriterSettingsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WriterSettings.
+     */
+    cursor?: WriterSettingsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterSettings.
+     */
+    distinct?: WriterSettingsScalarFieldEnum | WriterSettingsScalarFieldEnum[]
+  }
+
+  /**
+   * WriterSettings findMany
+   */
+  export type WriterSettingsFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSettings
+     */
+    select?: WriterSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSettings
+     */
+    omit?: WriterSettingsOmit<ExtArgs> | null
+    /**
+     * Filter, which WriterSettings to fetch.
+     */
+    where?: WriterSettingsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterSettings to fetch.
+     */
+    orderBy?: WriterSettingsOrderByWithRelationInput | WriterSettingsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WriterSettings.
+     */
+    cursor?: WriterSettingsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterSettings.
+     */
+    distinct?: WriterSettingsScalarFieldEnum | WriterSettingsScalarFieldEnum[]
+  }
+
+  /**
+   * WriterSettings create
+   */
+  export type WriterSettingsCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSettings
+     */
+    select?: WriterSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSettings
+     */
+    omit?: WriterSettingsOmit<ExtArgs> | null
+    /**
+     * The data needed to create a WriterSettings.
+     */
+    data: XOR<WriterSettingsCreateInput, WriterSettingsUncheckedCreateInput>
+  }
+
+  /**
+   * WriterSettings createMany
+   */
+  export type WriterSettingsCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WriterSettings.
+     */
+    data: WriterSettingsCreateManyInput | WriterSettingsCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WriterSettings createManyAndReturn
+   */
+  export type WriterSettingsCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSettings
+     */
+    select?: WriterSettingsSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSettings
+     */
+    omit?: WriterSettingsOmit<ExtArgs> | null
+    /**
+     * The data used to create many WriterSettings.
+     */
+    data: WriterSettingsCreateManyInput | WriterSettingsCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WriterSettings update
+   */
+  export type WriterSettingsUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSettings
+     */
+    select?: WriterSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSettings
+     */
+    omit?: WriterSettingsOmit<ExtArgs> | null
+    /**
+     * The data needed to update a WriterSettings.
+     */
+    data: XOR<WriterSettingsUpdateInput, WriterSettingsUncheckedUpdateInput>
+    /**
+     * Choose, which WriterSettings to update.
+     */
+    where: WriterSettingsWhereUniqueInput
+  }
+
+  /**
+   * WriterSettings updateMany
+   */
+  export type WriterSettingsUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WriterSettings.
+     */
+    data: XOR<WriterSettingsUpdateManyMutationInput, WriterSettingsUncheckedUpdateManyInput>
+    /**
+     * Filter which WriterSettings to update
+     */
+    where?: WriterSettingsWhereInput
+    /**
+     * Limit how many WriterSettings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterSettings updateManyAndReturn
+   */
+  export type WriterSettingsUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSettings
+     */
+    select?: WriterSettingsSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSettings
+     */
+    omit?: WriterSettingsOmit<ExtArgs> | null
+    /**
+     * The data used to update WriterSettings.
+     */
+    data: XOR<WriterSettingsUpdateManyMutationInput, WriterSettingsUncheckedUpdateManyInput>
+    /**
+     * Filter which WriterSettings to update
+     */
+    where?: WriterSettingsWhereInput
+    /**
+     * Limit how many WriterSettings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterSettings upsert
+   */
+  export type WriterSettingsUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSettings
+     */
+    select?: WriterSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSettings
+     */
+    omit?: WriterSettingsOmit<ExtArgs> | null
+    /**
+     * The filter to search for the WriterSettings to update in case it exists.
+     */
+    where: WriterSettingsWhereUniqueInput
+    /**
+     * In case the WriterSettings found by the `where` argument doesn't exist, create a new WriterSettings with this data.
+     */
+    create: XOR<WriterSettingsCreateInput, WriterSettingsUncheckedCreateInput>
+    /**
+     * In case the WriterSettings was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WriterSettingsUpdateInput, WriterSettingsUncheckedUpdateInput>
+  }
+
+  /**
+   * WriterSettings delete
+   */
+  export type WriterSettingsDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSettings
+     */
+    select?: WriterSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSettings
+     */
+    omit?: WriterSettingsOmit<ExtArgs> | null
+    /**
+     * Filter which WriterSettings to delete.
+     */
+    where: WriterSettingsWhereUniqueInput
+  }
+
+  /**
+   * WriterSettings deleteMany
+   */
+  export type WriterSettingsDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WriterSettings to delete
+     */
+    where?: WriterSettingsWhereInput
+    /**
+     * Limit how many WriterSettings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterSettings without action
+   */
+  export type WriterSettingsDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSettings
+     */
+    select?: WriterSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSettings
+     */
+    omit?: WriterSettingsOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WriterKey
+   */
+
+  export type AggregateWriterKey = {
+    _count: WriterKeyCountAggregateOutputType | null
+    _avg: WriterKeyAvgAggregateOutputType | null
+    _sum: WriterKeySumAggregateOutputType | null
+    _min: WriterKeyMinAggregateOutputType | null
+    _max: WriterKeyMaxAggregateOutputType | null
+  }
+
+  export type WriterKeyAvgAggregateOutputType = {
+    position: number | null
+  }
+
+  export type WriterKeySumAggregateOutputType = {
+    position: number | null
+  }
+
+  export type WriterKeyMinAggregateOutputType = {
+    id: string | null
+    label: string | null
+    encrypted: string | null
+    last4: string | null
+    position: number | null
+    status: string | null
+    statusAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type WriterKeyMaxAggregateOutputType = {
+    id: string | null
+    label: string | null
+    encrypted: string | null
+    last4: string | null
+    position: number | null
+    status: string | null
+    statusAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type WriterKeyCountAggregateOutputType = {
+    id: number
+    label: number
+    encrypted: number
+    last4: number
+    position: number
+    status: number
+    statusAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type WriterKeyAvgAggregateInputType = {
+    position?: true
+  }
+
+  export type WriterKeySumAggregateInputType = {
+    position?: true
+  }
+
+  export type WriterKeyMinAggregateInputType = {
+    id?: true
+    label?: true
+    encrypted?: true
+    last4?: true
+    position?: true
+    status?: true
+    statusAt?: true
+    createdAt?: true
+  }
+
+  export type WriterKeyMaxAggregateInputType = {
+    id?: true
+    label?: true
+    encrypted?: true
+    last4?: true
+    position?: true
+    status?: true
+    statusAt?: true
+    createdAt?: true
+  }
+
+  export type WriterKeyCountAggregateInputType = {
+    id?: true
+    label?: true
+    encrypted?: true
+    last4?: true
+    position?: true
+    status?: true
+    statusAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type WriterKeyAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WriterKey to aggregate.
+     */
+    where?: WriterKeyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterKeys to fetch.
+     */
+    orderBy?: WriterKeyOrderByWithRelationInput | WriterKeyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WriterKeyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterKeys from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterKeys.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WriterKeys
+    **/
+    _count?: true | WriterKeyCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WriterKeyAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WriterKeySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WriterKeyMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WriterKeyMaxAggregateInputType
+  }
+
+  export type GetWriterKeyAggregateType<T extends WriterKeyAggregateArgs> = {
+        [P in keyof T & keyof AggregateWriterKey]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWriterKey[P]>
+      : GetScalarType<T[P], AggregateWriterKey[P]>
+  }
+
+
+
+
+  export type WriterKeyGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WriterKeyWhereInput
+    orderBy?: WriterKeyOrderByWithAggregationInput | WriterKeyOrderByWithAggregationInput[]
+    by: WriterKeyScalarFieldEnum[] | WriterKeyScalarFieldEnum
+    having?: WriterKeyScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WriterKeyCountAggregateInputType | true
+    _avg?: WriterKeyAvgAggregateInputType
+    _sum?: WriterKeySumAggregateInputType
+    _min?: WriterKeyMinAggregateInputType
+    _max?: WriterKeyMaxAggregateInputType
+  }
+
+  export type WriterKeyGroupByOutputType = {
+    id: string
+    label: string
+    encrypted: string
+    last4: string
+    position: number
+    status: string
+    statusAt: Date | null
+    createdAt: Date
+    _count: WriterKeyCountAggregateOutputType | null
+    _avg: WriterKeyAvgAggregateOutputType | null
+    _sum: WriterKeySumAggregateOutputType | null
+    _min: WriterKeyMinAggregateOutputType | null
+    _max: WriterKeyMaxAggregateOutputType | null
+  }
+
+  type GetWriterKeyGroupByPayload<T extends WriterKeyGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WriterKeyGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WriterKeyGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WriterKeyGroupByOutputType[P]>
+            : GetScalarType<T[P], WriterKeyGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WriterKeySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    label?: boolean
+    encrypted?: boolean
+    last4?: boolean
+    position?: boolean
+    status?: boolean
+    statusAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["writerKey"]>
+
+  export type WriterKeySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    label?: boolean
+    encrypted?: boolean
+    last4?: boolean
+    position?: boolean
+    status?: boolean
+    statusAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["writerKey"]>
+
+  export type WriterKeySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    label?: boolean
+    encrypted?: boolean
+    last4?: boolean
+    position?: boolean
+    status?: boolean
+    statusAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["writerKey"]>
+
+  export type WriterKeySelectScalar = {
+    id?: boolean
+    label?: boolean
+    encrypted?: boolean
+    last4?: boolean
+    position?: boolean
+    status?: boolean
+    statusAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type WriterKeyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "label" | "encrypted" | "last4" | "position" | "status" | "statusAt" | "createdAt", ExtArgs["result"]["writerKey"]>
+
+  export type $WriterKeyPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WriterKey"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      label: string
+      encrypted: string
+      last4: string
+      position: number
+      status: string
+      statusAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["writerKey"]>
+    composites: {}
+  }
+
+  type WriterKeyGetPayload<S extends boolean | null | undefined | WriterKeyDefaultArgs> = $Result.GetResult<Prisma.$WriterKeyPayload, S>
+
+  type WriterKeyCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WriterKeyFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WriterKeyCountAggregateInputType | true
+    }
+
+  export interface WriterKeyDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WriterKey'], meta: { name: 'WriterKey' } }
+    /**
+     * Find zero or one WriterKey that matches the filter.
+     * @param {WriterKeyFindUniqueArgs} args - Arguments to find a WriterKey
+     * @example
+     * // Get one WriterKey
+     * const writerKey = await prisma.writerKey.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WriterKeyFindUniqueArgs>(args: SelectSubset<T, WriterKeyFindUniqueArgs<ExtArgs>>): Prisma__WriterKeyClient<$Result.GetResult<Prisma.$WriterKeyPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WriterKey that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WriterKeyFindUniqueOrThrowArgs} args - Arguments to find a WriterKey
+     * @example
+     * // Get one WriterKey
+     * const writerKey = await prisma.writerKey.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WriterKeyFindUniqueOrThrowArgs>(args: SelectSubset<T, WriterKeyFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WriterKeyClient<$Result.GetResult<Prisma.$WriterKeyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WriterKey that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterKeyFindFirstArgs} args - Arguments to find a WriterKey
+     * @example
+     * // Get one WriterKey
+     * const writerKey = await prisma.writerKey.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WriterKeyFindFirstArgs>(args?: SelectSubset<T, WriterKeyFindFirstArgs<ExtArgs>>): Prisma__WriterKeyClient<$Result.GetResult<Prisma.$WriterKeyPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WriterKey that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterKeyFindFirstOrThrowArgs} args - Arguments to find a WriterKey
+     * @example
+     * // Get one WriterKey
+     * const writerKey = await prisma.writerKey.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WriterKeyFindFirstOrThrowArgs>(args?: SelectSubset<T, WriterKeyFindFirstOrThrowArgs<ExtArgs>>): Prisma__WriterKeyClient<$Result.GetResult<Prisma.$WriterKeyPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WriterKeys that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterKeyFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WriterKeys
+     * const writerKeys = await prisma.writerKey.findMany()
+     * 
+     * // Get first 10 WriterKeys
+     * const writerKeys = await prisma.writerKey.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const writerKeyWithIdOnly = await prisma.writerKey.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WriterKeyFindManyArgs>(args?: SelectSubset<T, WriterKeyFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WriterKey.
+     * @param {WriterKeyCreateArgs} args - Arguments to create a WriterKey.
+     * @example
+     * // Create one WriterKey
+     * const WriterKey = await prisma.writerKey.create({
+     *   data: {
+     *     // ... data to create a WriterKey
+     *   }
+     * })
+     * 
+     */
+    create<T extends WriterKeyCreateArgs>(args: SelectSubset<T, WriterKeyCreateArgs<ExtArgs>>): Prisma__WriterKeyClient<$Result.GetResult<Prisma.$WriterKeyPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WriterKeys.
+     * @param {WriterKeyCreateManyArgs} args - Arguments to create many WriterKeys.
+     * @example
+     * // Create many WriterKeys
+     * const writerKey = await prisma.writerKey.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WriterKeyCreateManyArgs>(args?: SelectSubset<T, WriterKeyCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WriterKeys and returns the data saved in the database.
+     * @param {WriterKeyCreateManyAndReturnArgs} args - Arguments to create many WriterKeys.
+     * @example
+     * // Create many WriterKeys
+     * const writerKey = await prisma.writerKey.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WriterKeys and only return the `id`
+     * const writerKeyWithIdOnly = await prisma.writerKey.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WriterKeyCreateManyAndReturnArgs>(args?: SelectSubset<T, WriterKeyCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterKeyPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WriterKey.
+     * @param {WriterKeyDeleteArgs} args - Arguments to delete one WriterKey.
+     * @example
+     * // Delete one WriterKey
+     * const WriterKey = await prisma.writerKey.delete({
+     *   where: {
+     *     // ... filter to delete one WriterKey
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WriterKeyDeleteArgs>(args: SelectSubset<T, WriterKeyDeleteArgs<ExtArgs>>): Prisma__WriterKeyClient<$Result.GetResult<Prisma.$WriterKeyPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WriterKey.
+     * @param {WriterKeyUpdateArgs} args - Arguments to update one WriterKey.
+     * @example
+     * // Update one WriterKey
+     * const writerKey = await prisma.writerKey.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WriterKeyUpdateArgs>(args: SelectSubset<T, WriterKeyUpdateArgs<ExtArgs>>): Prisma__WriterKeyClient<$Result.GetResult<Prisma.$WriterKeyPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WriterKeys.
+     * @param {WriterKeyDeleteManyArgs} args - Arguments to filter WriterKeys to delete.
+     * @example
+     * // Delete a few WriterKeys
+     * const { count } = await prisma.writerKey.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WriterKeyDeleteManyArgs>(args?: SelectSubset<T, WriterKeyDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WriterKeys.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterKeyUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WriterKeys
+     * const writerKey = await prisma.writerKey.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WriterKeyUpdateManyArgs>(args: SelectSubset<T, WriterKeyUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WriterKeys and returns the data updated in the database.
+     * @param {WriterKeyUpdateManyAndReturnArgs} args - Arguments to update many WriterKeys.
+     * @example
+     * // Update many WriterKeys
+     * const writerKey = await prisma.writerKey.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WriterKeys and only return the `id`
+     * const writerKeyWithIdOnly = await prisma.writerKey.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WriterKeyUpdateManyAndReturnArgs>(args: SelectSubset<T, WriterKeyUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterKeyPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WriterKey.
+     * @param {WriterKeyUpsertArgs} args - Arguments to update or create a WriterKey.
+     * @example
+     * // Update or create a WriterKey
+     * const writerKey = await prisma.writerKey.upsert({
+     *   create: {
+     *     // ... data to create a WriterKey
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WriterKey we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WriterKeyUpsertArgs>(args: SelectSubset<T, WriterKeyUpsertArgs<ExtArgs>>): Prisma__WriterKeyClient<$Result.GetResult<Prisma.$WriterKeyPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WriterKeys.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterKeyCountArgs} args - Arguments to filter WriterKeys to count.
+     * @example
+     * // Count the number of WriterKeys
+     * const count = await prisma.writerKey.count({
+     *   where: {
+     *     // ... the filter for the WriterKeys we want to count
+     *   }
+     * })
+    **/
+    count<T extends WriterKeyCountArgs>(
+      args?: Subset<T, WriterKeyCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WriterKeyCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WriterKey.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterKeyAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WriterKeyAggregateArgs>(args: Subset<T, WriterKeyAggregateArgs>): Prisma.PrismaPromise<GetWriterKeyAggregateType<T>>
+
+    /**
+     * Group by WriterKey.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterKeyGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WriterKeyGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WriterKeyGroupByArgs['orderBy'] }
+        : { orderBy?: WriterKeyGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WriterKeyGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWriterKeyGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WriterKey model
+   */
+  readonly fields: WriterKeyFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WriterKey.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WriterKeyClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WriterKey model
+   */
+  interface WriterKeyFieldRefs {
+    readonly id: FieldRef<"WriterKey", 'String'>
+    readonly label: FieldRef<"WriterKey", 'String'>
+    readonly encrypted: FieldRef<"WriterKey", 'String'>
+    readonly last4: FieldRef<"WriterKey", 'String'>
+    readonly position: FieldRef<"WriterKey", 'Int'>
+    readonly status: FieldRef<"WriterKey", 'String'>
+    readonly statusAt: FieldRef<"WriterKey", 'DateTime'>
+    readonly createdAt: FieldRef<"WriterKey", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WriterKey findUnique
+   */
+  export type WriterKeyFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterKey
+     */
+    select?: WriterKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterKey
+     */
+    omit?: WriterKeyOmit<ExtArgs> | null
+    /**
+     * Filter, which WriterKey to fetch.
+     */
+    where: WriterKeyWhereUniqueInput
+  }
+
+  /**
+   * WriterKey findUniqueOrThrow
+   */
+  export type WriterKeyFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterKey
+     */
+    select?: WriterKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterKey
+     */
+    omit?: WriterKeyOmit<ExtArgs> | null
+    /**
+     * Filter, which WriterKey to fetch.
+     */
+    where: WriterKeyWhereUniqueInput
+  }
+
+  /**
+   * WriterKey findFirst
+   */
+  export type WriterKeyFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterKey
+     */
+    select?: WriterKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterKey
+     */
+    omit?: WriterKeyOmit<ExtArgs> | null
+    /**
+     * Filter, which WriterKey to fetch.
+     */
+    where?: WriterKeyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterKeys to fetch.
+     */
+    orderBy?: WriterKeyOrderByWithRelationInput | WriterKeyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WriterKeys.
+     */
+    cursor?: WriterKeyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterKeys from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterKeys.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterKeys.
+     */
+    distinct?: WriterKeyScalarFieldEnum | WriterKeyScalarFieldEnum[]
+  }
+
+  /**
+   * WriterKey findFirstOrThrow
+   */
+  export type WriterKeyFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterKey
+     */
+    select?: WriterKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterKey
+     */
+    omit?: WriterKeyOmit<ExtArgs> | null
+    /**
+     * Filter, which WriterKey to fetch.
+     */
+    where?: WriterKeyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterKeys to fetch.
+     */
+    orderBy?: WriterKeyOrderByWithRelationInput | WriterKeyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WriterKeys.
+     */
+    cursor?: WriterKeyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterKeys from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterKeys.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterKeys.
+     */
+    distinct?: WriterKeyScalarFieldEnum | WriterKeyScalarFieldEnum[]
+  }
+
+  /**
+   * WriterKey findMany
+   */
+  export type WriterKeyFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterKey
+     */
+    select?: WriterKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterKey
+     */
+    omit?: WriterKeyOmit<ExtArgs> | null
+    /**
+     * Filter, which WriterKeys to fetch.
+     */
+    where?: WriterKeyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterKeys to fetch.
+     */
+    orderBy?: WriterKeyOrderByWithRelationInput | WriterKeyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WriterKeys.
+     */
+    cursor?: WriterKeyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterKeys from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterKeys.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterKeys.
+     */
+    distinct?: WriterKeyScalarFieldEnum | WriterKeyScalarFieldEnum[]
+  }
+
+  /**
+   * WriterKey create
+   */
+  export type WriterKeyCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterKey
+     */
+    select?: WriterKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterKey
+     */
+    omit?: WriterKeyOmit<ExtArgs> | null
+    /**
+     * The data needed to create a WriterKey.
+     */
+    data: XOR<WriterKeyCreateInput, WriterKeyUncheckedCreateInput>
+  }
+
+  /**
+   * WriterKey createMany
+   */
+  export type WriterKeyCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WriterKeys.
+     */
+    data: WriterKeyCreateManyInput | WriterKeyCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WriterKey createManyAndReturn
+   */
+  export type WriterKeyCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterKey
+     */
+    select?: WriterKeySelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterKey
+     */
+    omit?: WriterKeyOmit<ExtArgs> | null
+    /**
+     * The data used to create many WriterKeys.
+     */
+    data: WriterKeyCreateManyInput | WriterKeyCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WriterKey update
+   */
+  export type WriterKeyUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterKey
+     */
+    select?: WriterKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterKey
+     */
+    omit?: WriterKeyOmit<ExtArgs> | null
+    /**
+     * The data needed to update a WriterKey.
+     */
+    data: XOR<WriterKeyUpdateInput, WriterKeyUncheckedUpdateInput>
+    /**
+     * Choose, which WriterKey to update.
+     */
+    where: WriterKeyWhereUniqueInput
+  }
+
+  /**
+   * WriterKey updateMany
+   */
+  export type WriterKeyUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WriterKeys.
+     */
+    data: XOR<WriterKeyUpdateManyMutationInput, WriterKeyUncheckedUpdateManyInput>
+    /**
+     * Filter which WriterKeys to update
+     */
+    where?: WriterKeyWhereInput
+    /**
+     * Limit how many WriterKeys to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterKey updateManyAndReturn
+   */
+  export type WriterKeyUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterKey
+     */
+    select?: WriterKeySelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterKey
+     */
+    omit?: WriterKeyOmit<ExtArgs> | null
+    /**
+     * The data used to update WriterKeys.
+     */
+    data: XOR<WriterKeyUpdateManyMutationInput, WriterKeyUncheckedUpdateManyInput>
+    /**
+     * Filter which WriterKeys to update
+     */
+    where?: WriterKeyWhereInput
+    /**
+     * Limit how many WriterKeys to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterKey upsert
+   */
+  export type WriterKeyUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterKey
+     */
+    select?: WriterKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterKey
+     */
+    omit?: WriterKeyOmit<ExtArgs> | null
+    /**
+     * The filter to search for the WriterKey to update in case it exists.
+     */
+    where: WriterKeyWhereUniqueInput
+    /**
+     * In case the WriterKey found by the `where` argument doesn't exist, create a new WriterKey with this data.
+     */
+    create: XOR<WriterKeyCreateInput, WriterKeyUncheckedCreateInput>
+    /**
+     * In case the WriterKey was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WriterKeyUpdateInput, WriterKeyUncheckedUpdateInput>
+  }
+
+  /**
+   * WriterKey delete
+   */
+  export type WriterKeyDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterKey
+     */
+    select?: WriterKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterKey
+     */
+    omit?: WriterKeyOmit<ExtArgs> | null
+    /**
+     * Filter which WriterKey to delete.
+     */
+    where: WriterKeyWhereUniqueInput
+  }
+
+  /**
+   * WriterKey deleteMany
+   */
+  export type WriterKeyDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WriterKeys to delete
+     */
+    where?: WriterKeyWhereInput
+    /**
+     * Limit how many WriterKeys to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterKey without action
+   */
+  export type WriterKeyDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterKey
+     */
+    select?: WriterKeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterKey
+     */
+    omit?: WriterKeyOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WriterTopic
+   */
+
+  export type AggregateWriterTopic = {
+    _count: WriterTopicCountAggregateOutputType | null
+    _avg: WriterTopicAvgAggregateOutputType | null
+    _sum: WriterTopicSumAggregateOutputType | null
+    _min: WriterTopicMinAggregateOutputType | null
+    _max: WriterTopicMaxAggregateOutputType | null
+  }
+
+  export type WriterTopicAvgAggregateOutputType = {
+    position: number | null
+  }
+
+  export type WriterTopicSumAggregateOutputType = {
+    position: number | null
+  }
+
+  export type WriterTopicMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    postCategory: string | null
+    enabled: boolean | null
+    position: number | null
+  }
+
+  export type WriterTopicMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    postCategory: string | null
+    enabled: boolean | null
+    position: number | null
+  }
+
+  export type WriterTopicCountAggregateOutputType = {
+    id: number
+    name: number
+    postCategory: number
+    enabled: number
+    searchSites: number
+    position: number
+    _all: number
+  }
+
+
+  export type WriterTopicAvgAggregateInputType = {
+    position?: true
+  }
+
+  export type WriterTopicSumAggregateInputType = {
+    position?: true
+  }
+
+  export type WriterTopicMinAggregateInputType = {
+    id?: true
+    name?: true
+    postCategory?: true
+    enabled?: true
+    position?: true
+  }
+
+  export type WriterTopicMaxAggregateInputType = {
+    id?: true
+    name?: true
+    postCategory?: true
+    enabled?: true
+    position?: true
+  }
+
+  export type WriterTopicCountAggregateInputType = {
+    id?: true
+    name?: true
+    postCategory?: true
+    enabled?: true
+    searchSites?: true
+    position?: true
+    _all?: true
+  }
+
+  export type WriterTopicAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WriterTopic to aggregate.
+     */
+    where?: WriterTopicWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterTopics to fetch.
+     */
+    orderBy?: WriterTopicOrderByWithRelationInput | WriterTopicOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WriterTopicWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterTopics from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterTopics.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WriterTopics
+    **/
+    _count?: true | WriterTopicCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WriterTopicAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WriterTopicSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WriterTopicMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WriterTopicMaxAggregateInputType
+  }
+
+  export type GetWriterTopicAggregateType<T extends WriterTopicAggregateArgs> = {
+        [P in keyof T & keyof AggregateWriterTopic]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWriterTopic[P]>
+      : GetScalarType<T[P], AggregateWriterTopic[P]>
+  }
+
+
+
+
+  export type WriterTopicGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WriterTopicWhereInput
+    orderBy?: WriterTopicOrderByWithAggregationInput | WriterTopicOrderByWithAggregationInput[]
+    by: WriterTopicScalarFieldEnum[] | WriterTopicScalarFieldEnum
+    having?: WriterTopicScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WriterTopicCountAggregateInputType | true
+    _avg?: WriterTopicAvgAggregateInputType
+    _sum?: WriterTopicSumAggregateInputType
+    _min?: WriterTopicMinAggregateInputType
+    _max?: WriterTopicMaxAggregateInputType
+  }
+
+  export type WriterTopicGroupByOutputType = {
+    id: string
+    name: string
+    postCategory: string
+    enabled: boolean
+    searchSites: string[]
+    position: number
+    _count: WriterTopicCountAggregateOutputType | null
+    _avg: WriterTopicAvgAggregateOutputType | null
+    _sum: WriterTopicSumAggregateOutputType | null
+    _min: WriterTopicMinAggregateOutputType | null
+    _max: WriterTopicMaxAggregateOutputType | null
+  }
+
+  type GetWriterTopicGroupByPayload<T extends WriterTopicGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WriterTopicGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WriterTopicGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WriterTopicGroupByOutputType[P]>
+            : GetScalarType<T[P], WriterTopicGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WriterTopicSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    postCategory?: boolean
+    enabled?: boolean
+    searchSites?: boolean
+    position?: boolean
+    sources?: boolean | WriterTopic$sourcesArgs<ExtArgs>
+    _count?: boolean | WriterTopicCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["writerTopic"]>
+
+  export type WriterTopicSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    postCategory?: boolean
+    enabled?: boolean
+    searchSites?: boolean
+    position?: boolean
+  }, ExtArgs["result"]["writerTopic"]>
+
+  export type WriterTopicSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    postCategory?: boolean
+    enabled?: boolean
+    searchSites?: boolean
+    position?: boolean
+  }, ExtArgs["result"]["writerTopic"]>
+
+  export type WriterTopicSelectScalar = {
+    id?: boolean
+    name?: boolean
+    postCategory?: boolean
+    enabled?: boolean
+    searchSites?: boolean
+    position?: boolean
+  }
+
+  export type WriterTopicOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "postCategory" | "enabled" | "searchSites" | "position", ExtArgs["result"]["writerTopic"]>
+  export type WriterTopicInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sources?: boolean | WriterTopic$sourcesArgs<ExtArgs>
+    _count?: boolean | WriterTopicCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type WriterTopicIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type WriterTopicIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $WriterTopicPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WriterTopic"
+    objects: {
+      sources: Prisma.$WriterSourcePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      postCategory: string
+      enabled: boolean
+      searchSites: string[]
+      position: number
+    }, ExtArgs["result"]["writerTopic"]>
+    composites: {}
+  }
+
+  type WriterTopicGetPayload<S extends boolean | null | undefined | WriterTopicDefaultArgs> = $Result.GetResult<Prisma.$WriterTopicPayload, S>
+
+  type WriterTopicCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WriterTopicFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WriterTopicCountAggregateInputType | true
+    }
+
+  export interface WriterTopicDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WriterTopic'], meta: { name: 'WriterTopic' } }
+    /**
+     * Find zero or one WriterTopic that matches the filter.
+     * @param {WriterTopicFindUniqueArgs} args - Arguments to find a WriterTopic
+     * @example
+     * // Get one WriterTopic
+     * const writerTopic = await prisma.writerTopic.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WriterTopicFindUniqueArgs>(args: SelectSubset<T, WriterTopicFindUniqueArgs<ExtArgs>>): Prisma__WriterTopicClient<$Result.GetResult<Prisma.$WriterTopicPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WriterTopic that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WriterTopicFindUniqueOrThrowArgs} args - Arguments to find a WriterTopic
+     * @example
+     * // Get one WriterTopic
+     * const writerTopic = await prisma.writerTopic.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WriterTopicFindUniqueOrThrowArgs>(args: SelectSubset<T, WriterTopicFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WriterTopicClient<$Result.GetResult<Prisma.$WriterTopicPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WriterTopic that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterTopicFindFirstArgs} args - Arguments to find a WriterTopic
+     * @example
+     * // Get one WriterTopic
+     * const writerTopic = await prisma.writerTopic.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WriterTopicFindFirstArgs>(args?: SelectSubset<T, WriterTopicFindFirstArgs<ExtArgs>>): Prisma__WriterTopicClient<$Result.GetResult<Prisma.$WriterTopicPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WriterTopic that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterTopicFindFirstOrThrowArgs} args - Arguments to find a WriterTopic
+     * @example
+     * // Get one WriterTopic
+     * const writerTopic = await prisma.writerTopic.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WriterTopicFindFirstOrThrowArgs>(args?: SelectSubset<T, WriterTopicFindFirstOrThrowArgs<ExtArgs>>): Prisma__WriterTopicClient<$Result.GetResult<Prisma.$WriterTopicPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WriterTopics that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterTopicFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WriterTopics
+     * const writerTopics = await prisma.writerTopic.findMany()
+     * 
+     * // Get first 10 WriterTopics
+     * const writerTopics = await prisma.writerTopic.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const writerTopicWithIdOnly = await prisma.writerTopic.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WriterTopicFindManyArgs>(args?: SelectSubset<T, WriterTopicFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterTopicPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WriterTopic.
+     * @param {WriterTopicCreateArgs} args - Arguments to create a WriterTopic.
+     * @example
+     * // Create one WriterTopic
+     * const WriterTopic = await prisma.writerTopic.create({
+     *   data: {
+     *     // ... data to create a WriterTopic
+     *   }
+     * })
+     * 
+     */
+    create<T extends WriterTopicCreateArgs>(args: SelectSubset<T, WriterTopicCreateArgs<ExtArgs>>): Prisma__WriterTopicClient<$Result.GetResult<Prisma.$WriterTopicPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WriterTopics.
+     * @param {WriterTopicCreateManyArgs} args - Arguments to create many WriterTopics.
+     * @example
+     * // Create many WriterTopics
+     * const writerTopic = await prisma.writerTopic.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WriterTopicCreateManyArgs>(args?: SelectSubset<T, WriterTopicCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WriterTopics and returns the data saved in the database.
+     * @param {WriterTopicCreateManyAndReturnArgs} args - Arguments to create many WriterTopics.
+     * @example
+     * // Create many WriterTopics
+     * const writerTopic = await prisma.writerTopic.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WriterTopics and only return the `id`
+     * const writerTopicWithIdOnly = await prisma.writerTopic.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WriterTopicCreateManyAndReturnArgs>(args?: SelectSubset<T, WriterTopicCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterTopicPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WriterTopic.
+     * @param {WriterTopicDeleteArgs} args - Arguments to delete one WriterTopic.
+     * @example
+     * // Delete one WriterTopic
+     * const WriterTopic = await prisma.writerTopic.delete({
+     *   where: {
+     *     // ... filter to delete one WriterTopic
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WriterTopicDeleteArgs>(args: SelectSubset<T, WriterTopicDeleteArgs<ExtArgs>>): Prisma__WriterTopicClient<$Result.GetResult<Prisma.$WriterTopicPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WriterTopic.
+     * @param {WriterTopicUpdateArgs} args - Arguments to update one WriterTopic.
+     * @example
+     * // Update one WriterTopic
+     * const writerTopic = await prisma.writerTopic.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WriterTopicUpdateArgs>(args: SelectSubset<T, WriterTopicUpdateArgs<ExtArgs>>): Prisma__WriterTopicClient<$Result.GetResult<Prisma.$WriterTopicPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WriterTopics.
+     * @param {WriterTopicDeleteManyArgs} args - Arguments to filter WriterTopics to delete.
+     * @example
+     * // Delete a few WriterTopics
+     * const { count } = await prisma.writerTopic.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WriterTopicDeleteManyArgs>(args?: SelectSubset<T, WriterTopicDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WriterTopics.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterTopicUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WriterTopics
+     * const writerTopic = await prisma.writerTopic.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WriterTopicUpdateManyArgs>(args: SelectSubset<T, WriterTopicUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WriterTopics and returns the data updated in the database.
+     * @param {WriterTopicUpdateManyAndReturnArgs} args - Arguments to update many WriterTopics.
+     * @example
+     * // Update many WriterTopics
+     * const writerTopic = await prisma.writerTopic.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WriterTopics and only return the `id`
+     * const writerTopicWithIdOnly = await prisma.writerTopic.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WriterTopicUpdateManyAndReturnArgs>(args: SelectSubset<T, WriterTopicUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterTopicPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WriterTopic.
+     * @param {WriterTopicUpsertArgs} args - Arguments to update or create a WriterTopic.
+     * @example
+     * // Update or create a WriterTopic
+     * const writerTopic = await prisma.writerTopic.upsert({
+     *   create: {
+     *     // ... data to create a WriterTopic
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WriterTopic we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WriterTopicUpsertArgs>(args: SelectSubset<T, WriterTopicUpsertArgs<ExtArgs>>): Prisma__WriterTopicClient<$Result.GetResult<Prisma.$WriterTopicPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WriterTopics.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterTopicCountArgs} args - Arguments to filter WriterTopics to count.
+     * @example
+     * // Count the number of WriterTopics
+     * const count = await prisma.writerTopic.count({
+     *   where: {
+     *     // ... the filter for the WriterTopics we want to count
+     *   }
+     * })
+    **/
+    count<T extends WriterTopicCountArgs>(
+      args?: Subset<T, WriterTopicCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WriterTopicCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WriterTopic.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterTopicAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WriterTopicAggregateArgs>(args: Subset<T, WriterTopicAggregateArgs>): Prisma.PrismaPromise<GetWriterTopicAggregateType<T>>
+
+    /**
+     * Group by WriterTopic.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterTopicGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WriterTopicGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WriterTopicGroupByArgs['orderBy'] }
+        : { orderBy?: WriterTopicGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WriterTopicGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWriterTopicGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WriterTopic model
+   */
+  readonly fields: WriterTopicFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WriterTopic.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WriterTopicClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    sources<T extends WriterTopic$sourcesArgs<ExtArgs> = {}>(args?: Subset<T, WriterTopic$sourcesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WriterTopic model
+   */
+  interface WriterTopicFieldRefs {
+    readonly id: FieldRef<"WriterTopic", 'String'>
+    readonly name: FieldRef<"WriterTopic", 'String'>
+    readonly postCategory: FieldRef<"WriterTopic", 'String'>
+    readonly enabled: FieldRef<"WriterTopic", 'Boolean'>
+    readonly searchSites: FieldRef<"WriterTopic", 'String[]'>
+    readonly position: FieldRef<"WriterTopic", 'Int'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WriterTopic findUnique
+   */
+  export type WriterTopicFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopic
+     */
+    select?: WriterTopicSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterTopic
+     */
+    omit?: WriterTopicOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterTopicInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterTopic to fetch.
+     */
+    where: WriterTopicWhereUniqueInput
+  }
+
+  /**
+   * WriterTopic findUniqueOrThrow
+   */
+  export type WriterTopicFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopic
+     */
+    select?: WriterTopicSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterTopic
+     */
+    omit?: WriterTopicOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterTopicInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterTopic to fetch.
+     */
+    where: WriterTopicWhereUniqueInput
+  }
+
+  /**
+   * WriterTopic findFirst
+   */
+  export type WriterTopicFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopic
+     */
+    select?: WriterTopicSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterTopic
+     */
+    omit?: WriterTopicOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterTopicInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterTopic to fetch.
+     */
+    where?: WriterTopicWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterTopics to fetch.
+     */
+    orderBy?: WriterTopicOrderByWithRelationInput | WriterTopicOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WriterTopics.
+     */
+    cursor?: WriterTopicWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterTopics from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterTopics.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterTopics.
+     */
+    distinct?: WriterTopicScalarFieldEnum | WriterTopicScalarFieldEnum[]
+  }
+
+  /**
+   * WriterTopic findFirstOrThrow
+   */
+  export type WriterTopicFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopic
+     */
+    select?: WriterTopicSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterTopic
+     */
+    omit?: WriterTopicOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterTopicInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterTopic to fetch.
+     */
+    where?: WriterTopicWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterTopics to fetch.
+     */
+    orderBy?: WriterTopicOrderByWithRelationInput | WriterTopicOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WriterTopics.
+     */
+    cursor?: WriterTopicWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterTopics from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterTopics.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterTopics.
+     */
+    distinct?: WriterTopicScalarFieldEnum | WriterTopicScalarFieldEnum[]
+  }
+
+  /**
+   * WriterTopic findMany
+   */
+  export type WriterTopicFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopic
+     */
+    select?: WriterTopicSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterTopic
+     */
+    omit?: WriterTopicOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterTopicInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterTopics to fetch.
+     */
+    where?: WriterTopicWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterTopics to fetch.
+     */
+    orderBy?: WriterTopicOrderByWithRelationInput | WriterTopicOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WriterTopics.
+     */
+    cursor?: WriterTopicWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterTopics from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterTopics.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterTopics.
+     */
+    distinct?: WriterTopicScalarFieldEnum | WriterTopicScalarFieldEnum[]
+  }
+
+  /**
+   * WriterTopic create
+   */
+  export type WriterTopicCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopic
+     */
+    select?: WriterTopicSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterTopic
+     */
+    omit?: WriterTopicOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterTopicInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WriterTopic.
+     */
+    data: XOR<WriterTopicCreateInput, WriterTopicUncheckedCreateInput>
+  }
+
+  /**
+   * WriterTopic createMany
+   */
+  export type WriterTopicCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WriterTopics.
+     */
+    data: WriterTopicCreateManyInput | WriterTopicCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WriterTopic createManyAndReturn
+   */
+  export type WriterTopicCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopic
+     */
+    select?: WriterTopicSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterTopic
+     */
+    omit?: WriterTopicOmit<ExtArgs> | null
+    /**
+     * The data used to create many WriterTopics.
+     */
+    data: WriterTopicCreateManyInput | WriterTopicCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WriterTopic update
+   */
+  export type WriterTopicUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopic
+     */
+    select?: WriterTopicSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterTopic
+     */
+    omit?: WriterTopicOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterTopicInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WriterTopic.
+     */
+    data: XOR<WriterTopicUpdateInput, WriterTopicUncheckedUpdateInput>
+    /**
+     * Choose, which WriterTopic to update.
+     */
+    where: WriterTopicWhereUniqueInput
+  }
+
+  /**
+   * WriterTopic updateMany
+   */
+  export type WriterTopicUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WriterTopics.
+     */
+    data: XOR<WriterTopicUpdateManyMutationInput, WriterTopicUncheckedUpdateManyInput>
+    /**
+     * Filter which WriterTopics to update
+     */
+    where?: WriterTopicWhereInput
+    /**
+     * Limit how many WriterTopics to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterTopic updateManyAndReturn
+   */
+  export type WriterTopicUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopic
+     */
+    select?: WriterTopicSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterTopic
+     */
+    omit?: WriterTopicOmit<ExtArgs> | null
+    /**
+     * The data used to update WriterTopics.
+     */
+    data: XOR<WriterTopicUpdateManyMutationInput, WriterTopicUncheckedUpdateManyInput>
+    /**
+     * Filter which WriterTopics to update
+     */
+    where?: WriterTopicWhereInput
+    /**
+     * Limit how many WriterTopics to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterTopic upsert
+   */
+  export type WriterTopicUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopic
+     */
+    select?: WriterTopicSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterTopic
+     */
+    omit?: WriterTopicOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterTopicInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WriterTopic to update in case it exists.
+     */
+    where: WriterTopicWhereUniqueInput
+    /**
+     * In case the WriterTopic found by the `where` argument doesn't exist, create a new WriterTopic with this data.
+     */
+    create: XOR<WriterTopicCreateInput, WriterTopicUncheckedCreateInput>
+    /**
+     * In case the WriterTopic was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WriterTopicUpdateInput, WriterTopicUncheckedUpdateInput>
+  }
+
+  /**
+   * WriterTopic delete
+   */
+  export type WriterTopicDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopic
+     */
+    select?: WriterTopicSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterTopic
+     */
+    omit?: WriterTopicOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterTopicInclude<ExtArgs> | null
+    /**
+     * Filter which WriterTopic to delete.
+     */
+    where: WriterTopicWhereUniqueInput
+  }
+
+  /**
+   * WriterTopic deleteMany
+   */
+  export type WriterTopicDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WriterTopics to delete
+     */
+    where?: WriterTopicWhereInput
+    /**
+     * Limit how many WriterTopics to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterTopic.sources
+   */
+  export type WriterTopic$sourcesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceInclude<ExtArgs> | null
+    where?: WriterSourceWhereInput
+    orderBy?: WriterSourceOrderByWithRelationInput | WriterSourceOrderByWithRelationInput[]
+    cursor?: WriterSourceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WriterSourceScalarFieldEnum | WriterSourceScalarFieldEnum[]
+  }
+
+  /**
+   * WriterTopic without action
+   */
+  export type WriterTopicDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterTopic
+     */
+    select?: WriterTopicSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterTopic
+     */
+    omit?: WriterTopicOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterTopicInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WriterSource
+   */
+
+  export type AggregateWriterSource = {
+    _count: WriterSourceCountAggregateOutputType | null
+    _avg: WriterSourceAvgAggregateOutputType | null
+    _sum: WriterSourceSumAggregateOutputType | null
+    _min: WriterSourceMinAggregateOutputType | null
+    _max: WriterSourceMaxAggregateOutputType | null
+  }
+
+  export type WriterSourceAvgAggregateOutputType = {
+    failures: number | null
+  }
+
+  export type WriterSourceSumAggregateOutputType = {
+    failures: number | null
+  }
+
+  export type WriterSourceMinAggregateOutputType = {
+    id: string | null
+    topicId: string | null
+    name: string | null
+    feedUrl: string | null
+    enabled: boolean | null
+    lastOkAt: Date | null
+    lastError: string | null
+    failures: number | null
+  }
+
+  export type WriterSourceMaxAggregateOutputType = {
+    id: string | null
+    topicId: string | null
+    name: string | null
+    feedUrl: string | null
+    enabled: boolean | null
+    lastOkAt: Date | null
+    lastError: string | null
+    failures: number | null
+  }
+
+  export type WriterSourceCountAggregateOutputType = {
+    id: number
+    topicId: number
+    name: number
+    feedUrl: number
+    enabled: number
+    lastOkAt: number
+    lastError: number
+    failures: number
+    _all: number
+  }
+
+
+  export type WriterSourceAvgAggregateInputType = {
+    failures?: true
+  }
+
+  export type WriterSourceSumAggregateInputType = {
+    failures?: true
+  }
+
+  export type WriterSourceMinAggregateInputType = {
+    id?: true
+    topicId?: true
+    name?: true
+    feedUrl?: true
+    enabled?: true
+    lastOkAt?: true
+    lastError?: true
+    failures?: true
+  }
+
+  export type WriterSourceMaxAggregateInputType = {
+    id?: true
+    topicId?: true
+    name?: true
+    feedUrl?: true
+    enabled?: true
+    lastOkAt?: true
+    lastError?: true
+    failures?: true
+  }
+
+  export type WriterSourceCountAggregateInputType = {
+    id?: true
+    topicId?: true
+    name?: true
+    feedUrl?: true
+    enabled?: true
+    lastOkAt?: true
+    lastError?: true
+    failures?: true
+    _all?: true
+  }
+
+  export type WriterSourceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WriterSource to aggregate.
+     */
+    where?: WriterSourceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterSources to fetch.
+     */
+    orderBy?: WriterSourceOrderByWithRelationInput | WriterSourceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WriterSourceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterSources from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterSources.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WriterSources
+    **/
+    _count?: true | WriterSourceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WriterSourceAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WriterSourceSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WriterSourceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WriterSourceMaxAggregateInputType
+  }
+
+  export type GetWriterSourceAggregateType<T extends WriterSourceAggregateArgs> = {
+        [P in keyof T & keyof AggregateWriterSource]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWriterSource[P]>
+      : GetScalarType<T[P], AggregateWriterSource[P]>
+  }
+
+
+
+
+  export type WriterSourceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WriterSourceWhereInput
+    orderBy?: WriterSourceOrderByWithAggregationInput | WriterSourceOrderByWithAggregationInput[]
+    by: WriterSourceScalarFieldEnum[] | WriterSourceScalarFieldEnum
+    having?: WriterSourceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WriterSourceCountAggregateInputType | true
+    _avg?: WriterSourceAvgAggregateInputType
+    _sum?: WriterSourceSumAggregateInputType
+    _min?: WriterSourceMinAggregateInputType
+    _max?: WriterSourceMaxAggregateInputType
+  }
+
+  export type WriterSourceGroupByOutputType = {
+    id: string
+    topicId: string
+    name: string
+    feedUrl: string
+    enabled: boolean
+    lastOkAt: Date | null
+    lastError: string | null
+    failures: number
+    _count: WriterSourceCountAggregateOutputType | null
+    _avg: WriterSourceAvgAggregateOutputType | null
+    _sum: WriterSourceSumAggregateOutputType | null
+    _min: WriterSourceMinAggregateOutputType | null
+    _max: WriterSourceMaxAggregateOutputType | null
+  }
+
+  type GetWriterSourceGroupByPayload<T extends WriterSourceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WriterSourceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WriterSourceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WriterSourceGroupByOutputType[P]>
+            : GetScalarType<T[P], WriterSourceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WriterSourceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    topicId?: boolean
+    name?: boolean
+    feedUrl?: boolean
+    enabled?: boolean
+    lastOkAt?: boolean
+    lastError?: boolean
+    failures?: boolean
+    topic?: boolean | WriterTopicDefaultArgs<ExtArgs>
+    headlines?: boolean | WriterSource$headlinesArgs<ExtArgs>
+    _count?: boolean | WriterSourceCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["writerSource"]>
+
+  export type WriterSourceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    topicId?: boolean
+    name?: boolean
+    feedUrl?: boolean
+    enabled?: boolean
+    lastOkAt?: boolean
+    lastError?: boolean
+    failures?: boolean
+    topic?: boolean | WriterTopicDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["writerSource"]>
+
+  export type WriterSourceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    topicId?: boolean
+    name?: boolean
+    feedUrl?: boolean
+    enabled?: boolean
+    lastOkAt?: boolean
+    lastError?: boolean
+    failures?: boolean
+    topic?: boolean | WriterTopicDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["writerSource"]>
+
+  export type WriterSourceSelectScalar = {
+    id?: boolean
+    topicId?: boolean
+    name?: boolean
+    feedUrl?: boolean
+    enabled?: boolean
+    lastOkAt?: boolean
+    lastError?: boolean
+    failures?: boolean
+  }
+
+  export type WriterSourceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "topicId" | "name" | "feedUrl" | "enabled" | "lastOkAt" | "lastError" | "failures", ExtArgs["result"]["writerSource"]>
+  export type WriterSourceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    topic?: boolean | WriterTopicDefaultArgs<ExtArgs>
+    headlines?: boolean | WriterSource$headlinesArgs<ExtArgs>
+    _count?: boolean | WriterSourceCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type WriterSourceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    topic?: boolean | WriterTopicDefaultArgs<ExtArgs>
+  }
+  export type WriterSourceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    topic?: boolean | WriterTopicDefaultArgs<ExtArgs>
+  }
+
+  export type $WriterSourcePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WriterSource"
+    objects: {
+      topic: Prisma.$WriterTopicPayload<ExtArgs>
+      headlines: Prisma.$WriterHeadlinePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      topicId: string
+      name: string
+      feedUrl: string
+      enabled: boolean
+      lastOkAt: Date | null
+      lastError: string | null
+      failures: number
+    }, ExtArgs["result"]["writerSource"]>
+    composites: {}
+  }
+
+  type WriterSourceGetPayload<S extends boolean | null | undefined | WriterSourceDefaultArgs> = $Result.GetResult<Prisma.$WriterSourcePayload, S>
+
+  type WriterSourceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WriterSourceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WriterSourceCountAggregateInputType | true
+    }
+
+  export interface WriterSourceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WriterSource'], meta: { name: 'WriterSource' } }
+    /**
+     * Find zero or one WriterSource that matches the filter.
+     * @param {WriterSourceFindUniqueArgs} args - Arguments to find a WriterSource
+     * @example
+     * // Get one WriterSource
+     * const writerSource = await prisma.writerSource.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WriterSourceFindUniqueArgs>(args: SelectSubset<T, WriterSourceFindUniqueArgs<ExtArgs>>): Prisma__WriterSourceClient<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WriterSource that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WriterSourceFindUniqueOrThrowArgs} args - Arguments to find a WriterSource
+     * @example
+     * // Get one WriterSource
+     * const writerSource = await prisma.writerSource.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WriterSourceFindUniqueOrThrowArgs>(args: SelectSubset<T, WriterSourceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WriterSourceClient<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WriterSource that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSourceFindFirstArgs} args - Arguments to find a WriterSource
+     * @example
+     * // Get one WriterSource
+     * const writerSource = await prisma.writerSource.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WriterSourceFindFirstArgs>(args?: SelectSubset<T, WriterSourceFindFirstArgs<ExtArgs>>): Prisma__WriterSourceClient<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WriterSource that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSourceFindFirstOrThrowArgs} args - Arguments to find a WriterSource
+     * @example
+     * // Get one WriterSource
+     * const writerSource = await prisma.writerSource.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WriterSourceFindFirstOrThrowArgs>(args?: SelectSubset<T, WriterSourceFindFirstOrThrowArgs<ExtArgs>>): Prisma__WriterSourceClient<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WriterSources that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSourceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WriterSources
+     * const writerSources = await prisma.writerSource.findMany()
+     * 
+     * // Get first 10 WriterSources
+     * const writerSources = await prisma.writerSource.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const writerSourceWithIdOnly = await prisma.writerSource.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WriterSourceFindManyArgs>(args?: SelectSubset<T, WriterSourceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WriterSource.
+     * @param {WriterSourceCreateArgs} args - Arguments to create a WriterSource.
+     * @example
+     * // Create one WriterSource
+     * const WriterSource = await prisma.writerSource.create({
+     *   data: {
+     *     // ... data to create a WriterSource
+     *   }
+     * })
+     * 
+     */
+    create<T extends WriterSourceCreateArgs>(args: SelectSubset<T, WriterSourceCreateArgs<ExtArgs>>): Prisma__WriterSourceClient<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WriterSources.
+     * @param {WriterSourceCreateManyArgs} args - Arguments to create many WriterSources.
+     * @example
+     * // Create many WriterSources
+     * const writerSource = await prisma.writerSource.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WriterSourceCreateManyArgs>(args?: SelectSubset<T, WriterSourceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WriterSources and returns the data saved in the database.
+     * @param {WriterSourceCreateManyAndReturnArgs} args - Arguments to create many WriterSources.
+     * @example
+     * // Create many WriterSources
+     * const writerSource = await prisma.writerSource.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WriterSources and only return the `id`
+     * const writerSourceWithIdOnly = await prisma.writerSource.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WriterSourceCreateManyAndReturnArgs>(args?: SelectSubset<T, WriterSourceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WriterSource.
+     * @param {WriterSourceDeleteArgs} args - Arguments to delete one WriterSource.
+     * @example
+     * // Delete one WriterSource
+     * const WriterSource = await prisma.writerSource.delete({
+     *   where: {
+     *     // ... filter to delete one WriterSource
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WriterSourceDeleteArgs>(args: SelectSubset<T, WriterSourceDeleteArgs<ExtArgs>>): Prisma__WriterSourceClient<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WriterSource.
+     * @param {WriterSourceUpdateArgs} args - Arguments to update one WriterSource.
+     * @example
+     * // Update one WriterSource
+     * const writerSource = await prisma.writerSource.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WriterSourceUpdateArgs>(args: SelectSubset<T, WriterSourceUpdateArgs<ExtArgs>>): Prisma__WriterSourceClient<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WriterSources.
+     * @param {WriterSourceDeleteManyArgs} args - Arguments to filter WriterSources to delete.
+     * @example
+     * // Delete a few WriterSources
+     * const { count } = await prisma.writerSource.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WriterSourceDeleteManyArgs>(args?: SelectSubset<T, WriterSourceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WriterSources.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSourceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WriterSources
+     * const writerSource = await prisma.writerSource.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WriterSourceUpdateManyArgs>(args: SelectSubset<T, WriterSourceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WriterSources and returns the data updated in the database.
+     * @param {WriterSourceUpdateManyAndReturnArgs} args - Arguments to update many WriterSources.
+     * @example
+     * // Update many WriterSources
+     * const writerSource = await prisma.writerSource.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WriterSources and only return the `id`
+     * const writerSourceWithIdOnly = await prisma.writerSource.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WriterSourceUpdateManyAndReturnArgs>(args: SelectSubset<T, WriterSourceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WriterSource.
+     * @param {WriterSourceUpsertArgs} args - Arguments to update or create a WriterSource.
+     * @example
+     * // Update or create a WriterSource
+     * const writerSource = await prisma.writerSource.upsert({
+     *   create: {
+     *     // ... data to create a WriterSource
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WriterSource we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WriterSourceUpsertArgs>(args: SelectSubset<T, WriterSourceUpsertArgs<ExtArgs>>): Prisma__WriterSourceClient<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WriterSources.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSourceCountArgs} args - Arguments to filter WriterSources to count.
+     * @example
+     * // Count the number of WriterSources
+     * const count = await prisma.writerSource.count({
+     *   where: {
+     *     // ... the filter for the WriterSources we want to count
+     *   }
+     * })
+    **/
+    count<T extends WriterSourceCountArgs>(
+      args?: Subset<T, WriterSourceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WriterSourceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WriterSource.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSourceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WriterSourceAggregateArgs>(args: Subset<T, WriterSourceAggregateArgs>): Prisma.PrismaPromise<GetWriterSourceAggregateType<T>>
+
+    /**
+     * Group by WriterSource.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterSourceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WriterSourceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WriterSourceGroupByArgs['orderBy'] }
+        : { orderBy?: WriterSourceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WriterSourceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWriterSourceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WriterSource model
+   */
+  readonly fields: WriterSourceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WriterSource.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WriterSourceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    topic<T extends WriterTopicDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WriterTopicDefaultArgs<ExtArgs>>): Prisma__WriterTopicClient<$Result.GetResult<Prisma.$WriterTopicPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    headlines<T extends WriterSource$headlinesArgs<ExtArgs> = {}>(args?: Subset<T, WriterSource$headlinesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterHeadlinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WriterSource model
+   */
+  interface WriterSourceFieldRefs {
+    readonly id: FieldRef<"WriterSource", 'String'>
+    readonly topicId: FieldRef<"WriterSource", 'String'>
+    readonly name: FieldRef<"WriterSource", 'String'>
+    readonly feedUrl: FieldRef<"WriterSource", 'String'>
+    readonly enabled: FieldRef<"WriterSource", 'Boolean'>
+    readonly lastOkAt: FieldRef<"WriterSource", 'DateTime'>
+    readonly lastError: FieldRef<"WriterSource", 'String'>
+    readonly failures: FieldRef<"WriterSource", 'Int'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WriterSource findUnique
+   */
+  export type WriterSourceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterSource to fetch.
+     */
+    where: WriterSourceWhereUniqueInput
+  }
+
+  /**
+   * WriterSource findUniqueOrThrow
+   */
+  export type WriterSourceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterSource to fetch.
+     */
+    where: WriterSourceWhereUniqueInput
+  }
+
+  /**
+   * WriterSource findFirst
+   */
+  export type WriterSourceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterSource to fetch.
+     */
+    where?: WriterSourceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterSources to fetch.
+     */
+    orderBy?: WriterSourceOrderByWithRelationInput | WriterSourceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WriterSources.
+     */
+    cursor?: WriterSourceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterSources from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterSources.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterSources.
+     */
+    distinct?: WriterSourceScalarFieldEnum | WriterSourceScalarFieldEnum[]
+  }
+
+  /**
+   * WriterSource findFirstOrThrow
+   */
+  export type WriterSourceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterSource to fetch.
+     */
+    where?: WriterSourceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterSources to fetch.
+     */
+    orderBy?: WriterSourceOrderByWithRelationInput | WriterSourceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WriterSources.
+     */
+    cursor?: WriterSourceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterSources from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterSources.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterSources.
+     */
+    distinct?: WriterSourceScalarFieldEnum | WriterSourceScalarFieldEnum[]
+  }
+
+  /**
+   * WriterSource findMany
+   */
+  export type WriterSourceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterSources to fetch.
+     */
+    where?: WriterSourceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterSources to fetch.
+     */
+    orderBy?: WriterSourceOrderByWithRelationInput | WriterSourceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WriterSources.
+     */
+    cursor?: WriterSourceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterSources from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterSources.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterSources.
+     */
+    distinct?: WriterSourceScalarFieldEnum | WriterSourceScalarFieldEnum[]
+  }
+
+  /**
+   * WriterSource create
+   */
+  export type WriterSourceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WriterSource.
+     */
+    data: XOR<WriterSourceCreateInput, WriterSourceUncheckedCreateInput>
+  }
+
+  /**
+   * WriterSource createMany
+   */
+  export type WriterSourceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WriterSources.
+     */
+    data: WriterSourceCreateManyInput | WriterSourceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WriterSource createManyAndReturn
+   */
+  export type WriterSourceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * The data used to create many WriterSources.
+     */
+    data: WriterSourceCreateManyInput | WriterSourceCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WriterSource update
+   */
+  export type WriterSourceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WriterSource.
+     */
+    data: XOR<WriterSourceUpdateInput, WriterSourceUncheckedUpdateInput>
+    /**
+     * Choose, which WriterSource to update.
+     */
+    where: WriterSourceWhereUniqueInput
+  }
+
+  /**
+   * WriterSource updateMany
+   */
+  export type WriterSourceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WriterSources.
+     */
+    data: XOR<WriterSourceUpdateManyMutationInput, WriterSourceUncheckedUpdateManyInput>
+    /**
+     * Filter which WriterSources to update
+     */
+    where?: WriterSourceWhereInput
+    /**
+     * Limit how many WriterSources to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterSource updateManyAndReturn
+   */
+  export type WriterSourceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * The data used to update WriterSources.
+     */
+    data: XOR<WriterSourceUpdateManyMutationInput, WriterSourceUncheckedUpdateManyInput>
+    /**
+     * Filter which WriterSources to update
+     */
+    where?: WriterSourceWhereInput
+    /**
+     * Limit how many WriterSources to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WriterSource upsert
+   */
+  export type WriterSourceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WriterSource to update in case it exists.
+     */
+    where: WriterSourceWhereUniqueInput
+    /**
+     * In case the WriterSource found by the `where` argument doesn't exist, create a new WriterSource with this data.
+     */
+    create: XOR<WriterSourceCreateInput, WriterSourceUncheckedCreateInput>
+    /**
+     * In case the WriterSource was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WriterSourceUpdateInput, WriterSourceUncheckedUpdateInput>
+  }
+
+  /**
+   * WriterSource delete
+   */
+  export type WriterSourceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceInclude<ExtArgs> | null
+    /**
+     * Filter which WriterSource to delete.
+     */
+    where: WriterSourceWhereUniqueInput
+  }
+
+  /**
+   * WriterSource deleteMany
+   */
+  export type WriterSourceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WriterSources to delete
+     */
+    where?: WriterSourceWhereInput
+    /**
+     * Limit how many WriterSources to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterSource.headlines
+   */
+  export type WriterSource$headlinesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineInclude<ExtArgs> | null
+    where?: WriterHeadlineWhereInput
+    orderBy?: WriterHeadlineOrderByWithRelationInput | WriterHeadlineOrderByWithRelationInput[]
+    cursor?: WriterHeadlineWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WriterHeadlineScalarFieldEnum | WriterHeadlineScalarFieldEnum[]
+  }
+
+  /**
+   * WriterSource without action
+   */
+  export type WriterSourceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterSource
+     */
+    select?: WriterSourceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterSource
+     */
+    omit?: WriterSourceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterSourceInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WriterHeadline
+   */
+
+  export type AggregateWriterHeadline = {
+    _count: WriterHeadlineCountAggregateOutputType | null
+    _min: WriterHeadlineMinAggregateOutputType | null
+    _max: WriterHeadlineMaxAggregateOutputType | null
+  }
+
+  export type WriterHeadlineMinAggregateOutputType = {
+    id: string | null
+    sourceId: string | null
+    url: string | null
+    title: string | null
+    summary: string | null
+    fullText: string | null
+    publishedAt: Date | null
+    collectedAt: Date | null
+  }
+
+  export type WriterHeadlineMaxAggregateOutputType = {
+    id: string | null
+    sourceId: string | null
+    url: string | null
+    title: string | null
+    summary: string | null
+    fullText: string | null
+    publishedAt: Date | null
+    collectedAt: Date | null
+  }
+
+  export type WriterHeadlineCountAggregateOutputType = {
+    id: number
+    sourceId: number
+    url: number
+    title: number
+    summary: number
+    fullText: number
+    publishedAt: number
+    collectedAt: number
+    _all: number
+  }
+
+
+  export type WriterHeadlineMinAggregateInputType = {
+    id?: true
+    sourceId?: true
+    url?: true
+    title?: true
+    summary?: true
+    fullText?: true
+    publishedAt?: true
+    collectedAt?: true
+  }
+
+  export type WriterHeadlineMaxAggregateInputType = {
+    id?: true
+    sourceId?: true
+    url?: true
+    title?: true
+    summary?: true
+    fullText?: true
+    publishedAt?: true
+    collectedAt?: true
+  }
+
+  export type WriterHeadlineCountAggregateInputType = {
+    id?: true
+    sourceId?: true
+    url?: true
+    title?: true
+    summary?: true
+    fullText?: true
+    publishedAt?: true
+    collectedAt?: true
+    _all?: true
+  }
+
+  export type WriterHeadlineAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WriterHeadline to aggregate.
+     */
+    where?: WriterHeadlineWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterHeadlines to fetch.
+     */
+    orderBy?: WriterHeadlineOrderByWithRelationInput | WriterHeadlineOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WriterHeadlineWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterHeadlines from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterHeadlines.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WriterHeadlines
+    **/
+    _count?: true | WriterHeadlineCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WriterHeadlineMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WriterHeadlineMaxAggregateInputType
+  }
+
+  export type GetWriterHeadlineAggregateType<T extends WriterHeadlineAggregateArgs> = {
+        [P in keyof T & keyof AggregateWriterHeadline]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWriterHeadline[P]>
+      : GetScalarType<T[P], AggregateWriterHeadline[P]>
+  }
+
+
+
+
+  export type WriterHeadlineGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WriterHeadlineWhereInput
+    orderBy?: WriterHeadlineOrderByWithAggregationInput | WriterHeadlineOrderByWithAggregationInput[]
+    by: WriterHeadlineScalarFieldEnum[] | WriterHeadlineScalarFieldEnum
+    having?: WriterHeadlineScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WriterHeadlineCountAggregateInputType | true
+    _min?: WriterHeadlineMinAggregateInputType
+    _max?: WriterHeadlineMaxAggregateInputType
+  }
+
+  export type WriterHeadlineGroupByOutputType = {
+    id: string
+    sourceId: string
+    url: string
+    title: string
+    summary: string
+    fullText: string | null
+    publishedAt: Date
+    collectedAt: Date
+    _count: WriterHeadlineCountAggregateOutputType | null
+    _min: WriterHeadlineMinAggregateOutputType | null
+    _max: WriterHeadlineMaxAggregateOutputType | null
+  }
+
+  type GetWriterHeadlineGroupByPayload<T extends WriterHeadlineGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WriterHeadlineGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WriterHeadlineGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WriterHeadlineGroupByOutputType[P]>
+            : GetScalarType<T[P], WriterHeadlineGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WriterHeadlineSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sourceId?: boolean
+    url?: boolean
+    title?: boolean
+    summary?: boolean
+    fullText?: boolean
+    publishedAt?: boolean
+    collectedAt?: boolean
+    source?: boolean | WriterSourceDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["writerHeadline"]>
+
+  export type WriterHeadlineSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sourceId?: boolean
+    url?: boolean
+    title?: boolean
+    summary?: boolean
+    fullText?: boolean
+    publishedAt?: boolean
+    collectedAt?: boolean
+    source?: boolean | WriterSourceDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["writerHeadline"]>
+
+  export type WriterHeadlineSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sourceId?: boolean
+    url?: boolean
+    title?: boolean
+    summary?: boolean
+    fullText?: boolean
+    publishedAt?: boolean
+    collectedAt?: boolean
+    source?: boolean | WriterSourceDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["writerHeadline"]>
+
+  export type WriterHeadlineSelectScalar = {
+    id?: boolean
+    sourceId?: boolean
+    url?: boolean
+    title?: boolean
+    summary?: boolean
+    fullText?: boolean
+    publishedAt?: boolean
+    collectedAt?: boolean
+  }
+
+  export type WriterHeadlineOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "sourceId" | "url" | "title" | "summary" | "fullText" | "publishedAt" | "collectedAt", ExtArgs["result"]["writerHeadline"]>
+  export type WriterHeadlineInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    source?: boolean | WriterSourceDefaultArgs<ExtArgs>
+  }
+  export type WriterHeadlineIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    source?: boolean | WriterSourceDefaultArgs<ExtArgs>
+  }
+  export type WriterHeadlineIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    source?: boolean | WriterSourceDefaultArgs<ExtArgs>
+  }
+
+  export type $WriterHeadlinePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WriterHeadline"
+    objects: {
+      source: Prisma.$WriterSourcePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      sourceId: string
+      url: string
+      title: string
+      summary: string
+      fullText: string | null
+      publishedAt: Date
+      collectedAt: Date
+    }, ExtArgs["result"]["writerHeadline"]>
+    composites: {}
+  }
+
+  type WriterHeadlineGetPayload<S extends boolean | null | undefined | WriterHeadlineDefaultArgs> = $Result.GetResult<Prisma.$WriterHeadlinePayload, S>
+
+  type WriterHeadlineCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WriterHeadlineFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WriterHeadlineCountAggregateInputType | true
+    }
+
+  export interface WriterHeadlineDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WriterHeadline'], meta: { name: 'WriterHeadline' } }
+    /**
+     * Find zero or one WriterHeadline that matches the filter.
+     * @param {WriterHeadlineFindUniqueArgs} args - Arguments to find a WriterHeadline
+     * @example
+     * // Get one WriterHeadline
+     * const writerHeadline = await prisma.writerHeadline.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WriterHeadlineFindUniqueArgs>(args: SelectSubset<T, WriterHeadlineFindUniqueArgs<ExtArgs>>): Prisma__WriterHeadlineClient<$Result.GetResult<Prisma.$WriterHeadlinePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WriterHeadline that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WriterHeadlineFindUniqueOrThrowArgs} args - Arguments to find a WriterHeadline
+     * @example
+     * // Get one WriterHeadline
+     * const writerHeadline = await prisma.writerHeadline.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WriterHeadlineFindUniqueOrThrowArgs>(args: SelectSubset<T, WriterHeadlineFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WriterHeadlineClient<$Result.GetResult<Prisma.$WriterHeadlinePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WriterHeadline that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterHeadlineFindFirstArgs} args - Arguments to find a WriterHeadline
+     * @example
+     * // Get one WriterHeadline
+     * const writerHeadline = await prisma.writerHeadline.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WriterHeadlineFindFirstArgs>(args?: SelectSubset<T, WriterHeadlineFindFirstArgs<ExtArgs>>): Prisma__WriterHeadlineClient<$Result.GetResult<Prisma.$WriterHeadlinePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WriterHeadline that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterHeadlineFindFirstOrThrowArgs} args - Arguments to find a WriterHeadline
+     * @example
+     * // Get one WriterHeadline
+     * const writerHeadline = await prisma.writerHeadline.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WriterHeadlineFindFirstOrThrowArgs>(args?: SelectSubset<T, WriterHeadlineFindFirstOrThrowArgs<ExtArgs>>): Prisma__WriterHeadlineClient<$Result.GetResult<Prisma.$WriterHeadlinePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WriterHeadlines that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterHeadlineFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WriterHeadlines
+     * const writerHeadlines = await prisma.writerHeadline.findMany()
+     * 
+     * // Get first 10 WriterHeadlines
+     * const writerHeadlines = await prisma.writerHeadline.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const writerHeadlineWithIdOnly = await prisma.writerHeadline.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WriterHeadlineFindManyArgs>(args?: SelectSubset<T, WriterHeadlineFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterHeadlinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WriterHeadline.
+     * @param {WriterHeadlineCreateArgs} args - Arguments to create a WriterHeadline.
+     * @example
+     * // Create one WriterHeadline
+     * const WriterHeadline = await prisma.writerHeadline.create({
+     *   data: {
+     *     // ... data to create a WriterHeadline
+     *   }
+     * })
+     * 
+     */
+    create<T extends WriterHeadlineCreateArgs>(args: SelectSubset<T, WriterHeadlineCreateArgs<ExtArgs>>): Prisma__WriterHeadlineClient<$Result.GetResult<Prisma.$WriterHeadlinePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WriterHeadlines.
+     * @param {WriterHeadlineCreateManyArgs} args - Arguments to create many WriterHeadlines.
+     * @example
+     * // Create many WriterHeadlines
+     * const writerHeadline = await prisma.writerHeadline.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WriterHeadlineCreateManyArgs>(args?: SelectSubset<T, WriterHeadlineCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WriterHeadlines and returns the data saved in the database.
+     * @param {WriterHeadlineCreateManyAndReturnArgs} args - Arguments to create many WriterHeadlines.
+     * @example
+     * // Create many WriterHeadlines
+     * const writerHeadline = await prisma.writerHeadline.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WriterHeadlines and only return the `id`
+     * const writerHeadlineWithIdOnly = await prisma.writerHeadline.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WriterHeadlineCreateManyAndReturnArgs>(args?: SelectSubset<T, WriterHeadlineCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterHeadlinePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WriterHeadline.
+     * @param {WriterHeadlineDeleteArgs} args - Arguments to delete one WriterHeadline.
+     * @example
+     * // Delete one WriterHeadline
+     * const WriterHeadline = await prisma.writerHeadline.delete({
+     *   where: {
+     *     // ... filter to delete one WriterHeadline
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WriterHeadlineDeleteArgs>(args: SelectSubset<T, WriterHeadlineDeleteArgs<ExtArgs>>): Prisma__WriterHeadlineClient<$Result.GetResult<Prisma.$WriterHeadlinePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WriterHeadline.
+     * @param {WriterHeadlineUpdateArgs} args - Arguments to update one WriterHeadline.
+     * @example
+     * // Update one WriterHeadline
+     * const writerHeadline = await prisma.writerHeadline.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WriterHeadlineUpdateArgs>(args: SelectSubset<T, WriterHeadlineUpdateArgs<ExtArgs>>): Prisma__WriterHeadlineClient<$Result.GetResult<Prisma.$WriterHeadlinePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WriterHeadlines.
+     * @param {WriterHeadlineDeleteManyArgs} args - Arguments to filter WriterHeadlines to delete.
+     * @example
+     * // Delete a few WriterHeadlines
+     * const { count } = await prisma.writerHeadline.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WriterHeadlineDeleteManyArgs>(args?: SelectSubset<T, WriterHeadlineDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WriterHeadlines.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterHeadlineUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WriterHeadlines
+     * const writerHeadline = await prisma.writerHeadline.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WriterHeadlineUpdateManyArgs>(args: SelectSubset<T, WriterHeadlineUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WriterHeadlines and returns the data updated in the database.
+     * @param {WriterHeadlineUpdateManyAndReturnArgs} args - Arguments to update many WriterHeadlines.
+     * @example
+     * // Update many WriterHeadlines
+     * const writerHeadline = await prisma.writerHeadline.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WriterHeadlines and only return the `id`
+     * const writerHeadlineWithIdOnly = await prisma.writerHeadline.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WriterHeadlineUpdateManyAndReturnArgs>(args: SelectSubset<T, WriterHeadlineUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterHeadlinePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WriterHeadline.
+     * @param {WriterHeadlineUpsertArgs} args - Arguments to update or create a WriterHeadline.
+     * @example
+     * // Update or create a WriterHeadline
+     * const writerHeadline = await prisma.writerHeadline.upsert({
+     *   create: {
+     *     // ... data to create a WriterHeadline
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WriterHeadline we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WriterHeadlineUpsertArgs>(args: SelectSubset<T, WriterHeadlineUpsertArgs<ExtArgs>>): Prisma__WriterHeadlineClient<$Result.GetResult<Prisma.$WriterHeadlinePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WriterHeadlines.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterHeadlineCountArgs} args - Arguments to filter WriterHeadlines to count.
+     * @example
+     * // Count the number of WriterHeadlines
+     * const count = await prisma.writerHeadline.count({
+     *   where: {
+     *     // ... the filter for the WriterHeadlines we want to count
+     *   }
+     * })
+    **/
+    count<T extends WriterHeadlineCountArgs>(
+      args?: Subset<T, WriterHeadlineCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WriterHeadlineCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WriterHeadline.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterHeadlineAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WriterHeadlineAggregateArgs>(args: Subset<T, WriterHeadlineAggregateArgs>): Prisma.PrismaPromise<GetWriterHeadlineAggregateType<T>>
+
+    /**
+     * Group by WriterHeadline.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterHeadlineGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WriterHeadlineGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WriterHeadlineGroupByArgs['orderBy'] }
+        : { orderBy?: WriterHeadlineGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WriterHeadlineGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWriterHeadlineGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WriterHeadline model
+   */
+  readonly fields: WriterHeadlineFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WriterHeadline.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WriterHeadlineClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    source<T extends WriterSourceDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WriterSourceDefaultArgs<ExtArgs>>): Prisma__WriterSourceClient<$Result.GetResult<Prisma.$WriterSourcePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WriterHeadline model
+   */
+  interface WriterHeadlineFieldRefs {
+    readonly id: FieldRef<"WriterHeadline", 'String'>
+    readonly sourceId: FieldRef<"WriterHeadline", 'String'>
+    readonly url: FieldRef<"WriterHeadline", 'String'>
+    readonly title: FieldRef<"WriterHeadline", 'String'>
+    readonly summary: FieldRef<"WriterHeadline", 'String'>
+    readonly fullText: FieldRef<"WriterHeadline", 'String'>
+    readonly publishedAt: FieldRef<"WriterHeadline", 'DateTime'>
+    readonly collectedAt: FieldRef<"WriterHeadline", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WriterHeadline findUnique
+   */
+  export type WriterHeadlineFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterHeadline to fetch.
+     */
+    where: WriterHeadlineWhereUniqueInput
+  }
+
+  /**
+   * WriterHeadline findUniqueOrThrow
+   */
+  export type WriterHeadlineFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterHeadline to fetch.
+     */
+    where: WriterHeadlineWhereUniqueInput
+  }
+
+  /**
+   * WriterHeadline findFirst
+   */
+  export type WriterHeadlineFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterHeadline to fetch.
+     */
+    where?: WriterHeadlineWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterHeadlines to fetch.
+     */
+    orderBy?: WriterHeadlineOrderByWithRelationInput | WriterHeadlineOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WriterHeadlines.
+     */
+    cursor?: WriterHeadlineWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterHeadlines from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterHeadlines.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterHeadlines.
+     */
+    distinct?: WriterHeadlineScalarFieldEnum | WriterHeadlineScalarFieldEnum[]
+  }
+
+  /**
+   * WriterHeadline findFirstOrThrow
+   */
+  export type WriterHeadlineFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterHeadline to fetch.
+     */
+    where?: WriterHeadlineWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterHeadlines to fetch.
+     */
+    orderBy?: WriterHeadlineOrderByWithRelationInput | WriterHeadlineOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WriterHeadlines.
+     */
+    cursor?: WriterHeadlineWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterHeadlines from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterHeadlines.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterHeadlines.
+     */
+    distinct?: WriterHeadlineScalarFieldEnum | WriterHeadlineScalarFieldEnum[]
+  }
+
+  /**
+   * WriterHeadline findMany
+   */
+  export type WriterHeadlineFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterHeadlines to fetch.
+     */
+    where?: WriterHeadlineWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterHeadlines to fetch.
+     */
+    orderBy?: WriterHeadlineOrderByWithRelationInput | WriterHeadlineOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WriterHeadlines.
+     */
+    cursor?: WriterHeadlineWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterHeadlines from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterHeadlines.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterHeadlines.
+     */
+    distinct?: WriterHeadlineScalarFieldEnum | WriterHeadlineScalarFieldEnum[]
+  }
+
+  /**
+   * WriterHeadline create
+   */
+  export type WriterHeadlineCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WriterHeadline.
+     */
+    data: XOR<WriterHeadlineCreateInput, WriterHeadlineUncheckedCreateInput>
+  }
+
+  /**
+   * WriterHeadline createMany
+   */
+  export type WriterHeadlineCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WriterHeadlines.
+     */
+    data: WriterHeadlineCreateManyInput | WriterHeadlineCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WriterHeadline createManyAndReturn
+   */
+  export type WriterHeadlineCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * The data used to create many WriterHeadlines.
+     */
+    data: WriterHeadlineCreateManyInput | WriterHeadlineCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WriterHeadline update
+   */
+  export type WriterHeadlineUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WriterHeadline.
+     */
+    data: XOR<WriterHeadlineUpdateInput, WriterHeadlineUncheckedUpdateInput>
+    /**
+     * Choose, which WriterHeadline to update.
+     */
+    where: WriterHeadlineWhereUniqueInput
+  }
+
+  /**
+   * WriterHeadline updateMany
+   */
+  export type WriterHeadlineUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WriterHeadlines.
+     */
+    data: XOR<WriterHeadlineUpdateManyMutationInput, WriterHeadlineUncheckedUpdateManyInput>
+    /**
+     * Filter which WriterHeadlines to update
+     */
+    where?: WriterHeadlineWhereInput
+    /**
+     * Limit how many WriterHeadlines to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterHeadline updateManyAndReturn
+   */
+  export type WriterHeadlineUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * The data used to update WriterHeadlines.
+     */
+    data: XOR<WriterHeadlineUpdateManyMutationInput, WriterHeadlineUncheckedUpdateManyInput>
+    /**
+     * Filter which WriterHeadlines to update
+     */
+    where?: WriterHeadlineWhereInput
+    /**
+     * Limit how many WriterHeadlines to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WriterHeadline upsert
+   */
+  export type WriterHeadlineUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WriterHeadline to update in case it exists.
+     */
+    where: WriterHeadlineWhereUniqueInput
+    /**
+     * In case the WriterHeadline found by the `where` argument doesn't exist, create a new WriterHeadline with this data.
+     */
+    create: XOR<WriterHeadlineCreateInput, WriterHeadlineUncheckedCreateInput>
+    /**
+     * In case the WriterHeadline was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WriterHeadlineUpdateInput, WriterHeadlineUncheckedUpdateInput>
+  }
+
+  /**
+   * WriterHeadline delete
+   */
+  export type WriterHeadlineDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineInclude<ExtArgs> | null
+    /**
+     * Filter which WriterHeadline to delete.
+     */
+    where: WriterHeadlineWhereUniqueInput
+  }
+
+  /**
+   * WriterHeadline deleteMany
+   */
+  export type WriterHeadlineDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WriterHeadlines to delete
+     */
+    where?: WriterHeadlineWhereInput
+    /**
+     * Limit how many WriterHeadlines to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterHeadline without action
+   */
+  export type WriterHeadlineDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterHeadline
+     */
+    select?: WriterHeadlineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterHeadline
+     */
+    omit?: WriterHeadlineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterHeadlineInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WriterRun
+   */
+
+  export type AggregateWriterRun = {
+    _count: WriterRunCountAggregateOutputType | null
+    _avg: WriterRunAvgAggregateOutputType | null
+    _sum: WriterRunSumAggregateOutputType | null
+    _min: WriterRunMinAggregateOutputType | null
+    _max: WriterRunMaxAggregateOutputType | null
+  }
+
+  export type WriterRunAvgAggregateOutputType = {
+    attempts: number | null
+    requests: number | null
+    costUsd: number | null
+  }
+
+  export type WriterRunSumAggregateOutputType = {
+    attempts: number | null
+    requests: number | null
+    costUsd: number | null
+  }
+
+  export type WriterRunMinAggregateOutputType = {
+    id: string | null
+    slot: string | null
+    trigger: string | null
+    status: string | null
+    step: string | null
+    attempts: number | null
+    requests: number | null
+    costUsd: number | null
+    topicId: string | null
+    topicName: string | null
+    storyTitle: string | null
+    storyAt: Date | null
+    voice: string | null
+    note: string | null
+    lockedUntil: Date | null
+    startedAt: Date | null
+    finishedAt: Date | null
+    postId: string | null
+    firstPublishedAt: Date | null
+  }
+
+  export type WriterRunMaxAggregateOutputType = {
+    id: string | null
+    slot: string | null
+    trigger: string | null
+    status: string | null
+    step: string | null
+    attempts: number | null
+    requests: number | null
+    costUsd: number | null
+    topicId: string | null
+    topicName: string | null
+    storyTitle: string | null
+    storyAt: Date | null
+    voice: string | null
+    note: string | null
+    lockedUntil: Date | null
+    startedAt: Date | null
+    finishedAt: Date | null
+    postId: string | null
+    firstPublishedAt: Date | null
+  }
+
+  export type WriterRunCountAggregateOutputType = {
+    id: number
+    slot: number
+    trigger: number
+    status: number
+    step: number
+    state: number
+    attempts: number
+    requests: number
+    costUsd: number
+    modelsUsed: number
+    topicId: number
+    topicName: number
+    storyTitle: number
+    storyAt: number
+    voice: number
+    sources: number
+    warnings: number
+    note: number
+    lockedUntil: number
+    startedAt: number
+    finishedAt: number
+    postId: number
+    firstPublishedAt: number
+    _all: number
+  }
+
+
+  export type WriterRunAvgAggregateInputType = {
+    attempts?: true
+    requests?: true
+    costUsd?: true
+  }
+
+  export type WriterRunSumAggregateInputType = {
+    attempts?: true
+    requests?: true
+    costUsd?: true
+  }
+
+  export type WriterRunMinAggregateInputType = {
+    id?: true
+    slot?: true
+    trigger?: true
+    status?: true
+    step?: true
+    attempts?: true
+    requests?: true
+    costUsd?: true
+    topicId?: true
+    topicName?: true
+    storyTitle?: true
+    storyAt?: true
+    voice?: true
+    note?: true
+    lockedUntil?: true
+    startedAt?: true
+    finishedAt?: true
+    postId?: true
+    firstPublishedAt?: true
+  }
+
+  export type WriterRunMaxAggregateInputType = {
+    id?: true
+    slot?: true
+    trigger?: true
+    status?: true
+    step?: true
+    attempts?: true
+    requests?: true
+    costUsd?: true
+    topicId?: true
+    topicName?: true
+    storyTitle?: true
+    storyAt?: true
+    voice?: true
+    note?: true
+    lockedUntil?: true
+    startedAt?: true
+    finishedAt?: true
+    postId?: true
+    firstPublishedAt?: true
+  }
+
+  export type WriterRunCountAggregateInputType = {
+    id?: true
+    slot?: true
+    trigger?: true
+    status?: true
+    step?: true
+    state?: true
+    attempts?: true
+    requests?: true
+    costUsd?: true
+    modelsUsed?: true
+    topicId?: true
+    topicName?: true
+    storyTitle?: true
+    storyAt?: true
+    voice?: true
+    sources?: true
+    warnings?: true
+    note?: true
+    lockedUntil?: true
+    startedAt?: true
+    finishedAt?: true
+    postId?: true
+    firstPublishedAt?: true
+    _all?: true
+  }
+
+  export type WriterRunAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WriterRun to aggregate.
+     */
+    where?: WriterRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterRuns to fetch.
+     */
+    orderBy?: WriterRunOrderByWithRelationInput | WriterRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WriterRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WriterRuns
+    **/
+    _count?: true | WriterRunCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WriterRunAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WriterRunSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WriterRunMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WriterRunMaxAggregateInputType
+  }
+
+  export type GetWriterRunAggregateType<T extends WriterRunAggregateArgs> = {
+        [P in keyof T & keyof AggregateWriterRun]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWriterRun[P]>
+      : GetScalarType<T[P], AggregateWriterRun[P]>
+  }
+
+
+
+
+  export type WriterRunGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WriterRunWhereInput
+    orderBy?: WriterRunOrderByWithAggregationInput | WriterRunOrderByWithAggregationInput[]
+    by: WriterRunScalarFieldEnum[] | WriterRunScalarFieldEnum
+    having?: WriterRunScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WriterRunCountAggregateInputType | true
+    _avg?: WriterRunAvgAggregateInputType
+    _sum?: WriterRunSumAggregateInputType
+    _min?: WriterRunMinAggregateInputType
+    _max?: WriterRunMaxAggregateInputType
+  }
+
+  export type WriterRunGroupByOutputType = {
+    id: string
+    slot: string
+    trigger: string
+    status: string
+    step: string
+    state: JsonValue
+    attempts: number
+    requests: number
+    costUsd: number
+    modelsUsed: string[]
+    topicId: string | null
+    topicName: string | null
+    storyTitle: string | null
+    storyAt: Date | null
+    voice: string | null
+    sources: JsonValue
+    warnings: string[]
+    note: string | null
+    lockedUntil: Date | null
+    startedAt: Date
+    finishedAt: Date | null
+    postId: string | null
+    firstPublishedAt: Date | null
+    _count: WriterRunCountAggregateOutputType | null
+    _avg: WriterRunAvgAggregateOutputType | null
+    _sum: WriterRunSumAggregateOutputType | null
+    _min: WriterRunMinAggregateOutputType | null
+    _max: WriterRunMaxAggregateOutputType | null
+  }
+
+  type GetWriterRunGroupByPayload<T extends WriterRunGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WriterRunGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WriterRunGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WriterRunGroupByOutputType[P]>
+            : GetScalarType<T[P], WriterRunGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WriterRunSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    slot?: boolean
+    trigger?: boolean
+    status?: boolean
+    step?: boolean
+    state?: boolean
+    attempts?: boolean
+    requests?: boolean
+    costUsd?: boolean
+    modelsUsed?: boolean
+    topicId?: boolean
+    topicName?: boolean
+    storyTitle?: boolean
+    storyAt?: boolean
+    voice?: boolean
+    sources?: boolean
+    warnings?: boolean
+    note?: boolean
+    lockedUntil?: boolean
+    startedAt?: boolean
+    finishedAt?: boolean
+    postId?: boolean
+    firstPublishedAt?: boolean
+    post?: boolean | WriterRun$postArgs<ExtArgs>
+  }, ExtArgs["result"]["writerRun"]>
+
+  export type WriterRunSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    slot?: boolean
+    trigger?: boolean
+    status?: boolean
+    step?: boolean
+    state?: boolean
+    attempts?: boolean
+    requests?: boolean
+    costUsd?: boolean
+    modelsUsed?: boolean
+    topicId?: boolean
+    topicName?: boolean
+    storyTitle?: boolean
+    storyAt?: boolean
+    voice?: boolean
+    sources?: boolean
+    warnings?: boolean
+    note?: boolean
+    lockedUntil?: boolean
+    startedAt?: boolean
+    finishedAt?: boolean
+    postId?: boolean
+    firstPublishedAt?: boolean
+    post?: boolean | WriterRun$postArgs<ExtArgs>
+  }, ExtArgs["result"]["writerRun"]>
+
+  export type WriterRunSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    slot?: boolean
+    trigger?: boolean
+    status?: boolean
+    step?: boolean
+    state?: boolean
+    attempts?: boolean
+    requests?: boolean
+    costUsd?: boolean
+    modelsUsed?: boolean
+    topicId?: boolean
+    topicName?: boolean
+    storyTitle?: boolean
+    storyAt?: boolean
+    voice?: boolean
+    sources?: boolean
+    warnings?: boolean
+    note?: boolean
+    lockedUntil?: boolean
+    startedAt?: boolean
+    finishedAt?: boolean
+    postId?: boolean
+    firstPublishedAt?: boolean
+    post?: boolean | WriterRun$postArgs<ExtArgs>
+  }, ExtArgs["result"]["writerRun"]>
+
+  export type WriterRunSelectScalar = {
+    id?: boolean
+    slot?: boolean
+    trigger?: boolean
+    status?: boolean
+    step?: boolean
+    state?: boolean
+    attempts?: boolean
+    requests?: boolean
+    costUsd?: boolean
+    modelsUsed?: boolean
+    topicId?: boolean
+    topicName?: boolean
+    storyTitle?: boolean
+    storyAt?: boolean
+    voice?: boolean
+    sources?: boolean
+    warnings?: boolean
+    note?: boolean
+    lockedUntil?: boolean
+    startedAt?: boolean
+    finishedAt?: boolean
+    postId?: boolean
+    firstPublishedAt?: boolean
+  }
+
+  export type WriterRunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "slot" | "trigger" | "status" | "step" | "state" | "attempts" | "requests" | "costUsd" | "modelsUsed" | "topicId" | "topicName" | "storyTitle" | "storyAt" | "voice" | "sources" | "warnings" | "note" | "lockedUntil" | "startedAt" | "finishedAt" | "postId" | "firstPublishedAt", ExtArgs["result"]["writerRun"]>
+  export type WriterRunInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    post?: boolean | WriterRun$postArgs<ExtArgs>
+  }
+  export type WriterRunIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    post?: boolean | WriterRun$postArgs<ExtArgs>
+  }
+  export type WriterRunIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    post?: boolean | WriterRun$postArgs<ExtArgs>
+  }
+
+  export type $WriterRunPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WriterRun"
+    objects: {
+      post: Prisma.$PostPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      slot: string
+      trigger: string
+      status: string
+      step: string
+      state: Prisma.JsonValue
+      attempts: number
+      requests: number
+      costUsd: number
+      modelsUsed: string[]
+      topicId: string | null
+      topicName: string | null
+      storyTitle: string | null
+      storyAt: Date | null
+      voice: string | null
+      sources: Prisma.JsonValue
+      warnings: string[]
+      note: string | null
+      lockedUntil: Date | null
+      startedAt: Date
+      finishedAt: Date | null
+      postId: string | null
+      firstPublishedAt: Date | null
+    }, ExtArgs["result"]["writerRun"]>
+    composites: {}
+  }
+
+  type WriterRunGetPayload<S extends boolean | null | undefined | WriterRunDefaultArgs> = $Result.GetResult<Prisma.$WriterRunPayload, S>
+
+  type WriterRunCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WriterRunFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WriterRunCountAggregateInputType | true
+    }
+
+  export interface WriterRunDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WriterRun'], meta: { name: 'WriterRun' } }
+    /**
+     * Find zero or one WriterRun that matches the filter.
+     * @param {WriterRunFindUniqueArgs} args - Arguments to find a WriterRun
+     * @example
+     * // Get one WriterRun
+     * const writerRun = await prisma.writerRun.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WriterRunFindUniqueArgs>(args: SelectSubset<T, WriterRunFindUniqueArgs<ExtArgs>>): Prisma__WriterRunClient<$Result.GetResult<Prisma.$WriterRunPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WriterRun that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WriterRunFindUniqueOrThrowArgs} args - Arguments to find a WriterRun
+     * @example
+     * // Get one WriterRun
+     * const writerRun = await prisma.writerRun.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WriterRunFindUniqueOrThrowArgs>(args: SelectSubset<T, WriterRunFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WriterRunClient<$Result.GetResult<Prisma.$WriterRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WriterRun that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterRunFindFirstArgs} args - Arguments to find a WriterRun
+     * @example
+     * // Get one WriterRun
+     * const writerRun = await prisma.writerRun.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WriterRunFindFirstArgs>(args?: SelectSubset<T, WriterRunFindFirstArgs<ExtArgs>>): Prisma__WriterRunClient<$Result.GetResult<Prisma.$WriterRunPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WriterRun that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterRunFindFirstOrThrowArgs} args - Arguments to find a WriterRun
+     * @example
+     * // Get one WriterRun
+     * const writerRun = await prisma.writerRun.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WriterRunFindFirstOrThrowArgs>(args?: SelectSubset<T, WriterRunFindFirstOrThrowArgs<ExtArgs>>): Prisma__WriterRunClient<$Result.GetResult<Prisma.$WriterRunPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WriterRuns that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterRunFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WriterRuns
+     * const writerRuns = await prisma.writerRun.findMany()
+     * 
+     * // Get first 10 WriterRuns
+     * const writerRuns = await prisma.writerRun.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const writerRunWithIdOnly = await prisma.writerRun.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WriterRunFindManyArgs>(args?: SelectSubset<T, WriterRunFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WriterRun.
+     * @param {WriterRunCreateArgs} args - Arguments to create a WriterRun.
+     * @example
+     * // Create one WriterRun
+     * const WriterRun = await prisma.writerRun.create({
+     *   data: {
+     *     // ... data to create a WriterRun
+     *   }
+     * })
+     * 
+     */
+    create<T extends WriterRunCreateArgs>(args: SelectSubset<T, WriterRunCreateArgs<ExtArgs>>): Prisma__WriterRunClient<$Result.GetResult<Prisma.$WriterRunPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WriterRuns.
+     * @param {WriterRunCreateManyArgs} args - Arguments to create many WriterRuns.
+     * @example
+     * // Create many WriterRuns
+     * const writerRun = await prisma.writerRun.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WriterRunCreateManyArgs>(args?: SelectSubset<T, WriterRunCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WriterRuns and returns the data saved in the database.
+     * @param {WriterRunCreateManyAndReturnArgs} args - Arguments to create many WriterRuns.
+     * @example
+     * // Create many WriterRuns
+     * const writerRun = await prisma.writerRun.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WriterRuns and only return the `id`
+     * const writerRunWithIdOnly = await prisma.writerRun.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WriterRunCreateManyAndReturnArgs>(args?: SelectSubset<T, WriterRunCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterRunPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WriterRun.
+     * @param {WriterRunDeleteArgs} args - Arguments to delete one WriterRun.
+     * @example
+     * // Delete one WriterRun
+     * const WriterRun = await prisma.writerRun.delete({
+     *   where: {
+     *     // ... filter to delete one WriterRun
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WriterRunDeleteArgs>(args: SelectSubset<T, WriterRunDeleteArgs<ExtArgs>>): Prisma__WriterRunClient<$Result.GetResult<Prisma.$WriterRunPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WriterRun.
+     * @param {WriterRunUpdateArgs} args - Arguments to update one WriterRun.
+     * @example
+     * // Update one WriterRun
+     * const writerRun = await prisma.writerRun.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WriterRunUpdateArgs>(args: SelectSubset<T, WriterRunUpdateArgs<ExtArgs>>): Prisma__WriterRunClient<$Result.GetResult<Prisma.$WriterRunPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WriterRuns.
+     * @param {WriterRunDeleteManyArgs} args - Arguments to filter WriterRuns to delete.
+     * @example
+     * // Delete a few WriterRuns
+     * const { count } = await prisma.writerRun.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WriterRunDeleteManyArgs>(args?: SelectSubset<T, WriterRunDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WriterRuns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterRunUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WriterRuns
+     * const writerRun = await prisma.writerRun.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WriterRunUpdateManyArgs>(args: SelectSubset<T, WriterRunUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WriterRuns and returns the data updated in the database.
+     * @param {WriterRunUpdateManyAndReturnArgs} args - Arguments to update many WriterRuns.
+     * @example
+     * // Update many WriterRuns
+     * const writerRun = await prisma.writerRun.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WriterRuns and only return the `id`
+     * const writerRunWithIdOnly = await prisma.writerRun.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WriterRunUpdateManyAndReturnArgs>(args: SelectSubset<T, WriterRunUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WriterRunPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WriterRun.
+     * @param {WriterRunUpsertArgs} args - Arguments to update or create a WriterRun.
+     * @example
+     * // Update or create a WriterRun
+     * const writerRun = await prisma.writerRun.upsert({
+     *   create: {
+     *     // ... data to create a WriterRun
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WriterRun we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WriterRunUpsertArgs>(args: SelectSubset<T, WriterRunUpsertArgs<ExtArgs>>): Prisma__WriterRunClient<$Result.GetResult<Prisma.$WriterRunPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WriterRuns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterRunCountArgs} args - Arguments to filter WriterRuns to count.
+     * @example
+     * // Count the number of WriterRuns
+     * const count = await prisma.writerRun.count({
+     *   where: {
+     *     // ... the filter for the WriterRuns we want to count
+     *   }
+     * })
+    **/
+    count<T extends WriterRunCountArgs>(
+      args?: Subset<T, WriterRunCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WriterRunCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WriterRun.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterRunAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WriterRunAggregateArgs>(args: Subset<T, WriterRunAggregateArgs>): Prisma.PrismaPromise<GetWriterRunAggregateType<T>>
+
+    /**
+     * Group by WriterRun.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WriterRunGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WriterRunGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WriterRunGroupByArgs['orderBy'] }
+        : { orderBy?: WriterRunGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WriterRunGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWriterRunGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WriterRun model
+   */
+  readonly fields: WriterRunFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WriterRun.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WriterRunClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    post<T extends WriterRun$postArgs<ExtArgs> = {}>(args?: Subset<T, WriterRun$postArgs<ExtArgs>>): Prisma__PostClient<$Result.GetResult<Prisma.$PostPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WriterRun model
+   */
+  interface WriterRunFieldRefs {
+    readonly id: FieldRef<"WriterRun", 'String'>
+    readonly slot: FieldRef<"WriterRun", 'String'>
+    readonly trigger: FieldRef<"WriterRun", 'String'>
+    readonly status: FieldRef<"WriterRun", 'String'>
+    readonly step: FieldRef<"WriterRun", 'String'>
+    readonly state: FieldRef<"WriterRun", 'Json'>
+    readonly attempts: FieldRef<"WriterRun", 'Int'>
+    readonly requests: FieldRef<"WriterRun", 'Int'>
+    readonly costUsd: FieldRef<"WriterRun", 'Float'>
+    readonly modelsUsed: FieldRef<"WriterRun", 'String[]'>
+    readonly topicId: FieldRef<"WriterRun", 'String'>
+    readonly topicName: FieldRef<"WriterRun", 'String'>
+    readonly storyTitle: FieldRef<"WriterRun", 'String'>
+    readonly storyAt: FieldRef<"WriterRun", 'DateTime'>
+    readonly voice: FieldRef<"WriterRun", 'String'>
+    readonly sources: FieldRef<"WriterRun", 'Json'>
+    readonly warnings: FieldRef<"WriterRun", 'String[]'>
+    readonly note: FieldRef<"WriterRun", 'String'>
+    readonly lockedUntil: FieldRef<"WriterRun", 'DateTime'>
+    readonly startedAt: FieldRef<"WriterRun", 'DateTime'>
+    readonly finishedAt: FieldRef<"WriterRun", 'DateTime'>
+    readonly postId: FieldRef<"WriterRun", 'String'>
+    readonly firstPublishedAt: FieldRef<"WriterRun", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WriterRun findUnique
+   */
+  export type WriterRunFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterRun to fetch.
+     */
+    where: WriterRunWhereUniqueInput
+  }
+
+  /**
+   * WriterRun findUniqueOrThrow
+   */
+  export type WriterRunFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterRun to fetch.
+     */
+    where: WriterRunWhereUniqueInput
+  }
+
+  /**
+   * WriterRun findFirst
+   */
+  export type WriterRunFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterRun to fetch.
+     */
+    where?: WriterRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterRuns to fetch.
+     */
+    orderBy?: WriterRunOrderByWithRelationInput | WriterRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WriterRuns.
+     */
+    cursor?: WriterRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterRuns.
+     */
+    distinct?: WriterRunScalarFieldEnum | WriterRunScalarFieldEnum[]
+  }
+
+  /**
+   * WriterRun findFirstOrThrow
+   */
+  export type WriterRunFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterRun to fetch.
+     */
+    where?: WriterRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterRuns to fetch.
+     */
+    orderBy?: WriterRunOrderByWithRelationInput | WriterRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WriterRuns.
+     */
+    cursor?: WriterRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterRuns.
+     */
+    distinct?: WriterRunScalarFieldEnum | WriterRunScalarFieldEnum[]
+  }
+
+  /**
+   * WriterRun findMany
+   */
+  export type WriterRunFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunInclude<ExtArgs> | null
+    /**
+     * Filter, which WriterRuns to fetch.
+     */
+    where?: WriterRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WriterRuns to fetch.
+     */
+    orderBy?: WriterRunOrderByWithRelationInput | WriterRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WriterRuns.
+     */
+    cursor?: WriterRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WriterRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WriterRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WriterRuns.
+     */
+    distinct?: WriterRunScalarFieldEnum | WriterRunScalarFieldEnum[]
+  }
+
+  /**
+   * WriterRun create
+   */
+  export type WriterRunCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WriterRun.
+     */
+    data: XOR<WriterRunCreateInput, WriterRunUncheckedCreateInput>
+  }
+
+  /**
+   * WriterRun createMany
+   */
+  export type WriterRunCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WriterRuns.
+     */
+    data: WriterRunCreateManyInput | WriterRunCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WriterRun createManyAndReturn
+   */
+  export type WriterRunCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * The data used to create many WriterRuns.
+     */
+    data: WriterRunCreateManyInput | WriterRunCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WriterRun update
+   */
+  export type WriterRunUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WriterRun.
+     */
+    data: XOR<WriterRunUpdateInput, WriterRunUncheckedUpdateInput>
+    /**
+     * Choose, which WriterRun to update.
+     */
+    where: WriterRunWhereUniqueInput
+  }
+
+  /**
+   * WriterRun updateMany
+   */
+  export type WriterRunUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WriterRuns.
+     */
+    data: XOR<WriterRunUpdateManyMutationInput, WriterRunUncheckedUpdateManyInput>
+    /**
+     * Filter which WriterRuns to update
+     */
+    where?: WriterRunWhereInput
+    /**
+     * Limit how many WriterRuns to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterRun updateManyAndReturn
+   */
+  export type WriterRunUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * The data used to update WriterRuns.
+     */
+    data: XOR<WriterRunUpdateManyMutationInput, WriterRunUncheckedUpdateManyInput>
+    /**
+     * Filter which WriterRuns to update
+     */
+    where?: WriterRunWhereInput
+    /**
+     * Limit how many WriterRuns to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WriterRun upsert
+   */
+  export type WriterRunUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WriterRun to update in case it exists.
+     */
+    where: WriterRunWhereUniqueInput
+    /**
+     * In case the WriterRun found by the `where` argument doesn't exist, create a new WriterRun with this data.
+     */
+    create: XOR<WriterRunCreateInput, WriterRunUncheckedCreateInput>
+    /**
+     * In case the WriterRun was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WriterRunUpdateInput, WriterRunUncheckedUpdateInput>
+  }
+
+  /**
+   * WriterRun delete
+   */
+  export type WriterRunDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunInclude<ExtArgs> | null
+    /**
+     * Filter which WriterRun to delete.
+     */
+    where: WriterRunWhereUniqueInput
+  }
+
+  /**
+   * WriterRun deleteMany
+   */
+  export type WriterRunDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WriterRuns to delete
+     */
+    where?: WriterRunWhereInput
+    /**
+     * Limit how many WriterRuns to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WriterRun.post
+   */
+  export type WriterRun$postArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Post
+     */
+    select?: PostSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Post
+     */
+    omit?: PostOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PostInclude<ExtArgs> | null
+    where?: PostWhereInput
+  }
+
+  /**
+   * WriterRun without action
+   */
+  export type WriterRunDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WriterRun
+     */
+    select?: WriterRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WriterRun
+     */
+    omit?: WriterRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WriterRunInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -7057,12 +14597,119 @@ export namespace Prisma {
   export type DeveloperScalarFieldEnum = (typeof DeveloperScalarFieldEnum)[keyof typeof DeveloperScalarFieldEnum]
 
 
+  export const WriterSettingsScalarFieldEnum: {
+    id: 'id',
+    enabled: 'enabled',
+    enabledAt: 'enabledAt',
+    timeZone: 'timeZone',
+    sessionHours: 'sessionHours',
+    mainModel: 'mainModel',
+    backupModels: 'backupModels',
+    searchEnabled: 'searchEnabled',
+    humanizerGuide: 'humanizerGuide',
+    maxWaitingDrafts: 'maxWaitingDrafts',
+    updatedAt: 'updatedAt'
+  };
+
+  export type WriterSettingsScalarFieldEnum = (typeof WriterSettingsScalarFieldEnum)[keyof typeof WriterSettingsScalarFieldEnum]
+
+
+  export const WriterKeyScalarFieldEnum: {
+    id: 'id',
+    label: 'label',
+    encrypted: 'encrypted',
+    last4: 'last4',
+    position: 'position',
+    status: 'status',
+    statusAt: 'statusAt',
+    createdAt: 'createdAt'
+  };
+
+  export type WriterKeyScalarFieldEnum = (typeof WriterKeyScalarFieldEnum)[keyof typeof WriterKeyScalarFieldEnum]
+
+
+  export const WriterTopicScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    postCategory: 'postCategory',
+    enabled: 'enabled',
+    searchSites: 'searchSites',
+    position: 'position'
+  };
+
+  export type WriterTopicScalarFieldEnum = (typeof WriterTopicScalarFieldEnum)[keyof typeof WriterTopicScalarFieldEnum]
+
+
+  export const WriterSourceScalarFieldEnum: {
+    id: 'id',
+    topicId: 'topicId',
+    name: 'name',
+    feedUrl: 'feedUrl',
+    enabled: 'enabled',
+    lastOkAt: 'lastOkAt',
+    lastError: 'lastError',
+    failures: 'failures'
+  };
+
+  export type WriterSourceScalarFieldEnum = (typeof WriterSourceScalarFieldEnum)[keyof typeof WriterSourceScalarFieldEnum]
+
+
+  export const WriterHeadlineScalarFieldEnum: {
+    id: 'id',
+    sourceId: 'sourceId',
+    url: 'url',
+    title: 'title',
+    summary: 'summary',
+    fullText: 'fullText',
+    publishedAt: 'publishedAt',
+    collectedAt: 'collectedAt'
+  };
+
+  export type WriterHeadlineScalarFieldEnum = (typeof WriterHeadlineScalarFieldEnum)[keyof typeof WriterHeadlineScalarFieldEnum]
+
+
+  export const WriterRunScalarFieldEnum: {
+    id: 'id',
+    slot: 'slot',
+    trigger: 'trigger',
+    status: 'status',
+    step: 'step',
+    state: 'state',
+    attempts: 'attempts',
+    requests: 'requests',
+    costUsd: 'costUsd',
+    modelsUsed: 'modelsUsed',
+    topicId: 'topicId',
+    topicName: 'topicName',
+    storyTitle: 'storyTitle',
+    storyAt: 'storyAt',
+    voice: 'voice',
+    sources: 'sources',
+    warnings: 'warnings',
+    note: 'note',
+    lockedUntil: 'lockedUntil',
+    startedAt: 'startedAt',
+    finishedAt: 'finishedAt',
+    postId: 'postId',
+    firstPublishedAt: 'firstPublishedAt'
+  };
+
+  export type WriterRunScalarFieldEnum = (typeof WriterRunScalarFieldEnum)[keyof typeof WriterRunScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
   };
 
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+  export const JsonNullValueInput: {
+    JsonNull: typeof JsonNull
+  };
+
+  export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
   export const QueryMode: {
@@ -7079,6 +14726,15 @@ export namespace Prisma {
   };
 
   export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+  export const JsonNullValueFilter: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull,
+    AnyNull: typeof AnyNull
+  };
+
+  export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
   /**
@@ -7132,6 +14788,20 @@ export namespace Prisma {
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+  /**
+   * Reference to a field of type 'QueryMode'
+   */
+  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -7228,6 +14898,7 @@ export namespace Prisma {
     views?: IntFilter<"Post"> | number
     author?: XOR<UserScalarRelationFilter, UserWhereInput>
     comments?: CommentListRelationFilter
+    writerRun?: XOR<WriterRunNullableScalarRelationFilter, WriterRunWhereInput> | null
   }
 
   export type PostOrderByWithRelationInput = {
@@ -7245,6 +14916,7 @@ export namespace Prisma {
     views?: SortOrder
     author?: UserOrderByWithRelationInput
     comments?: CommentOrderByRelationAggregateInput
+    writerRun?: WriterRunOrderByWithRelationInput
   }
 
   export type PostWhereUniqueInput = Prisma.AtLeast<{
@@ -7265,6 +14937,7 @@ export namespace Prisma {
     views?: IntFilter<"Post"> | number
     author?: XOR<UserScalarRelationFilter, UserWhereInput>
     comments?: CommentListRelationFilter
+    writerRun?: XOR<WriterRunNullableScalarRelationFilter, WriterRunWhereInput> | null
   }, "id" | "slug">
 
   export type PostOrderByWithAggregationInput = {
@@ -7542,6 +15215,513 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Developer"> | Date | string
   }
 
+  export type WriterSettingsWhereInput = {
+    AND?: WriterSettingsWhereInput | WriterSettingsWhereInput[]
+    OR?: WriterSettingsWhereInput[]
+    NOT?: WriterSettingsWhereInput | WriterSettingsWhereInput[]
+    id?: StringFilter<"WriterSettings"> | string
+    enabled?: BoolFilter<"WriterSettings"> | boolean
+    enabledAt?: DateTimeNullableFilter<"WriterSettings"> | Date | string | null
+    timeZone?: StringFilter<"WriterSettings"> | string
+    sessionHours?: IntNullableListFilter<"WriterSettings">
+    mainModel?: StringNullableFilter<"WriterSettings"> | string | null
+    backupModels?: StringNullableListFilter<"WriterSettings">
+    searchEnabled?: BoolFilter<"WriterSettings"> | boolean
+    humanizerGuide?: StringNullableFilter<"WriterSettings"> | string | null
+    maxWaitingDrafts?: IntFilter<"WriterSettings"> | number
+    updatedAt?: DateTimeFilter<"WriterSettings"> | Date | string
+  }
+
+  export type WriterSettingsOrderByWithRelationInput = {
+    id?: SortOrder
+    enabled?: SortOrder
+    enabledAt?: SortOrderInput | SortOrder
+    timeZone?: SortOrder
+    sessionHours?: SortOrder
+    mainModel?: SortOrderInput | SortOrder
+    backupModels?: SortOrder
+    searchEnabled?: SortOrder
+    humanizerGuide?: SortOrderInput | SortOrder
+    maxWaitingDrafts?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WriterSettingsWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: WriterSettingsWhereInput | WriterSettingsWhereInput[]
+    OR?: WriterSettingsWhereInput[]
+    NOT?: WriterSettingsWhereInput | WriterSettingsWhereInput[]
+    enabled?: BoolFilter<"WriterSettings"> | boolean
+    enabledAt?: DateTimeNullableFilter<"WriterSettings"> | Date | string | null
+    timeZone?: StringFilter<"WriterSettings"> | string
+    sessionHours?: IntNullableListFilter<"WriterSettings">
+    mainModel?: StringNullableFilter<"WriterSettings"> | string | null
+    backupModels?: StringNullableListFilter<"WriterSettings">
+    searchEnabled?: BoolFilter<"WriterSettings"> | boolean
+    humanizerGuide?: StringNullableFilter<"WriterSettings"> | string | null
+    maxWaitingDrafts?: IntFilter<"WriterSettings"> | number
+    updatedAt?: DateTimeFilter<"WriterSettings"> | Date | string
+  }, "id">
+
+  export type WriterSettingsOrderByWithAggregationInput = {
+    id?: SortOrder
+    enabled?: SortOrder
+    enabledAt?: SortOrderInput | SortOrder
+    timeZone?: SortOrder
+    sessionHours?: SortOrder
+    mainModel?: SortOrderInput | SortOrder
+    backupModels?: SortOrder
+    searchEnabled?: SortOrder
+    humanizerGuide?: SortOrderInput | SortOrder
+    maxWaitingDrafts?: SortOrder
+    updatedAt?: SortOrder
+    _count?: WriterSettingsCountOrderByAggregateInput
+    _avg?: WriterSettingsAvgOrderByAggregateInput
+    _max?: WriterSettingsMaxOrderByAggregateInput
+    _min?: WriterSettingsMinOrderByAggregateInput
+    _sum?: WriterSettingsSumOrderByAggregateInput
+  }
+
+  export type WriterSettingsScalarWhereWithAggregatesInput = {
+    AND?: WriterSettingsScalarWhereWithAggregatesInput | WriterSettingsScalarWhereWithAggregatesInput[]
+    OR?: WriterSettingsScalarWhereWithAggregatesInput[]
+    NOT?: WriterSettingsScalarWhereWithAggregatesInput | WriterSettingsScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WriterSettings"> | string
+    enabled?: BoolWithAggregatesFilter<"WriterSettings"> | boolean
+    enabledAt?: DateTimeNullableWithAggregatesFilter<"WriterSettings"> | Date | string | null
+    timeZone?: StringWithAggregatesFilter<"WriterSettings"> | string
+    sessionHours?: IntNullableListFilter<"WriterSettings">
+    mainModel?: StringNullableWithAggregatesFilter<"WriterSettings"> | string | null
+    backupModels?: StringNullableListFilter<"WriterSettings">
+    searchEnabled?: BoolWithAggregatesFilter<"WriterSettings"> | boolean
+    humanizerGuide?: StringNullableWithAggregatesFilter<"WriterSettings"> | string | null
+    maxWaitingDrafts?: IntWithAggregatesFilter<"WriterSettings"> | number
+    updatedAt?: DateTimeWithAggregatesFilter<"WriterSettings"> | Date | string
+  }
+
+  export type WriterKeyWhereInput = {
+    AND?: WriterKeyWhereInput | WriterKeyWhereInput[]
+    OR?: WriterKeyWhereInput[]
+    NOT?: WriterKeyWhereInput | WriterKeyWhereInput[]
+    id?: StringFilter<"WriterKey"> | string
+    label?: StringFilter<"WriterKey"> | string
+    encrypted?: StringFilter<"WriterKey"> | string
+    last4?: StringFilter<"WriterKey"> | string
+    position?: IntFilter<"WriterKey"> | number
+    status?: StringFilter<"WriterKey"> | string
+    statusAt?: DateTimeNullableFilter<"WriterKey"> | Date | string | null
+    createdAt?: DateTimeFilter<"WriterKey"> | Date | string
+  }
+
+  export type WriterKeyOrderByWithRelationInput = {
+    id?: SortOrder
+    label?: SortOrder
+    encrypted?: SortOrder
+    last4?: SortOrder
+    position?: SortOrder
+    status?: SortOrder
+    statusAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type WriterKeyWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: WriterKeyWhereInput | WriterKeyWhereInput[]
+    OR?: WriterKeyWhereInput[]
+    NOT?: WriterKeyWhereInput | WriterKeyWhereInput[]
+    label?: StringFilter<"WriterKey"> | string
+    encrypted?: StringFilter<"WriterKey"> | string
+    last4?: StringFilter<"WriterKey"> | string
+    position?: IntFilter<"WriterKey"> | number
+    status?: StringFilter<"WriterKey"> | string
+    statusAt?: DateTimeNullableFilter<"WriterKey"> | Date | string | null
+    createdAt?: DateTimeFilter<"WriterKey"> | Date | string
+  }, "id">
+
+  export type WriterKeyOrderByWithAggregationInput = {
+    id?: SortOrder
+    label?: SortOrder
+    encrypted?: SortOrder
+    last4?: SortOrder
+    position?: SortOrder
+    status?: SortOrder
+    statusAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: WriterKeyCountOrderByAggregateInput
+    _avg?: WriterKeyAvgOrderByAggregateInput
+    _max?: WriterKeyMaxOrderByAggregateInput
+    _min?: WriterKeyMinOrderByAggregateInput
+    _sum?: WriterKeySumOrderByAggregateInput
+  }
+
+  export type WriterKeyScalarWhereWithAggregatesInput = {
+    AND?: WriterKeyScalarWhereWithAggregatesInput | WriterKeyScalarWhereWithAggregatesInput[]
+    OR?: WriterKeyScalarWhereWithAggregatesInput[]
+    NOT?: WriterKeyScalarWhereWithAggregatesInput | WriterKeyScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WriterKey"> | string
+    label?: StringWithAggregatesFilter<"WriterKey"> | string
+    encrypted?: StringWithAggregatesFilter<"WriterKey"> | string
+    last4?: StringWithAggregatesFilter<"WriterKey"> | string
+    position?: IntWithAggregatesFilter<"WriterKey"> | number
+    status?: StringWithAggregatesFilter<"WriterKey"> | string
+    statusAt?: DateTimeNullableWithAggregatesFilter<"WriterKey"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"WriterKey"> | Date | string
+  }
+
+  export type WriterTopicWhereInput = {
+    AND?: WriterTopicWhereInput | WriterTopicWhereInput[]
+    OR?: WriterTopicWhereInput[]
+    NOT?: WriterTopicWhereInput | WriterTopicWhereInput[]
+    id?: StringFilter<"WriterTopic"> | string
+    name?: StringFilter<"WriterTopic"> | string
+    postCategory?: StringFilter<"WriterTopic"> | string
+    enabled?: BoolFilter<"WriterTopic"> | boolean
+    searchSites?: StringNullableListFilter<"WriterTopic">
+    position?: IntFilter<"WriterTopic"> | number
+    sources?: WriterSourceListRelationFilter
+  }
+
+  export type WriterTopicOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    postCategory?: SortOrder
+    enabled?: SortOrder
+    searchSites?: SortOrder
+    position?: SortOrder
+    sources?: WriterSourceOrderByRelationAggregateInput
+  }
+
+  export type WriterTopicWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    name?: string
+    AND?: WriterTopicWhereInput | WriterTopicWhereInput[]
+    OR?: WriterTopicWhereInput[]
+    NOT?: WriterTopicWhereInput | WriterTopicWhereInput[]
+    postCategory?: StringFilter<"WriterTopic"> | string
+    enabled?: BoolFilter<"WriterTopic"> | boolean
+    searchSites?: StringNullableListFilter<"WriterTopic">
+    position?: IntFilter<"WriterTopic"> | number
+    sources?: WriterSourceListRelationFilter
+  }, "id" | "name">
+
+  export type WriterTopicOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    postCategory?: SortOrder
+    enabled?: SortOrder
+    searchSites?: SortOrder
+    position?: SortOrder
+    _count?: WriterTopicCountOrderByAggregateInput
+    _avg?: WriterTopicAvgOrderByAggregateInput
+    _max?: WriterTopicMaxOrderByAggregateInput
+    _min?: WriterTopicMinOrderByAggregateInput
+    _sum?: WriterTopicSumOrderByAggregateInput
+  }
+
+  export type WriterTopicScalarWhereWithAggregatesInput = {
+    AND?: WriterTopicScalarWhereWithAggregatesInput | WriterTopicScalarWhereWithAggregatesInput[]
+    OR?: WriterTopicScalarWhereWithAggregatesInput[]
+    NOT?: WriterTopicScalarWhereWithAggregatesInput | WriterTopicScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WriterTopic"> | string
+    name?: StringWithAggregatesFilter<"WriterTopic"> | string
+    postCategory?: StringWithAggregatesFilter<"WriterTopic"> | string
+    enabled?: BoolWithAggregatesFilter<"WriterTopic"> | boolean
+    searchSites?: StringNullableListFilter<"WriterTopic">
+    position?: IntWithAggregatesFilter<"WriterTopic"> | number
+  }
+
+  export type WriterSourceWhereInput = {
+    AND?: WriterSourceWhereInput | WriterSourceWhereInput[]
+    OR?: WriterSourceWhereInput[]
+    NOT?: WriterSourceWhereInput | WriterSourceWhereInput[]
+    id?: StringFilter<"WriterSource"> | string
+    topicId?: StringFilter<"WriterSource"> | string
+    name?: StringFilter<"WriterSource"> | string
+    feedUrl?: StringFilter<"WriterSource"> | string
+    enabled?: BoolFilter<"WriterSource"> | boolean
+    lastOkAt?: DateTimeNullableFilter<"WriterSource"> | Date | string | null
+    lastError?: StringNullableFilter<"WriterSource"> | string | null
+    failures?: IntFilter<"WriterSource"> | number
+    topic?: XOR<WriterTopicScalarRelationFilter, WriterTopicWhereInput>
+    headlines?: WriterHeadlineListRelationFilter
+  }
+
+  export type WriterSourceOrderByWithRelationInput = {
+    id?: SortOrder
+    topicId?: SortOrder
+    name?: SortOrder
+    feedUrl?: SortOrder
+    enabled?: SortOrder
+    lastOkAt?: SortOrderInput | SortOrder
+    lastError?: SortOrderInput | SortOrder
+    failures?: SortOrder
+    topic?: WriterTopicOrderByWithRelationInput
+    headlines?: WriterHeadlineOrderByRelationAggregateInput
+  }
+
+  export type WriterSourceWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    feedUrl?: string
+    AND?: WriterSourceWhereInput | WriterSourceWhereInput[]
+    OR?: WriterSourceWhereInput[]
+    NOT?: WriterSourceWhereInput | WriterSourceWhereInput[]
+    topicId?: StringFilter<"WriterSource"> | string
+    name?: StringFilter<"WriterSource"> | string
+    enabled?: BoolFilter<"WriterSource"> | boolean
+    lastOkAt?: DateTimeNullableFilter<"WriterSource"> | Date | string | null
+    lastError?: StringNullableFilter<"WriterSource"> | string | null
+    failures?: IntFilter<"WriterSource"> | number
+    topic?: XOR<WriterTopicScalarRelationFilter, WriterTopicWhereInput>
+    headlines?: WriterHeadlineListRelationFilter
+  }, "id" | "feedUrl">
+
+  export type WriterSourceOrderByWithAggregationInput = {
+    id?: SortOrder
+    topicId?: SortOrder
+    name?: SortOrder
+    feedUrl?: SortOrder
+    enabled?: SortOrder
+    lastOkAt?: SortOrderInput | SortOrder
+    lastError?: SortOrderInput | SortOrder
+    failures?: SortOrder
+    _count?: WriterSourceCountOrderByAggregateInput
+    _avg?: WriterSourceAvgOrderByAggregateInput
+    _max?: WriterSourceMaxOrderByAggregateInput
+    _min?: WriterSourceMinOrderByAggregateInput
+    _sum?: WriterSourceSumOrderByAggregateInput
+  }
+
+  export type WriterSourceScalarWhereWithAggregatesInput = {
+    AND?: WriterSourceScalarWhereWithAggregatesInput | WriterSourceScalarWhereWithAggregatesInput[]
+    OR?: WriterSourceScalarWhereWithAggregatesInput[]
+    NOT?: WriterSourceScalarWhereWithAggregatesInput | WriterSourceScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WriterSource"> | string
+    topicId?: StringWithAggregatesFilter<"WriterSource"> | string
+    name?: StringWithAggregatesFilter<"WriterSource"> | string
+    feedUrl?: StringWithAggregatesFilter<"WriterSource"> | string
+    enabled?: BoolWithAggregatesFilter<"WriterSource"> | boolean
+    lastOkAt?: DateTimeNullableWithAggregatesFilter<"WriterSource"> | Date | string | null
+    lastError?: StringNullableWithAggregatesFilter<"WriterSource"> | string | null
+    failures?: IntWithAggregatesFilter<"WriterSource"> | number
+  }
+
+  export type WriterHeadlineWhereInput = {
+    AND?: WriterHeadlineWhereInput | WriterHeadlineWhereInput[]
+    OR?: WriterHeadlineWhereInput[]
+    NOT?: WriterHeadlineWhereInput | WriterHeadlineWhereInput[]
+    id?: StringFilter<"WriterHeadline"> | string
+    sourceId?: StringFilter<"WriterHeadline"> | string
+    url?: StringFilter<"WriterHeadline"> | string
+    title?: StringFilter<"WriterHeadline"> | string
+    summary?: StringFilter<"WriterHeadline"> | string
+    fullText?: StringNullableFilter<"WriterHeadline"> | string | null
+    publishedAt?: DateTimeFilter<"WriterHeadline"> | Date | string
+    collectedAt?: DateTimeFilter<"WriterHeadline"> | Date | string
+    source?: XOR<WriterSourceScalarRelationFilter, WriterSourceWhereInput>
+  }
+
+  export type WriterHeadlineOrderByWithRelationInput = {
+    id?: SortOrder
+    sourceId?: SortOrder
+    url?: SortOrder
+    title?: SortOrder
+    summary?: SortOrder
+    fullText?: SortOrderInput | SortOrder
+    publishedAt?: SortOrder
+    collectedAt?: SortOrder
+    source?: WriterSourceOrderByWithRelationInput
+  }
+
+  export type WriterHeadlineWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    url?: string
+    AND?: WriterHeadlineWhereInput | WriterHeadlineWhereInput[]
+    OR?: WriterHeadlineWhereInput[]
+    NOT?: WriterHeadlineWhereInput | WriterHeadlineWhereInput[]
+    sourceId?: StringFilter<"WriterHeadline"> | string
+    title?: StringFilter<"WriterHeadline"> | string
+    summary?: StringFilter<"WriterHeadline"> | string
+    fullText?: StringNullableFilter<"WriterHeadline"> | string | null
+    publishedAt?: DateTimeFilter<"WriterHeadline"> | Date | string
+    collectedAt?: DateTimeFilter<"WriterHeadline"> | Date | string
+    source?: XOR<WriterSourceScalarRelationFilter, WriterSourceWhereInput>
+  }, "id" | "url">
+
+  export type WriterHeadlineOrderByWithAggregationInput = {
+    id?: SortOrder
+    sourceId?: SortOrder
+    url?: SortOrder
+    title?: SortOrder
+    summary?: SortOrder
+    fullText?: SortOrderInput | SortOrder
+    publishedAt?: SortOrder
+    collectedAt?: SortOrder
+    _count?: WriterHeadlineCountOrderByAggregateInput
+    _max?: WriterHeadlineMaxOrderByAggregateInput
+    _min?: WriterHeadlineMinOrderByAggregateInput
+  }
+
+  export type WriterHeadlineScalarWhereWithAggregatesInput = {
+    AND?: WriterHeadlineScalarWhereWithAggregatesInput | WriterHeadlineScalarWhereWithAggregatesInput[]
+    OR?: WriterHeadlineScalarWhereWithAggregatesInput[]
+    NOT?: WriterHeadlineScalarWhereWithAggregatesInput | WriterHeadlineScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WriterHeadline"> | string
+    sourceId?: StringWithAggregatesFilter<"WriterHeadline"> | string
+    url?: StringWithAggregatesFilter<"WriterHeadline"> | string
+    title?: StringWithAggregatesFilter<"WriterHeadline"> | string
+    summary?: StringWithAggregatesFilter<"WriterHeadline"> | string
+    fullText?: StringNullableWithAggregatesFilter<"WriterHeadline"> | string | null
+    publishedAt?: DateTimeWithAggregatesFilter<"WriterHeadline"> | Date | string
+    collectedAt?: DateTimeWithAggregatesFilter<"WriterHeadline"> | Date | string
+  }
+
+  export type WriterRunWhereInput = {
+    AND?: WriterRunWhereInput | WriterRunWhereInput[]
+    OR?: WriterRunWhereInput[]
+    NOT?: WriterRunWhereInput | WriterRunWhereInput[]
+    id?: StringFilter<"WriterRun"> | string
+    slot?: StringFilter<"WriterRun"> | string
+    trigger?: StringFilter<"WriterRun"> | string
+    status?: StringFilter<"WriterRun"> | string
+    step?: StringFilter<"WriterRun"> | string
+    state?: JsonFilter<"WriterRun">
+    attempts?: IntFilter<"WriterRun"> | number
+    requests?: IntFilter<"WriterRun"> | number
+    costUsd?: FloatFilter<"WriterRun"> | number
+    modelsUsed?: StringNullableListFilter<"WriterRun">
+    topicId?: StringNullableFilter<"WriterRun"> | string | null
+    topicName?: StringNullableFilter<"WriterRun"> | string | null
+    storyTitle?: StringNullableFilter<"WriterRun"> | string | null
+    storyAt?: DateTimeNullableFilter<"WriterRun"> | Date | string | null
+    voice?: StringNullableFilter<"WriterRun"> | string | null
+    sources?: JsonFilter<"WriterRun">
+    warnings?: StringNullableListFilter<"WriterRun">
+    note?: StringNullableFilter<"WriterRun"> | string | null
+    lockedUntil?: DateTimeNullableFilter<"WriterRun"> | Date | string | null
+    startedAt?: DateTimeFilter<"WriterRun"> | Date | string
+    finishedAt?: DateTimeNullableFilter<"WriterRun"> | Date | string | null
+    postId?: StringNullableFilter<"WriterRun"> | string | null
+    firstPublishedAt?: DateTimeNullableFilter<"WriterRun"> | Date | string | null
+    post?: XOR<PostNullableScalarRelationFilter, PostWhereInput> | null
+  }
+
+  export type WriterRunOrderByWithRelationInput = {
+    id?: SortOrder
+    slot?: SortOrder
+    trigger?: SortOrder
+    status?: SortOrder
+    step?: SortOrder
+    state?: SortOrder
+    attempts?: SortOrder
+    requests?: SortOrder
+    costUsd?: SortOrder
+    modelsUsed?: SortOrder
+    topicId?: SortOrderInput | SortOrder
+    topicName?: SortOrderInput | SortOrder
+    storyTitle?: SortOrderInput | SortOrder
+    storyAt?: SortOrderInput | SortOrder
+    voice?: SortOrderInput | SortOrder
+    sources?: SortOrder
+    warnings?: SortOrder
+    note?: SortOrderInput | SortOrder
+    lockedUntil?: SortOrderInput | SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrderInput | SortOrder
+    postId?: SortOrderInput | SortOrder
+    firstPublishedAt?: SortOrderInput | SortOrder
+    post?: PostOrderByWithRelationInput
+  }
+
+  export type WriterRunWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    slot?: string
+    postId?: string
+    AND?: WriterRunWhereInput | WriterRunWhereInput[]
+    OR?: WriterRunWhereInput[]
+    NOT?: WriterRunWhereInput | WriterRunWhereInput[]
+    trigger?: StringFilter<"WriterRun"> | string
+    status?: StringFilter<"WriterRun"> | string
+    step?: StringFilter<"WriterRun"> | string
+    state?: JsonFilter<"WriterRun">
+    attempts?: IntFilter<"WriterRun"> | number
+    requests?: IntFilter<"WriterRun"> | number
+    costUsd?: FloatFilter<"WriterRun"> | number
+    modelsUsed?: StringNullableListFilter<"WriterRun">
+    topicId?: StringNullableFilter<"WriterRun"> | string | null
+    topicName?: StringNullableFilter<"WriterRun"> | string | null
+    storyTitle?: StringNullableFilter<"WriterRun"> | string | null
+    storyAt?: DateTimeNullableFilter<"WriterRun"> | Date | string | null
+    voice?: StringNullableFilter<"WriterRun"> | string | null
+    sources?: JsonFilter<"WriterRun">
+    warnings?: StringNullableListFilter<"WriterRun">
+    note?: StringNullableFilter<"WriterRun"> | string | null
+    lockedUntil?: DateTimeNullableFilter<"WriterRun"> | Date | string | null
+    startedAt?: DateTimeFilter<"WriterRun"> | Date | string
+    finishedAt?: DateTimeNullableFilter<"WriterRun"> | Date | string | null
+    firstPublishedAt?: DateTimeNullableFilter<"WriterRun"> | Date | string | null
+    post?: XOR<PostNullableScalarRelationFilter, PostWhereInput> | null
+  }, "id" | "slot" | "postId">
+
+  export type WriterRunOrderByWithAggregationInput = {
+    id?: SortOrder
+    slot?: SortOrder
+    trigger?: SortOrder
+    status?: SortOrder
+    step?: SortOrder
+    state?: SortOrder
+    attempts?: SortOrder
+    requests?: SortOrder
+    costUsd?: SortOrder
+    modelsUsed?: SortOrder
+    topicId?: SortOrderInput | SortOrder
+    topicName?: SortOrderInput | SortOrder
+    storyTitle?: SortOrderInput | SortOrder
+    storyAt?: SortOrderInput | SortOrder
+    voice?: SortOrderInput | SortOrder
+    sources?: SortOrder
+    warnings?: SortOrder
+    note?: SortOrderInput | SortOrder
+    lockedUntil?: SortOrderInput | SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrderInput | SortOrder
+    postId?: SortOrderInput | SortOrder
+    firstPublishedAt?: SortOrderInput | SortOrder
+    _count?: WriterRunCountOrderByAggregateInput
+    _avg?: WriterRunAvgOrderByAggregateInput
+    _max?: WriterRunMaxOrderByAggregateInput
+    _min?: WriterRunMinOrderByAggregateInput
+    _sum?: WriterRunSumOrderByAggregateInput
+  }
+
+  export type WriterRunScalarWhereWithAggregatesInput = {
+    AND?: WriterRunScalarWhereWithAggregatesInput | WriterRunScalarWhereWithAggregatesInput[]
+    OR?: WriterRunScalarWhereWithAggregatesInput[]
+    NOT?: WriterRunScalarWhereWithAggregatesInput | WriterRunScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WriterRun"> | string
+    slot?: StringWithAggregatesFilter<"WriterRun"> | string
+    trigger?: StringWithAggregatesFilter<"WriterRun"> | string
+    status?: StringWithAggregatesFilter<"WriterRun"> | string
+    step?: StringWithAggregatesFilter<"WriterRun"> | string
+    state?: JsonWithAggregatesFilter<"WriterRun">
+    attempts?: IntWithAggregatesFilter<"WriterRun"> | number
+    requests?: IntWithAggregatesFilter<"WriterRun"> | number
+    costUsd?: FloatWithAggregatesFilter<"WriterRun"> | number
+    modelsUsed?: StringNullableListFilter<"WriterRun">
+    topicId?: StringNullableWithAggregatesFilter<"WriterRun"> | string | null
+    topicName?: StringNullableWithAggregatesFilter<"WriterRun"> | string | null
+    storyTitle?: StringNullableWithAggregatesFilter<"WriterRun"> | string | null
+    storyAt?: DateTimeNullableWithAggregatesFilter<"WriterRun"> | Date | string | null
+    voice?: StringNullableWithAggregatesFilter<"WriterRun"> | string | null
+    sources?: JsonWithAggregatesFilter<"WriterRun">
+    warnings?: StringNullableListFilter<"WriterRun">
+    note?: StringNullableWithAggregatesFilter<"WriterRun"> | string | null
+    lockedUntil?: DateTimeNullableWithAggregatesFilter<"WriterRun"> | Date | string | null
+    startedAt?: DateTimeWithAggregatesFilter<"WriterRun"> | Date | string
+    finishedAt?: DateTimeNullableWithAggregatesFilter<"WriterRun"> | Date | string | null
+    postId?: StringNullableWithAggregatesFilter<"WriterRun"> | string | null
+    firstPublishedAt?: DateTimeNullableWithAggregatesFilter<"WriterRun"> | Date | string | null
+  }
+
   export type UserCreateInput = {
     id?: string
     email: string
@@ -7620,6 +15800,7 @@ export namespace Prisma {
     views?: number
     author: UserCreateNestedOneWithoutPostsInput
     comments?: CommentCreateNestedManyWithoutPostInput
+    writerRun?: WriterRunCreateNestedOneWithoutPostInput
   }
 
   export type PostUncheckedCreateInput = {
@@ -7636,6 +15817,7 @@ export namespace Prisma {
     authorId: string
     views?: number
     comments?: CommentUncheckedCreateNestedManyWithoutPostInput
+    writerRun?: WriterRunUncheckedCreateNestedOneWithoutPostInput
   }
 
   export type PostUpdateInput = {
@@ -7652,6 +15834,7 @@ export namespace Prisma {
     views?: IntFieldUpdateOperationsInput | number
     author?: UserUpdateOneRequiredWithoutPostsNestedInput
     comments?: CommentUpdateManyWithoutPostNestedInput
+    writerRun?: WriterRunUpdateOneWithoutPostNestedInput
   }
 
   export type PostUncheckedUpdateInput = {
@@ -7668,6 +15851,7 @@ export namespace Prisma {
     authorId?: StringFieldUpdateOperationsInput | string
     views?: IntFieldUpdateOperationsInput | number
     comments?: CommentUncheckedUpdateManyWithoutPostNestedInput
+    writerRun?: WriterRunUncheckedUpdateOneWithoutPostNestedInput
   }
 
   export type PostCreateManyInput = {
@@ -7985,6 +16169,585 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type WriterSettingsCreateInput = {
+    id?: string
+    enabled?: boolean
+    enabledAt?: Date | string | null
+    timeZone?: string
+    sessionHours?: WriterSettingsCreatesessionHoursInput | number[]
+    mainModel?: string | null
+    backupModels?: WriterSettingsCreatebackupModelsInput | string[]
+    searchEnabled?: boolean
+    humanizerGuide?: string | null
+    maxWaitingDrafts?: number
+    updatedAt?: Date | string
+  }
+
+  export type WriterSettingsUncheckedCreateInput = {
+    id?: string
+    enabled?: boolean
+    enabledAt?: Date | string | null
+    timeZone?: string
+    sessionHours?: WriterSettingsCreatesessionHoursInput | number[]
+    mainModel?: string | null
+    backupModels?: WriterSettingsCreatebackupModelsInput | string[]
+    searchEnabled?: boolean
+    humanizerGuide?: string | null
+    maxWaitingDrafts?: number
+    updatedAt?: Date | string
+  }
+
+  export type WriterSettingsUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    enabledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    timeZone?: StringFieldUpdateOperationsInput | string
+    sessionHours?: WriterSettingsUpdatesessionHoursInput | number[]
+    mainModel?: NullableStringFieldUpdateOperationsInput | string | null
+    backupModels?: WriterSettingsUpdatebackupModelsInput | string[]
+    searchEnabled?: BoolFieldUpdateOperationsInput | boolean
+    humanizerGuide?: NullableStringFieldUpdateOperationsInput | string | null
+    maxWaitingDrafts?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterSettingsUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    enabledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    timeZone?: StringFieldUpdateOperationsInput | string
+    sessionHours?: WriterSettingsUpdatesessionHoursInput | number[]
+    mainModel?: NullableStringFieldUpdateOperationsInput | string | null
+    backupModels?: WriterSettingsUpdatebackupModelsInput | string[]
+    searchEnabled?: BoolFieldUpdateOperationsInput | boolean
+    humanizerGuide?: NullableStringFieldUpdateOperationsInput | string | null
+    maxWaitingDrafts?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterSettingsCreateManyInput = {
+    id?: string
+    enabled?: boolean
+    enabledAt?: Date | string | null
+    timeZone?: string
+    sessionHours?: WriterSettingsCreatesessionHoursInput | number[]
+    mainModel?: string | null
+    backupModels?: WriterSettingsCreatebackupModelsInput | string[]
+    searchEnabled?: boolean
+    humanizerGuide?: string | null
+    maxWaitingDrafts?: number
+    updatedAt?: Date | string
+  }
+
+  export type WriterSettingsUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    enabledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    timeZone?: StringFieldUpdateOperationsInput | string
+    sessionHours?: WriterSettingsUpdatesessionHoursInput | number[]
+    mainModel?: NullableStringFieldUpdateOperationsInput | string | null
+    backupModels?: WriterSettingsUpdatebackupModelsInput | string[]
+    searchEnabled?: BoolFieldUpdateOperationsInput | boolean
+    humanizerGuide?: NullableStringFieldUpdateOperationsInput | string | null
+    maxWaitingDrafts?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterSettingsUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    enabledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    timeZone?: StringFieldUpdateOperationsInput | string
+    sessionHours?: WriterSettingsUpdatesessionHoursInput | number[]
+    mainModel?: NullableStringFieldUpdateOperationsInput | string | null
+    backupModels?: WriterSettingsUpdatebackupModelsInput | string[]
+    searchEnabled?: BoolFieldUpdateOperationsInput | boolean
+    humanizerGuide?: NullableStringFieldUpdateOperationsInput | string | null
+    maxWaitingDrafts?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterKeyCreateInput = {
+    id?: string
+    label: string
+    encrypted: string
+    last4: string
+    position: number
+    status?: string
+    statusAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type WriterKeyUncheckedCreateInput = {
+    id?: string
+    label: string
+    encrypted: string
+    last4: string
+    position: number
+    status?: string
+    statusAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type WriterKeyUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    encrypted?: StringFieldUpdateOperationsInput | string
+    last4?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterKeyUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    encrypted?: StringFieldUpdateOperationsInput | string
+    last4?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterKeyCreateManyInput = {
+    id?: string
+    label: string
+    encrypted: string
+    last4: string
+    position: number
+    status?: string
+    statusAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type WriterKeyUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    encrypted?: StringFieldUpdateOperationsInput | string
+    last4?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterKeyUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    encrypted?: StringFieldUpdateOperationsInput | string
+    last4?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterTopicCreateInput = {
+    id?: string
+    name: string
+    postCategory: string
+    enabled?: boolean
+    searchSites?: WriterTopicCreatesearchSitesInput | string[]
+    position?: number
+    sources?: WriterSourceCreateNestedManyWithoutTopicInput
+  }
+
+  export type WriterTopicUncheckedCreateInput = {
+    id?: string
+    name: string
+    postCategory: string
+    enabled?: boolean
+    searchSites?: WriterTopicCreatesearchSitesInput | string[]
+    position?: number
+    sources?: WriterSourceUncheckedCreateNestedManyWithoutTopicInput
+  }
+
+  export type WriterTopicUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    postCategory?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    searchSites?: WriterTopicUpdatesearchSitesInput | string[]
+    position?: IntFieldUpdateOperationsInput | number
+    sources?: WriterSourceUpdateManyWithoutTopicNestedInput
+  }
+
+  export type WriterTopicUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    postCategory?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    searchSites?: WriterTopicUpdatesearchSitesInput | string[]
+    position?: IntFieldUpdateOperationsInput | number
+    sources?: WriterSourceUncheckedUpdateManyWithoutTopicNestedInput
+  }
+
+  export type WriterTopicCreateManyInput = {
+    id?: string
+    name: string
+    postCategory: string
+    enabled?: boolean
+    searchSites?: WriterTopicCreatesearchSitesInput | string[]
+    position?: number
+  }
+
+  export type WriterTopicUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    postCategory?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    searchSites?: WriterTopicUpdatesearchSitesInput | string[]
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type WriterTopicUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    postCategory?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    searchSites?: WriterTopicUpdatesearchSitesInput | string[]
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type WriterSourceCreateInput = {
+    id?: string
+    name: string
+    feedUrl: string
+    enabled?: boolean
+    lastOkAt?: Date | string | null
+    lastError?: string | null
+    failures?: number
+    topic: WriterTopicCreateNestedOneWithoutSourcesInput
+    headlines?: WriterHeadlineCreateNestedManyWithoutSourceInput
+  }
+
+  export type WriterSourceUncheckedCreateInput = {
+    id?: string
+    topicId: string
+    name: string
+    feedUrl: string
+    enabled?: boolean
+    lastOkAt?: Date | string | null
+    lastError?: string | null
+    failures?: number
+    headlines?: WriterHeadlineUncheckedCreateNestedManyWithoutSourceInput
+  }
+
+  export type WriterSourceUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    feedUrl?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    lastOkAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    failures?: IntFieldUpdateOperationsInput | number
+    topic?: WriterTopicUpdateOneRequiredWithoutSourcesNestedInput
+    headlines?: WriterHeadlineUpdateManyWithoutSourceNestedInput
+  }
+
+  export type WriterSourceUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    topicId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    feedUrl?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    lastOkAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    failures?: IntFieldUpdateOperationsInput | number
+    headlines?: WriterHeadlineUncheckedUpdateManyWithoutSourceNestedInput
+  }
+
+  export type WriterSourceCreateManyInput = {
+    id?: string
+    topicId: string
+    name: string
+    feedUrl: string
+    enabled?: boolean
+    lastOkAt?: Date | string | null
+    lastError?: string | null
+    failures?: number
+  }
+
+  export type WriterSourceUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    feedUrl?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    lastOkAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    failures?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type WriterSourceUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    topicId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    feedUrl?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    lastOkAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    failures?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type WriterHeadlineCreateInput = {
+    id?: string
+    url: string
+    title: string
+    summary: string
+    fullText?: string | null
+    publishedAt: Date | string
+    collectedAt?: Date | string
+    source: WriterSourceCreateNestedOneWithoutHeadlinesInput
+  }
+
+  export type WriterHeadlineUncheckedCreateInput = {
+    id?: string
+    sourceId: string
+    url: string
+    title: string
+    summary: string
+    fullText?: string | null
+    publishedAt: Date | string
+    collectedAt?: Date | string
+  }
+
+  export type WriterHeadlineUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    fullText?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    source?: WriterSourceUpdateOneRequiredWithoutHeadlinesNestedInput
+  }
+
+  export type WriterHeadlineUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sourceId?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    fullText?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterHeadlineCreateManyInput = {
+    id?: string
+    sourceId: string
+    url: string
+    title: string
+    summary: string
+    fullText?: string | null
+    publishedAt: Date | string
+    collectedAt?: Date | string
+  }
+
+  export type WriterHeadlineUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    fullText?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterHeadlineUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sourceId?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    fullText?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterRunCreateInput = {
+    id?: string
+    slot: string
+    trigger: string
+    status?: string
+    step: string
+    state?: JsonNullValueInput | InputJsonValue
+    attempts?: number
+    requests?: number
+    costUsd?: number
+    modelsUsed?: WriterRunCreatemodelsUsedInput | string[]
+    topicId?: string | null
+    topicName?: string | null
+    storyTitle?: string | null
+    storyAt?: Date | string | null
+    voice?: string | null
+    sources?: JsonNullValueInput | InputJsonValue
+    warnings?: WriterRunCreatewarningsInput | string[]
+    note?: string | null
+    lockedUntil?: Date | string | null
+    startedAt?: Date | string
+    finishedAt?: Date | string | null
+    firstPublishedAt?: Date | string | null
+    post?: PostCreateNestedOneWithoutWriterRunInput
+  }
+
+  export type WriterRunUncheckedCreateInput = {
+    id?: string
+    slot: string
+    trigger: string
+    status?: string
+    step: string
+    state?: JsonNullValueInput | InputJsonValue
+    attempts?: number
+    requests?: number
+    costUsd?: number
+    modelsUsed?: WriterRunCreatemodelsUsedInput | string[]
+    topicId?: string | null
+    topicName?: string | null
+    storyTitle?: string | null
+    storyAt?: Date | string | null
+    voice?: string | null
+    sources?: JsonNullValueInput | InputJsonValue
+    warnings?: WriterRunCreatewarningsInput | string[]
+    note?: string | null
+    lockedUntil?: Date | string | null
+    startedAt?: Date | string
+    finishedAt?: Date | string | null
+    postId?: string | null
+    firstPublishedAt?: Date | string | null
+  }
+
+  export type WriterRunUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slot?: StringFieldUpdateOperationsInput | string
+    trigger?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    step?: StringFieldUpdateOperationsInput | string
+    state?: JsonNullValueInput | InputJsonValue
+    attempts?: IntFieldUpdateOperationsInput | number
+    requests?: IntFieldUpdateOperationsInput | number
+    costUsd?: FloatFieldUpdateOperationsInput | number
+    modelsUsed?: WriterRunUpdatemodelsUsedInput | string[]
+    topicId?: NullableStringFieldUpdateOperationsInput | string | null
+    topicName?: NullableStringFieldUpdateOperationsInput | string | null
+    storyTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    storyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voice?: NullableStringFieldUpdateOperationsInput | string | null
+    sources?: JsonNullValueInput | InputJsonValue
+    warnings?: WriterRunUpdatewarningsInput | string[]
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstPublishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    post?: PostUpdateOneWithoutWriterRunNestedInput
+  }
+
+  export type WriterRunUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slot?: StringFieldUpdateOperationsInput | string
+    trigger?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    step?: StringFieldUpdateOperationsInput | string
+    state?: JsonNullValueInput | InputJsonValue
+    attempts?: IntFieldUpdateOperationsInput | number
+    requests?: IntFieldUpdateOperationsInput | number
+    costUsd?: FloatFieldUpdateOperationsInput | number
+    modelsUsed?: WriterRunUpdatemodelsUsedInput | string[]
+    topicId?: NullableStringFieldUpdateOperationsInput | string | null
+    topicName?: NullableStringFieldUpdateOperationsInput | string | null
+    storyTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    storyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voice?: NullableStringFieldUpdateOperationsInput | string | null
+    sources?: JsonNullValueInput | InputJsonValue
+    warnings?: WriterRunUpdatewarningsInput | string[]
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    postId?: NullableStringFieldUpdateOperationsInput | string | null
+    firstPublishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type WriterRunCreateManyInput = {
+    id?: string
+    slot: string
+    trigger: string
+    status?: string
+    step: string
+    state?: JsonNullValueInput | InputJsonValue
+    attempts?: number
+    requests?: number
+    costUsd?: number
+    modelsUsed?: WriterRunCreatemodelsUsedInput | string[]
+    topicId?: string | null
+    topicName?: string | null
+    storyTitle?: string | null
+    storyAt?: Date | string | null
+    voice?: string | null
+    sources?: JsonNullValueInput | InputJsonValue
+    warnings?: WriterRunCreatewarningsInput | string[]
+    note?: string | null
+    lockedUntil?: Date | string | null
+    startedAt?: Date | string
+    finishedAt?: Date | string | null
+    postId?: string | null
+    firstPublishedAt?: Date | string | null
+  }
+
+  export type WriterRunUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slot?: StringFieldUpdateOperationsInput | string
+    trigger?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    step?: StringFieldUpdateOperationsInput | string
+    state?: JsonNullValueInput | InputJsonValue
+    attempts?: IntFieldUpdateOperationsInput | number
+    requests?: IntFieldUpdateOperationsInput | number
+    costUsd?: FloatFieldUpdateOperationsInput | number
+    modelsUsed?: WriterRunUpdatemodelsUsedInput | string[]
+    topicId?: NullableStringFieldUpdateOperationsInput | string | null
+    topicName?: NullableStringFieldUpdateOperationsInput | string | null
+    storyTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    storyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voice?: NullableStringFieldUpdateOperationsInput | string | null
+    sources?: JsonNullValueInput | InputJsonValue
+    warnings?: WriterRunUpdatewarningsInput | string[]
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstPublishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type WriterRunUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slot?: StringFieldUpdateOperationsInput | string
+    trigger?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    step?: StringFieldUpdateOperationsInput | string
+    state?: JsonNullValueInput | InputJsonValue
+    attempts?: IntFieldUpdateOperationsInput | number
+    requests?: IntFieldUpdateOperationsInput | number
+    costUsd?: FloatFieldUpdateOperationsInput | number
+    modelsUsed?: WriterRunUpdatemodelsUsedInput | string[]
+    topicId?: NullableStringFieldUpdateOperationsInput | string | null
+    topicName?: NullableStringFieldUpdateOperationsInput | string | null
+    storyTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    storyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voice?: NullableStringFieldUpdateOperationsInput | string | null
+    sources?: JsonNullValueInput | InputJsonValue
+    warnings?: WriterRunUpdatewarningsInput | string[]
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    postId?: NullableStringFieldUpdateOperationsInput | string | null
+    firstPublishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -8127,6 +16890,11 @@ export namespace Prisma {
     every?: CommentWhereInput
     some?: CommentWhereInput
     none?: CommentWhereInput
+  }
+
+  export type WriterRunNullableScalarRelationFilter = {
+    is?: WriterRunWhereInput | null
+    isNot?: WriterRunWhereInput | null
   }
 
   export type SortOrderInput = {
@@ -8361,6 +17129,428 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type IntNullableListFilter<$PrismaModel = never> = {
+    equals?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    has?: number | IntFieldRefInput<$PrismaModel> | null
+    hasEvery?: number[] | ListIntFieldRefInput<$PrismaModel>
+    hasSome?: number[] | ListIntFieldRefInput<$PrismaModel>
+    isEmpty?: boolean
+  }
+
+  export type WriterSettingsCountOrderByAggregateInput = {
+    id?: SortOrder
+    enabled?: SortOrder
+    enabledAt?: SortOrder
+    timeZone?: SortOrder
+    sessionHours?: SortOrder
+    mainModel?: SortOrder
+    backupModels?: SortOrder
+    searchEnabled?: SortOrder
+    humanizerGuide?: SortOrder
+    maxWaitingDrafts?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WriterSettingsAvgOrderByAggregateInput = {
+    sessionHours?: SortOrder
+    maxWaitingDrafts?: SortOrder
+  }
+
+  export type WriterSettingsMaxOrderByAggregateInput = {
+    id?: SortOrder
+    enabled?: SortOrder
+    enabledAt?: SortOrder
+    timeZone?: SortOrder
+    mainModel?: SortOrder
+    searchEnabled?: SortOrder
+    humanizerGuide?: SortOrder
+    maxWaitingDrafts?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WriterSettingsMinOrderByAggregateInput = {
+    id?: SortOrder
+    enabled?: SortOrder
+    enabledAt?: SortOrder
+    timeZone?: SortOrder
+    mainModel?: SortOrder
+    searchEnabled?: SortOrder
+    humanizerGuide?: SortOrder
+    maxWaitingDrafts?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WriterSettingsSumOrderByAggregateInput = {
+    sessionHours?: SortOrder
+    maxWaitingDrafts?: SortOrder
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
+  export type WriterKeyCountOrderByAggregateInput = {
+    id?: SortOrder
+    label?: SortOrder
+    encrypted?: SortOrder
+    last4?: SortOrder
+    position?: SortOrder
+    status?: SortOrder
+    statusAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type WriterKeyAvgOrderByAggregateInput = {
+    position?: SortOrder
+  }
+
+  export type WriterKeyMaxOrderByAggregateInput = {
+    id?: SortOrder
+    label?: SortOrder
+    encrypted?: SortOrder
+    last4?: SortOrder
+    position?: SortOrder
+    status?: SortOrder
+    statusAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type WriterKeyMinOrderByAggregateInput = {
+    id?: SortOrder
+    label?: SortOrder
+    encrypted?: SortOrder
+    last4?: SortOrder
+    position?: SortOrder
+    status?: SortOrder
+    statusAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type WriterKeySumOrderByAggregateInput = {
+    position?: SortOrder
+  }
+
+  export type WriterSourceListRelationFilter = {
+    every?: WriterSourceWhereInput
+    some?: WriterSourceWhereInput
+    none?: WriterSourceWhereInput
+  }
+
+  export type WriterSourceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type WriterTopicCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    postCategory?: SortOrder
+    enabled?: SortOrder
+    searchSites?: SortOrder
+    position?: SortOrder
+  }
+
+  export type WriterTopicAvgOrderByAggregateInput = {
+    position?: SortOrder
+  }
+
+  export type WriterTopicMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    postCategory?: SortOrder
+    enabled?: SortOrder
+    position?: SortOrder
+  }
+
+  export type WriterTopicMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    postCategory?: SortOrder
+    enabled?: SortOrder
+    position?: SortOrder
+  }
+
+  export type WriterTopicSumOrderByAggregateInput = {
+    position?: SortOrder
+  }
+
+  export type WriterTopicScalarRelationFilter = {
+    is?: WriterTopicWhereInput
+    isNot?: WriterTopicWhereInput
+  }
+
+  export type WriterHeadlineListRelationFilter = {
+    every?: WriterHeadlineWhereInput
+    some?: WriterHeadlineWhereInput
+    none?: WriterHeadlineWhereInput
+  }
+
+  export type WriterHeadlineOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type WriterSourceCountOrderByAggregateInput = {
+    id?: SortOrder
+    topicId?: SortOrder
+    name?: SortOrder
+    feedUrl?: SortOrder
+    enabled?: SortOrder
+    lastOkAt?: SortOrder
+    lastError?: SortOrder
+    failures?: SortOrder
+  }
+
+  export type WriterSourceAvgOrderByAggregateInput = {
+    failures?: SortOrder
+  }
+
+  export type WriterSourceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    topicId?: SortOrder
+    name?: SortOrder
+    feedUrl?: SortOrder
+    enabled?: SortOrder
+    lastOkAt?: SortOrder
+    lastError?: SortOrder
+    failures?: SortOrder
+  }
+
+  export type WriterSourceMinOrderByAggregateInput = {
+    id?: SortOrder
+    topicId?: SortOrder
+    name?: SortOrder
+    feedUrl?: SortOrder
+    enabled?: SortOrder
+    lastOkAt?: SortOrder
+    lastError?: SortOrder
+    failures?: SortOrder
+  }
+
+  export type WriterSourceSumOrderByAggregateInput = {
+    failures?: SortOrder
+  }
+
+  export type WriterSourceScalarRelationFilter = {
+    is?: WriterSourceWhereInput
+    isNot?: WriterSourceWhereInput
+  }
+
+  export type WriterHeadlineCountOrderByAggregateInput = {
+    id?: SortOrder
+    sourceId?: SortOrder
+    url?: SortOrder
+    title?: SortOrder
+    summary?: SortOrder
+    fullText?: SortOrder
+    publishedAt?: SortOrder
+    collectedAt?: SortOrder
+  }
+
+  export type WriterHeadlineMaxOrderByAggregateInput = {
+    id?: SortOrder
+    sourceId?: SortOrder
+    url?: SortOrder
+    title?: SortOrder
+    summary?: SortOrder
+    fullText?: SortOrder
+    publishedAt?: SortOrder
+    collectedAt?: SortOrder
+  }
+
+  export type WriterHeadlineMinOrderByAggregateInput = {
+    id?: SortOrder
+    sourceId?: SortOrder
+    url?: SortOrder
+    title?: SortOrder
+    summary?: SortOrder
+    fullText?: SortOrder
+    publishedAt?: SortOrder
+    collectedAt?: SortOrder
+  }
+  export type JsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type FloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
+  export type PostNullableScalarRelationFilter = {
+    is?: PostWhereInput | null
+    isNot?: PostWhereInput | null
+  }
+
+  export type WriterRunCountOrderByAggregateInput = {
+    id?: SortOrder
+    slot?: SortOrder
+    trigger?: SortOrder
+    status?: SortOrder
+    step?: SortOrder
+    state?: SortOrder
+    attempts?: SortOrder
+    requests?: SortOrder
+    costUsd?: SortOrder
+    modelsUsed?: SortOrder
+    topicId?: SortOrder
+    topicName?: SortOrder
+    storyTitle?: SortOrder
+    storyAt?: SortOrder
+    voice?: SortOrder
+    sources?: SortOrder
+    warnings?: SortOrder
+    note?: SortOrder
+    lockedUntil?: SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrder
+    postId?: SortOrder
+    firstPublishedAt?: SortOrder
+  }
+
+  export type WriterRunAvgOrderByAggregateInput = {
+    attempts?: SortOrder
+    requests?: SortOrder
+    costUsd?: SortOrder
+  }
+
+  export type WriterRunMaxOrderByAggregateInput = {
+    id?: SortOrder
+    slot?: SortOrder
+    trigger?: SortOrder
+    status?: SortOrder
+    step?: SortOrder
+    attempts?: SortOrder
+    requests?: SortOrder
+    costUsd?: SortOrder
+    topicId?: SortOrder
+    topicName?: SortOrder
+    storyTitle?: SortOrder
+    storyAt?: SortOrder
+    voice?: SortOrder
+    note?: SortOrder
+    lockedUntil?: SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrder
+    postId?: SortOrder
+    firstPublishedAt?: SortOrder
+  }
+
+  export type WriterRunMinOrderByAggregateInput = {
+    id?: SortOrder
+    slot?: SortOrder
+    trigger?: SortOrder
+    status?: SortOrder
+    step?: SortOrder
+    attempts?: SortOrder
+    requests?: SortOrder
+    costUsd?: SortOrder
+    topicId?: SortOrder
+    topicName?: SortOrder
+    storyTitle?: SortOrder
+    storyAt?: SortOrder
+    voice?: SortOrder
+    note?: SortOrder
+    lockedUntil?: SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrder
+    postId?: SortOrder
+    firstPublishedAt?: SortOrder
+  }
+
+  export type WriterRunSumOrderByAggregateInput = {
+    attempts?: SortOrder
+    requests?: SortOrder
+    costUsd?: SortOrder
+  }
+  export type JsonWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedJsonFilter<$PrismaModel>
+    _max?: NestedJsonFilter<$PrismaModel>
+  }
+
+  export type FloatWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedFloatFilter<$PrismaModel>
+    _min?: NestedFloatFilter<$PrismaModel>
+    _max?: NestedFloatFilter<$PrismaModel>
+  }
+
   export type PostCreateNestedManyWithoutAuthorInput = {
     create?: XOR<PostCreateWithoutAuthorInput, PostUncheckedCreateWithoutAuthorInput> | PostCreateWithoutAuthorInput[] | PostUncheckedCreateWithoutAuthorInput[]
     connectOrCreate?: PostCreateOrConnectWithoutAuthorInput | PostCreateOrConnectWithoutAuthorInput[]
@@ -8466,11 +17656,23 @@ export namespace Prisma {
     connect?: CommentWhereUniqueInput | CommentWhereUniqueInput[]
   }
 
+  export type WriterRunCreateNestedOneWithoutPostInput = {
+    create?: XOR<WriterRunCreateWithoutPostInput, WriterRunUncheckedCreateWithoutPostInput>
+    connectOrCreate?: WriterRunCreateOrConnectWithoutPostInput
+    connect?: WriterRunWhereUniqueInput
+  }
+
   export type CommentUncheckedCreateNestedManyWithoutPostInput = {
     create?: XOR<CommentCreateWithoutPostInput, CommentUncheckedCreateWithoutPostInput> | CommentCreateWithoutPostInput[] | CommentUncheckedCreateWithoutPostInput[]
     connectOrCreate?: CommentCreateOrConnectWithoutPostInput | CommentCreateOrConnectWithoutPostInput[]
     createMany?: CommentCreateManyPostInputEnvelope
     connect?: CommentWhereUniqueInput | CommentWhereUniqueInput[]
+  }
+
+  export type WriterRunUncheckedCreateNestedOneWithoutPostInput = {
+    create?: XOR<WriterRunCreateWithoutPostInput, WriterRunUncheckedCreateWithoutPostInput>
+    connectOrCreate?: WriterRunCreateOrConnectWithoutPostInput
+    connect?: WriterRunWhereUniqueInput
   }
 
   export type NullableStringFieldUpdateOperationsInput = {
@@ -8511,6 +17713,16 @@ export namespace Prisma {
     deleteMany?: CommentScalarWhereInput | CommentScalarWhereInput[]
   }
 
+  export type WriterRunUpdateOneWithoutPostNestedInput = {
+    create?: XOR<WriterRunCreateWithoutPostInput, WriterRunUncheckedCreateWithoutPostInput>
+    connectOrCreate?: WriterRunCreateOrConnectWithoutPostInput
+    upsert?: WriterRunUpsertWithoutPostInput
+    disconnect?: WriterRunWhereInput | boolean
+    delete?: WriterRunWhereInput | boolean
+    connect?: WriterRunWhereUniqueInput
+    update?: XOR<XOR<WriterRunUpdateToOneWithWhereWithoutPostInput, WriterRunUpdateWithoutPostInput>, WriterRunUncheckedUpdateWithoutPostInput>
+  }
+
   export type CommentUncheckedUpdateManyWithoutPostNestedInput = {
     create?: XOR<CommentCreateWithoutPostInput, CommentUncheckedCreateWithoutPostInput> | CommentCreateWithoutPostInput[] | CommentUncheckedCreateWithoutPostInput[]
     connectOrCreate?: CommentCreateOrConnectWithoutPostInput | CommentCreateOrConnectWithoutPostInput[]
@@ -8523,6 +17735,16 @@ export namespace Prisma {
     update?: CommentUpdateWithWhereUniqueWithoutPostInput | CommentUpdateWithWhereUniqueWithoutPostInput[]
     updateMany?: CommentUpdateManyWithWhereWithoutPostInput | CommentUpdateManyWithWhereWithoutPostInput[]
     deleteMany?: CommentScalarWhereInput | CommentScalarWhereInput[]
+  }
+
+  export type WriterRunUncheckedUpdateOneWithoutPostNestedInput = {
+    create?: XOR<WriterRunCreateWithoutPostInput, WriterRunUncheckedCreateWithoutPostInput>
+    connectOrCreate?: WriterRunCreateOrConnectWithoutPostInput
+    upsert?: WriterRunUpsertWithoutPostInput
+    disconnect?: WriterRunWhereInput | boolean
+    delete?: WriterRunWhereInput | boolean
+    connect?: WriterRunWhereUniqueInput
+    update?: XOR<XOR<WriterRunUpdateToOneWithWhereWithoutPostInput, WriterRunUpdateWithoutPostInput>, WriterRunUncheckedUpdateWithoutPostInput>
   }
 
   export type PostCreateNestedOneWithoutCommentsInput = {
@@ -8560,6 +17782,191 @@ export namespace Prisma {
   export type DeveloperUpdateskillsInput = {
     set?: string[]
     push?: string | string[]
+  }
+
+  export type WriterSettingsCreatesessionHoursInput = {
+    set: number[]
+  }
+
+  export type WriterSettingsCreatebackupModelsInput = {
+    set: string[]
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
+  export type WriterSettingsUpdatesessionHoursInput = {
+    set?: number[]
+    push?: number | number[]
+  }
+
+  export type WriterSettingsUpdatebackupModelsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type WriterTopicCreatesearchSitesInput = {
+    set: string[]
+  }
+
+  export type WriterSourceCreateNestedManyWithoutTopicInput = {
+    create?: XOR<WriterSourceCreateWithoutTopicInput, WriterSourceUncheckedCreateWithoutTopicInput> | WriterSourceCreateWithoutTopicInput[] | WriterSourceUncheckedCreateWithoutTopicInput[]
+    connectOrCreate?: WriterSourceCreateOrConnectWithoutTopicInput | WriterSourceCreateOrConnectWithoutTopicInput[]
+    createMany?: WriterSourceCreateManyTopicInputEnvelope
+    connect?: WriterSourceWhereUniqueInput | WriterSourceWhereUniqueInput[]
+  }
+
+  export type WriterSourceUncheckedCreateNestedManyWithoutTopicInput = {
+    create?: XOR<WriterSourceCreateWithoutTopicInput, WriterSourceUncheckedCreateWithoutTopicInput> | WriterSourceCreateWithoutTopicInput[] | WriterSourceUncheckedCreateWithoutTopicInput[]
+    connectOrCreate?: WriterSourceCreateOrConnectWithoutTopicInput | WriterSourceCreateOrConnectWithoutTopicInput[]
+    createMany?: WriterSourceCreateManyTopicInputEnvelope
+    connect?: WriterSourceWhereUniqueInput | WriterSourceWhereUniqueInput[]
+  }
+
+  export type WriterTopicUpdatesearchSitesInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type WriterSourceUpdateManyWithoutTopicNestedInput = {
+    create?: XOR<WriterSourceCreateWithoutTopicInput, WriterSourceUncheckedCreateWithoutTopicInput> | WriterSourceCreateWithoutTopicInput[] | WriterSourceUncheckedCreateWithoutTopicInput[]
+    connectOrCreate?: WriterSourceCreateOrConnectWithoutTopicInput | WriterSourceCreateOrConnectWithoutTopicInput[]
+    upsert?: WriterSourceUpsertWithWhereUniqueWithoutTopicInput | WriterSourceUpsertWithWhereUniqueWithoutTopicInput[]
+    createMany?: WriterSourceCreateManyTopicInputEnvelope
+    set?: WriterSourceWhereUniqueInput | WriterSourceWhereUniqueInput[]
+    disconnect?: WriterSourceWhereUniqueInput | WriterSourceWhereUniqueInput[]
+    delete?: WriterSourceWhereUniqueInput | WriterSourceWhereUniqueInput[]
+    connect?: WriterSourceWhereUniqueInput | WriterSourceWhereUniqueInput[]
+    update?: WriterSourceUpdateWithWhereUniqueWithoutTopicInput | WriterSourceUpdateWithWhereUniqueWithoutTopicInput[]
+    updateMany?: WriterSourceUpdateManyWithWhereWithoutTopicInput | WriterSourceUpdateManyWithWhereWithoutTopicInput[]
+    deleteMany?: WriterSourceScalarWhereInput | WriterSourceScalarWhereInput[]
+  }
+
+  export type WriterSourceUncheckedUpdateManyWithoutTopicNestedInput = {
+    create?: XOR<WriterSourceCreateWithoutTopicInput, WriterSourceUncheckedCreateWithoutTopicInput> | WriterSourceCreateWithoutTopicInput[] | WriterSourceUncheckedCreateWithoutTopicInput[]
+    connectOrCreate?: WriterSourceCreateOrConnectWithoutTopicInput | WriterSourceCreateOrConnectWithoutTopicInput[]
+    upsert?: WriterSourceUpsertWithWhereUniqueWithoutTopicInput | WriterSourceUpsertWithWhereUniqueWithoutTopicInput[]
+    createMany?: WriterSourceCreateManyTopicInputEnvelope
+    set?: WriterSourceWhereUniqueInput | WriterSourceWhereUniqueInput[]
+    disconnect?: WriterSourceWhereUniqueInput | WriterSourceWhereUniqueInput[]
+    delete?: WriterSourceWhereUniqueInput | WriterSourceWhereUniqueInput[]
+    connect?: WriterSourceWhereUniqueInput | WriterSourceWhereUniqueInput[]
+    update?: WriterSourceUpdateWithWhereUniqueWithoutTopicInput | WriterSourceUpdateWithWhereUniqueWithoutTopicInput[]
+    updateMany?: WriterSourceUpdateManyWithWhereWithoutTopicInput | WriterSourceUpdateManyWithWhereWithoutTopicInput[]
+    deleteMany?: WriterSourceScalarWhereInput | WriterSourceScalarWhereInput[]
+  }
+
+  export type WriterTopicCreateNestedOneWithoutSourcesInput = {
+    create?: XOR<WriterTopicCreateWithoutSourcesInput, WriterTopicUncheckedCreateWithoutSourcesInput>
+    connectOrCreate?: WriterTopicCreateOrConnectWithoutSourcesInput
+    connect?: WriterTopicWhereUniqueInput
+  }
+
+  export type WriterHeadlineCreateNestedManyWithoutSourceInput = {
+    create?: XOR<WriterHeadlineCreateWithoutSourceInput, WriterHeadlineUncheckedCreateWithoutSourceInput> | WriterHeadlineCreateWithoutSourceInput[] | WriterHeadlineUncheckedCreateWithoutSourceInput[]
+    connectOrCreate?: WriterHeadlineCreateOrConnectWithoutSourceInput | WriterHeadlineCreateOrConnectWithoutSourceInput[]
+    createMany?: WriterHeadlineCreateManySourceInputEnvelope
+    connect?: WriterHeadlineWhereUniqueInput | WriterHeadlineWhereUniqueInput[]
+  }
+
+  export type WriterHeadlineUncheckedCreateNestedManyWithoutSourceInput = {
+    create?: XOR<WriterHeadlineCreateWithoutSourceInput, WriterHeadlineUncheckedCreateWithoutSourceInput> | WriterHeadlineCreateWithoutSourceInput[] | WriterHeadlineUncheckedCreateWithoutSourceInput[]
+    connectOrCreate?: WriterHeadlineCreateOrConnectWithoutSourceInput | WriterHeadlineCreateOrConnectWithoutSourceInput[]
+    createMany?: WriterHeadlineCreateManySourceInputEnvelope
+    connect?: WriterHeadlineWhereUniqueInput | WriterHeadlineWhereUniqueInput[]
+  }
+
+  export type WriterTopicUpdateOneRequiredWithoutSourcesNestedInput = {
+    create?: XOR<WriterTopicCreateWithoutSourcesInput, WriterTopicUncheckedCreateWithoutSourcesInput>
+    connectOrCreate?: WriterTopicCreateOrConnectWithoutSourcesInput
+    upsert?: WriterTopicUpsertWithoutSourcesInput
+    connect?: WriterTopicWhereUniqueInput
+    update?: XOR<XOR<WriterTopicUpdateToOneWithWhereWithoutSourcesInput, WriterTopicUpdateWithoutSourcesInput>, WriterTopicUncheckedUpdateWithoutSourcesInput>
+  }
+
+  export type WriterHeadlineUpdateManyWithoutSourceNestedInput = {
+    create?: XOR<WriterHeadlineCreateWithoutSourceInput, WriterHeadlineUncheckedCreateWithoutSourceInput> | WriterHeadlineCreateWithoutSourceInput[] | WriterHeadlineUncheckedCreateWithoutSourceInput[]
+    connectOrCreate?: WriterHeadlineCreateOrConnectWithoutSourceInput | WriterHeadlineCreateOrConnectWithoutSourceInput[]
+    upsert?: WriterHeadlineUpsertWithWhereUniqueWithoutSourceInput | WriterHeadlineUpsertWithWhereUniqueWithoutSourceInput[]
+    createMany?: WriterHeadlineCreateManySourceInputEnvelope
+    set?: WriterHeadlineWhereUniqueInput | WriterHeadlineWhereUniqueInput[]
+    disconnect?: WriterHeadlineWhereUniqueInput | WriterHeadlineWhereUniqueInput[]
+    delete?: WriterHeadlineWhereUniqueInput | WriterHeadlineWhereUniqueInput[]
+    connect?: WriterHeadlineWhereUniqueInput | WriterHeadlineWhereUniqueInput[]
+    update?: WriterHeadlineUpdateWithWhereUniqueWithoutSourceInput | WriterHeadlineUpdateWithWhereUniqueWithoutSourceInput[]
+    updateMany?: WriterHeadlineUpdateManyWithWhereWithoutSourceInput | WriterHeadlineUpdateManyWithWhereWithoutSourceInput[]
+    deleteMany?: WriterHeadlineScalarWhereInput | WriterHeadlineScalarWhereInput[]
+  }
+
+  export type WriterHeadlineUncheckedUpdateManyWithoutSourceNestedInput = {
+    create?: XOR<WriterHeadlineCreateWithoutSourceInput, WriterHeadlineUncheckedCreateWithoutSourceInput> | WriterHeadlineCreateWithoutSourceInput[] | WriterHeadlineUncheckedCreateWithoutSourceInput[]
+    connectOrCreate?: WriterHeadlineCreateOrConnectWithoutSourceInput | WriterHeadlineCreateOrConnectWithoutSourceInput[]
+    upsert?: WriterHeadlineUpsertWithWhereUniqueWithoutSourceInput | WriterHeadlineUpsertWithWhereUniqueWithoutSourceInput[]
+    createMany?: WriterHeadlineCreateManySourceInputEnvelope
+    set?: WriterHeadlineWhereUniqueInput | WriterHeadlineWhereUniqueInput[]
+    disconnect?: WriterHeadlineWhereUniqueInput | WriterHeadlineWhereUniqueInput[]
+    delete?: WriterHeadlineWhereUniqueInput | WriterHeadlineWhereUniqueInput[]
+    connect?: WriterHeadlineWhereUniqueInput | WriterHeadlineWhereUniqueInput[]
+    update?: WriterHeadlineUpdateWithWhereUniqueWithoutSourceInput | WriterHeadlineUpdateWithWhereUniqueWithoutSourceInput[]
+    updateMany?: WriterHeadlineUpdateManyWithWhereWithoutSourceInput | WriterHeadlineUpdateManyWithWhereWithoutSourceInput[]
+    deleteMany?: WriterHeadlineScalarWhereInput | WriterHeadlineScalarWhereInput[]
+  }
+
+  export type WriterSourceCreateNestedOneWithoutHeadlinesInput = {
+    create?: XOR<WriterSourceCreateWithoutHeadlinesInput, WriterSourceUncheckedCreateWithoutHeadlinesInput>
+    connectOrCreate?: WriterSourceCreateOrConnectWithoutHeadlinesInput
+    connect?: WriterSourceWhereUniqueInput
+  }
+
+  export type WriterSourceUpdateOneRequiredWithoutHeadlinesNestedInput = {
+    create?: XOR<WriterSourceCreateWithoutHeadlinesInput, WriterSourceUncheckedCreateWithoutHeadlinesInput>
+    connectOrCreate?: WriterSourceCreateOrConnectWithoutHeadlinesInput
+    upsert?: WriterSourceUpsertWithoutHeadlinesInput
+    connect?: WriterSourceWhereUniqueInput
+    update?: XOR<XOR<WriterSourceUpdateToOneWithWhereWithoutHeadlinesInput, WriterSourceUpdateWithoutHeadlinesInput>, WriterSourceUncheckedUpdateWithoutHeadlinesInput>
+  }
+
+  export type WriterRunCreatemodelsUsedInput = {
+    set: string[]
+  }
+
+  export type WriterRunCreatewarningsInput = {
+    set: string[]
+  }
+
+  export type PostCreateNestedOneWithoutWriterRunInput = {
+    create?: XOR<PostCreateWithoutWriterRunInput, PostUncheckedCreateWithoutWriterRunInput>
+    connectOrCreate?: PostCreateOrConnectWithoutWriterRunInput
+    connect?: PostWhereUniqueInput
+  }
+
+  export type FloatFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type WriterRunUpdatemodelsUsedInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type WriterRunUpdatewarningsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type PostUpdateOneWithoutWriterRunNestedInput = {
+    create?: XOR<PostCreateWithoutWriterRunInput, PostUncheckedCreateWithoutWriterRunInput>
+    connectOrCreate?: PostCreateOrConnectWithoutWriterRunInput
+    upsert?: PostUpsertWithoutWriterRunInput
+    disconnect?: PostWhereInput | boolean
+    delete?: PostWhereInput | boolean
+    connect?: PostWhereUniqueInput
+    update?: XOR<XOR<PostUpdateToOneWithWhereWithoutWriterRunInput, PostUpdateWithoutWriterRunInput>, PostUncheckedUpdateWithoutWriterRunInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -8711,6 +18118,70 @@ export namespace Prisma {
     not?: NestedFloatFilter<$PrismaModel> | number
   }
 
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+  export type NestedJsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedFloatFilter<$PrismaModel>
+    _min?: NestedFloatFilter<$PrismaModel>
+    _max?: NestedFloatFilter<$PrismaModel>
+  }
+
   export type PostCreateWithoutAuthorInput = {
     id?: string
     title: string
@@ -8724,6 +18195,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     views?: number
     comments?: CommentCreateNestedManyWithoutPostInput
+    writerRun?: WriterRunCreateNestedOneWithoutPostInput
   }
 
   export type PostUncheckedCreateWithoutAuthorInput = {
@@ -8739,6 +18211,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     views?: number
     comments?: CommentUncheckedCreateNestedManyWithoutPostInput
+    writerRun?: WriterRunUncheckedCreateNestedOneWithoutPostInput
   }
 
   export type PostCreateOrConnectWithoutAuthorInput = {
@@ -8914,6 +18387,61 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type WriterRunCreateWithoutPostInput = {
+    id?: string
+    slot: string
+    trigger: string
+    status?: string
+    step: string
+    state?: JsonNullValueInput | InputJsonValue
+    attempts?: number
+    requests?: number
+    costUsd?: number
+    modelsUsed?: WriterRunCreatemodelsUsedInput | string[]
+    topicId?: string | null
+    topicName?: string | null
+    storyTitle?: string | null
+    storyAt?: Date | string | null
+    voice?: string | null
+    sources?: JsonNullValueInput | InputJsonValue
+    warnings?: WriterRunCreatewarningsInput | string[]
+    note?: string | null
+    lockedUntil?: Date | string | null
+    startedAt?: Date | string
+    finishedAt?: Date | string | null
+    firstPublishedAt?: Date | string | null
+  }
+
+  export type WriterRunUncheckedCreateWithoutPostInput = {
+    id?: string
+    slot: string
+    trigger: string
+    status?: string
+    step: string
+    state?: JsonNullValueInput | InputJsonValue
+    attempts?: number
+    requests?: number
+    costUsd?: number
+    modelsUsed?: WriterRunCreatemodelsUsedInput | string[]
+    topicId?: string | null
+    topicName?: string | null
+    storyTitle?: string | null
+    storyAt?: Date | string | null
+    voice?: string | null
+    sources?: JsonNullValueInput | InputJsonValue
+    warnings?: WriterRunCreatewarningsInput | string[]
+    note?: string | null
+    lockedUntil?: Date | string | null
+    startedAt?: Date | string
+    finishedAt?: Date | string | null
+    firstPublishedAt?: Date | string | null
+  }
+
+  export type WriterRunCreateOrConnectWithoutPostInput = {
+    where: WriterRunWhereUniqueInput
+    create: XOR<WriterRunCreateWithoutPostInput, WriterRunUncheckedCreateWithoutPostInput>
+  }
+
   export type UserUpsertWithoutPostsInput = {
     update: XOR<UserUpdateWithoutPostsInput, UserUncheckedUpdateWithoutPostsInput>
     create: XOR<UserCreateWithoutPostsInput, UserUncheckedCreateWithoutPostsInput>
@@ -8972,6 +18500,67 @@ export namespace Prisma {
     postId?: StringFilter<"Comment"> | string
   }
 
+  export type WriterRunUpsertWithoutPostInput = {
+    update: XOR<WriterRunUpdateWithoutPostInput, WriterRunUncheckedUpdateWithoutPostInput>
+    create: XOR<WriterRunCreateWithoutPostInput, WriterRunUncheckedCreateWithoutPostInput>
+    where?: WriterRunWhereInput
+  }
+
+  export type WriterRunUpdateToOneWithWhereWithoutPostInput = {
+    where?: WriterRunWhereInput
+    data: XOR<WriterRunUpdateWithoutPostInput, WriterRunUncheckedUpdateWithoutPostInput>
+  }
+
+  export type WriterRunUpdateWithoutPostInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slot?: StringFieldUpdateOperationsInput | string
+    trigger?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    step?: StringFieldUpdateOperationsInput | string
+    state?: JsonNullValueInput | InputJsonValue
+    attempts?: IntFieldUpdateOperationsInput | number
+    requests?: IntFieldUpdateOperationsInput | number
+    costUsd?: FloatFieldUpdateOperationsInput | number
+    modelsUsed?: WriterRunUpdatemodelsUsedInput | string[]
+    topicId?: NullableStringFieldUpdateOperationsInput | string | null
+    topicName?: NullableStringFieldUpdateOperationsInput | string | null
+    storyTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    storyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voice?: NullableStringFieldUpdateOperationsInput | string | null
+    sources?: JsonNullValueInput | InputJsonValue
+    warnings?: WriterRunUpdatewarningsInput | string[]
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstPublishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type WriterRunUncheckedUpdateWithoutPostInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slot?: StringFieldUpdateOperationsInput | string
+    trigger?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    step?: StringFieldUpdateOperationsInput | string
+    state?: JsonNullValueInput | InputJsonValue
+    attempts?: IntFieldUpdateOperationsInput | number
+    requests?: IntFieldUpdateOperationsInput | number
+    costUsd?: FloatFieldUpdateOperationsInput | number
+    modelsUsed?: WriterRunUpdatemodelsUsedInput | string[]
+    topicId?: NullableStringFieldUpdateOperationsInput | string | null
+    topicName?: NullableStringFieldUpdateOperationsInput | string | null
+    storyTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    storyAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voice?: NullableStringFieldUpdateOperationsInput | string | null
+    sources?: JsonNullValueInput | InputJsonValue
+    warnings?: WriterRunUpdatewarningsInput | string[]
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstPublishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
   export type PostCreateWithoutCommentsInput = {
     id?: string
     title: string
@@ -8985,6 +18574,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     views?: number
     author: UserCreateNestedOneWithoutPostsInput
+    writerRun?: WriterRunCreateNestedOneWithoutPostInput
   }
 
   export type PostUncheckedCreateWithoutCommentsInput = {
@@ -9000,6 +18590,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     authorId: string
     views?: number
+    writerRun?: WriterRunUncheckedCreateNestedOneWithoutPostInput
   }
 
   export type PostCreateOrConnectWithoutCommentsInput = {
@@ -9031,6 +18622,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     views?: IntFieldUpdateOperationsInput | number
     author?: UserUpdateOneRequiredWithoutPostsNestedInput
+    writerRun?: WriterRunUpdateOneWithoutPostNestedInput
   }
 
   export type PostUncheckedUpdateWithoutCommentsInput = {
@@ -9046,6 +18638,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     authorId?: StringFieldUpdateOperationsInput | string
     views?: IntFieldUpdateOperationsInput | number
+    writerRun?: WriterRunUncheckedUpdateOneWithoutPostNestedInput
   }
 
   export type UserCreateWithoutJobsInput = {
@@ -9100,6 +18693,320 @@ export namespace Prisma {
     posts?: PostUncheckedUpdateManyWithoutAuthorNestedInput
   }
 
+  export type WriterSourceCreateWithoutTopicInput = {
+    id?: string
+    name: string
+    feedUrl: string
+    enabled?: boolean
+    lastOkAt?: Date | string | null
+    lastError?: string | null
+    failures?: number
+    headlines?: WriterHeadlineCreateNestedManyWithoutSourceInput
+  }
+
+  export type WriterSourceUncheckedCreateWithoutTopicInput = {
+    id?: string
+    name: string
+    feedUrl: string
+    enabled?: boolean
+    lastOkAt?: Date | string | null
+    lastError?: string | null
+    failures?: number
+    headlines?: WriterHeadlineUncheckedCreateNestedManyWithoutSourceInput
+  }
+
+  export type WriterSourceCreateOrConnectWithoutTopicInput = {
+    where: WriterSourceWhereUniqueInput
+    create: XOR<WriterSourceCreateWithoutTopicInput, WriterSourceUncheckedCreateWithoutTopicInput>
+  }
+
+  export type WriterSourceCreateManyTopicInputEnvelope = {
+    data: WriterSourceCreateManyTopicInput | WriterSourceCreateManyTopicInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type WriterSourceUpsertWithWhereUniqueWithoutTopicInput = {
+    where: WriterSourceWhereUniqueInput
+    update: XOR<WriterSourceUpdateWithoutTopicInput, WriterSourceUncheckedUpdateWithoutTopicInput>
+    create: XOR<WriterSourceCreateWithoutTopicInput, WriterSourceUncheckedCreateWithoutTopicInput>
+  }
+
+  export type WriterSourceUpdateWithWhereUniqueWithoutTopicInput = {
+    where: WriterSourceWhereUniqueInput
+    data: XOR<WriterSourceUpdateWithoutTopicInput, WriterSourceUncheckedUpdateWithoutTopicInput>
+  }
+
+  export type WriterSourceUpdateManyWithWhereWithoutTopicInput = {
+    where: WriterSourceScalarWhereInput
+    data: XOR<WriterSourceUpdateManyMutationInput, WriterSourceUncheckedUpdateManyWithoutTopicInput>
+  }
+
+  export type WriterSourceScalarWhereInput = {
+    AND?: WriterSourceScalarWhereInput | WriterSourceScalarWhereInput[]
+    OR?: WriterSourceScalarWhereInput[]
+    NOT?: WriterSourceScalarWhereInput | WriterSourceScalarWhereInput[]
+    id?: StringFilter<"WriterSource"> | string
+    topicId?: StringFilter<"WriterSource"> | string
+    name?: StringFilter<"WriterSource"> | string
+    feedUrl?: StringFilter<"WriterSource"> | string
+    enabled?: BoolFilter<"WriterSource"> | boolean
+    lastOkAt?: DateTimeNullableFilter<"WriterSource"> | Date | string | null
+    lastError?: StringNullableFilter<"WriterSource"> | string | null
+    failures?: IntFilter<"WriterSource"> | number
+  }
+
+  export type WriterTopicCreateWithoutSourcesInput = {
+    id?: string
+    name: string
+    postCategory: string
+    enabled?: boolean
+    searchSites?: WriterTopicCreatesearchSitesInput | string[]
+    position?: number
+  }
+
+  export type WriterTopicUncheckedCreateWithoutSourcesInput = {
+    id?: string
+    name: string
+    postCategory: string
+    enabled?: boolean
+    searchSites?: WriterTopicCreatesearchSitesInput | string[]
+    position?: number
+  }
+
+  export type WriterTopicCreateOrConnectWithoutSourcesInput = {
+    where: WriterTopicWhereUniqueInput
+    create: XOR<WriterTopicCreateWithoutSourcesInput, WriterTopicUncheckedCreateWithoutSourcesInput>
+  }
+
+  export type WriterHeadlineCreateWithoutSourceInput = {
+    id?: string
+    url: string
+    title: string
+    summary: string
+    fullText?: string | null
+    publishedAt: Date | string
+    collectedAt?: Date | string
+  }
+
+  export type WriterHeadlineUncheckedCreateWithoutSourceInput = {
+    id?: string
+    url: string
+    title: string
+    summary: string
+    fullText?: string | null
+    publishedAt: Date | string
+    collectedAt?: Date | string
+  }
+
+  export type WriterHeadlineCreateOrConnectWithoutSourceInput = {
+    where: WriterHeadlineWhereUniqueInput
+    create: XOR<WriterHeadlineCreateWithoutSourceInput, WriterHeadlineUncheckedCreateWithoutSourceInput>
+  }
+
+  export type WriterHeadlineCreateManySourceInputEnvelope = {
+    data: WriterHeadlineCreateManySourceInput | WriterHeadlineCreateManySourceInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type WriterTopicUpsertWithoutSourcesInput = {
+    update: XOR<WriterTopicUpdateWithoutSourcesInput, WriterTopicUncheckedUpdateWithoutSourcesInput>
+    create: XOR<WriterTopicCreateWithoutSourcesInput, WriterTopicUncheckedCreateWithoutSourcesInput>
+    where?: WriterTopicWhereInput
+  }
+
+  export type WriterTopicUpdateToOneWithWhereWithoutSourcesInput = {
+    where?: WriterTopicWhereInput
+    data: XOR<WriterTopicUpdateWithoutSourcesInput, WriterTopicUncheckedUpdateWithoutSourcesInput>
+  }
+
+  export type WriterTopicUpdateWithoutSourcesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    postCategory?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    searchSites?: WriterTopicUpdatesearchSitesInput | string[]
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type WriterTopicUncheckedUpdateWithoutSourcesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    postCategory?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    searchSites?: WriterTopicUpdatesearchSitesInput | string[]
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type WriterHeadlineUpsertWithWhereUniqueWithoutSourceInput = {
+    where: WriterHeadlineWhereUniqueInput
+    update: XOR<WriterHeadlineUpdateWithoutSourceInput, WriterHeadlineUncheckedUpdateWithoutSourceInput>
+    create: XOR<WriterHeadlineCreateWithoutSourceInput, WriterHeadlineUncheckedCreateWithoutSourceInput>
+  }
+
+  export type WriterHeadlineUpdateWithWhereUniqueWithoutSourceInput = {
+    where: WriterHeadlineWhereUniqueInput
+    data: XOR<WriterHeadlineUpdateWithoutSourceInput, WriterHeadlineUncheckedUpdateWithoutSourceInput>
+  }
+
+  export type WriterHeadlineUpdateManyWithWhereWithoutSourceInput = {
+    where: WriterHeadlineScalarWhereInput
+    data: XOR<WriterHeadlineUpdateManyMutationInput, WriterHeadlineUncheckedUpdateManyWithoutSourceInput>
+  }
+
+  export type WriterHeadlineScalarWhereInput = {
+    AND?: WriterHeadlineScalarWhereInput | WriterHeadlineScalarWhereInput[]
+    OR?: WriterHeadlineScalarWhereInput[]
+    NOT?: WriterHeadlineScalarWhereInput | WriterHeadlineScalarWhereInput[]
+    id?: StringFilter<"WriterHeadline"> | string
+    sourceId?: StringFilter<"WriterHeadline"> | string
+    url?: StringFilter<"WriterHeadline"> | string
+    title?: StringFilter<"WriterHeadline"> | string
+    summary?: StringFilter<"WriterHeadline"> | string
+    fullText?: StringNullableFilter<"WriterHeadline"> | string | null
+    publishedAt?: DateTimeFilter<"WriterHeadline"> | Date | string
+    collectedAt?: DateTimeFilter<"WriterHeadline"> | Date | string
+  }
+
+  export type WriterSourceCreateWithoutHeadlinesInput = {
+    id?: string
+    name: string
+    feedUrl: string
+    enabled?: boolean
+    lastOkAt?: Date | string | null
+    lastError?: string | null
+    failures?: number
+    topic: WriterTopicCreateNestedOneWithoutSourcesInput
+  }
+
+  export type WriterSourceUncheckedCreateWithoutHeadlinesInput = {
+    id?: string
+    topicId: string
+    name: string
+    feedUrl: string
+    enabled?: boolean
+    lastOkAt?: Date | string | null
+    lastError?: string | null
+    failures?: number
+  }
+
+  export type WriterSourceCreateOrConnectWithoutHeadlinesInput = {
+    where: WriterSourceWhereUniqueInput
+    create: XOR<WriterSourceCreateWithoutHeadlinesInput, WriterSourceUncheckedCreateWithoutHeadlinesInput>
+  }
+
+  export type WriterSourceUpsertWithoutHeadlinesInput = {
+    update: XOR<WriterSourceUpdateWithoutHeadlinesInput, WriterSourceUncheckedUpdateWithoutHeadlinesInput>
+    create: XOR<WriterSourceCreateWithoutHeadlinesInput, WriterSourceUncheckedCreateWithoutHeadlinesInput>
+    where?: WriterSourceWhereInput
+  }
+
+  export type WriterSourceUpdateToOneWithWhereWithoutHeadlinesInput = {
+    where?: WriterSourceWhereInput
+    data: XOR<WriterSourceUpdateWithoutHeadlinesInput, WriterSourceUncheckedUpdateWithoutHeadlinesInput>
+  }
+
+  export type WriterSourceUpdateWithoutHeadlinesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    feedUrl?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    lastOkAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    failures?: IntFieldUpdateOperationsInput | number
+    topic?: WriterTopicUpdateOneRequiredWithoutSourcesNestedInput
+  }
+
+  export type WriterSourceUncheckedUpdateWithoutHeadlinesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    topicId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    feedUrl?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    lastOkAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    failures?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type PostCreateWithoutWriterRunInput = {
+    id?: string
+    title: string
+    slug: string
+    content: string
+    excerpt?: string | null
+    coverImage?: string | null
+    category?: string | null
+    published?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    views?: number
+    author: UserCreateNestedOneWithoutPostsInput
+    comments?: CommentCreateNestedManyWithoutPostInput
+  }
+
+  export type PostUncheckedCreateWithoutWriterRunInput = {
+    id?: string
+    title: string
+    slug: string
+    content: string
+    excerpt?: string | null
+    coverImage?: string | null
+    category?: string | null
+    published?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    authorId: string
+    views?: number
+    comments?: CommentUncheckedCreateNestedManyWithoutPostInput
+  }
+
+  export type PostCreateOrConnectWithoutWriterRunInput = {
+    where: PostWhereUniqueInput
+    create: XOR<PostCreateWithoutWriterRunInput, PostUncheckedCreateWithoutWriterRunInput>
+  }
+
+  export type PostUpsertWithoutWriterRunInput = {
+    update: XOR<PostUpdateWithoutWriterRunInput, PostUncheckedUpdateWithoutWriterRunInput>
+    create: XOR<PostCreateWithoutWriterRunInput, PostUncheckedCreateWithoutWriterRunInput>
+    where?: PostWhereInput
+  }
+
+  export type PostUpdateToOneWithWhereWithoutWriterRunInput = {
+    where?: PostWhereInput
+    data: XOR<PostUpdateWithoutWriterRunInput, PostUncheckedUpdateWithoutWriterRunInput>
+  }
+
+  export type PostUpdateWithoutWriterRunInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    excerpt?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    published?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    views?: IntFieldUpdateOperationsInput | number
+    author?: UserUpdateOneRequiredWithoutPostsNestedInput
+    comments?: CommentUpdateManyWithoutPostNestedInput
+  }
+
+  export type PostUncheckedUpdateWithoutWriterRunInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    excerpt?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    published?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    authorId?: StringFieldUpdateOperationsInput | string
+    views?: IntFieldUpdateOperationsInput | number
+    comments?: CommentUncheckedUpdateManyWithoutPostNestedInput
+  }
+
   export type PostCreateManyAuthorInput = {
     id?: string
     title: string
@@ -9143,6 +19050,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     views?: IntFieldUpdateOperationsInput | number
     comments?: CommentUpdateManyWithoutPostNestedInput
+    writerRun?: WriterRunUpdateOneWithoutPostNestedInput
   }
 
   export type PostUncheckedUpdateWithoutAuthorInput = {
@@ -9158,6 +19066,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     views?: IntFieldUpdateOperationsInput | number
     comments?: CommentUncheckedUpdateManyWithoutPostNestedInput
+    writerRun?: WriterRunUncheckedUpdateOneWithoutPostNestedInput
   }
 
   export type PostUncheckedUpdateManyWithoutAuthorInput = {
@@ -9256,6 +19165,88 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     isHidden?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterSourceCreateManyTopicInput = {
+    id?: string
+    name: string
+    feedUrl: string
+    enabled?: boolean
+    lastOkAt?: Date | string | null
+    lastError?: string | null
+    failures?: number
+  }
+
+  export type WriterSourceUpdateWithoutTopicInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    feedUrl?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    lastOkAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    failures?: IntFieldUpdateOperationsInput | number
+    headlines?: WriterHeadlineUpdateManyWithoutSourceNestedInput
+  }
+
+  export type WriterSourceUncheckedUpdateWithoutTopicInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    feedUrl?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    lastOkAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    failures?: IntFieldUpdateOperationsInput | number
+    headlines?: WriterHeadlineUncheckedUpdateManyWithoutSourceNestedInput
+  }
+
+  export type WriterSourceUncheckedUpdateManyWithoutTopicInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    feedUrl?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    lastOkAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    failures?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type WriterHeadlineCreateManySourceInput = {
+    id?: string
+    url: string
+    title: string
+    summary: string
+    fullText?: string | null
+    publishedAt: Date | string
+    collectedAt?: Date | string
+  }
+
+  export type WriterHeadlineUpdateWithoutSourceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    fullText?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterHeadlineUncheckedUpdateWithoutSourceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    fullText?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WriterHeadlineUncheckedUpdateManyWithoutSourceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    fullText?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

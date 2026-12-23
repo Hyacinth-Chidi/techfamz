@@ -18,20 +18,21 @@ model User {
 }
 
 model Post {
-  id         String    @id @default(cuid())
+  id         String     @id @default(cuid())
   title      String
-  slug       String    @unique
-  content    String    @db.Text
-  excerpt    String?   @db.Text
+  slug       String     @unique
+  content    String     @db.Text
+  excerpt    String?    @db.Text
   coverImage String?
   category   String?
-  published  Boolean   @default(false)
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  published  Boolean    @default(false)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
   authorId   String
-  views      Int       @default(0)
-  author     User      @relation(fields: [authorId], references: [id])
+  views      Int        @default(0)
+  author     User       @relation(fields: [authorId], references: [id])
   comments   Comment[]
+  writerRun  WriterRun?
 }
 
 model Comment {
@@ -73,4 +74,97 @@ model Developer {
   githubUrl String?
   country   String?
   createdAt DateTime @default(now())
+}
+
+// ─── AI blog writer (see docs/superpowers/specs) ───
+
+model WriterSettings {
+  id               String    @id @default("default")
+  enabled          Boolean   @default(false)
+  enabledAt        DateTime?
+  timeZone         String    @default("UTC")
+  sessionHours     Int[]     @default([7, 13, 18])
+  mainModel        String?
+  backupModels     String[]  @default([])
+  searchEnabled    Boolean   @default(true)
+  humanizerGuide   String?   @db.Text // null = the default guide
+  maxWaitingDrafts Int       @default(9)
+  updatedAt        DateTime  @updatedAt
+}
+
+model WriterKey {
+  id        String    @id @default(cuid())
+  label     String
+  encrypted String    @db.Text
+  last4     String
+  position  Int
+  status    String    @default("ready") // ready | no-credit | limit-reached | invalid
+  statusAt  DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model WriterTopic {
+  id           String         @id @default(cuid())
+  name         String         @unique
+  postCategory String
+  enabled      Boolean        @default(true)
+  searchSites  String[]       @default([])
+  position     Int            @default(0)
+  sources      WriterSource[]
+}
+
+model WriterSource {
+  id        String           @id @default(cuid())
+  topicId   String
+  name      String
+  feedUrl   String           @unique
+  enabled   Boolean          @default(true)
+  lastOkAt  DateTime?
+  lastError String?
+  failures  Int              @default(0)
+  topic     WriterTopic      @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  headlines WriterHeadline[]
+}
+
+model WriterHeadline {
+  id          String       @id @default(cuid())
+  sourceId    String
+  url         String       @unique
+  title       String
+  summary     String       @db.Text
+  fullText    String?      @db.Text // only when the feed itself carries the article
+  publishedAt DateTime
+  collectedAt DateTime     @default(now())
+  source      WriterSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@index([publishedAt])
+}
+
+model WriterRun {
+  id               String    @id @default(cuid())
+  slot             String    @unique // "2026-12-23#13", "manual:<id>" or "humanize:<id>"
+  trigger          String // schedule | manual | humanize
+  status           String    @default("running") // running | waiting | saved | skipped | failed
+  step             String
+  state            Json      @default("{}")
+  attempts         Int       @default(0)
+  requests         Int       @default(0)
+  costUsd          Float     @default(0)
+  modelsUsed       String[]  @default([])
+  topicId          String?
+  topicName        String?
+  storyTitle       String?
+  storyAt          DateTime?
+  voice            String?
+  sources          Json      @default("[]") // [{ url, site, title }]
+  warnings         String[]  @default([])
+  note             String?
+  lockedUntil      DateTime?
+  startedAt        DateTime  @default(now())
+  finishedAt       DateTime?
+  postId           String?   @unique
+  firstPublishedAt DateTime?
+  post             Post?     @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@index([startedAt])
 }

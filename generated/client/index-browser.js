@@ -182,9 +182,95 @@ exports.Prisma.DeveloperScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.WriterSettingsScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  enabledAt: 'enabledAt',
+  timeZone: 'timeZone',
+  sessionHours: 'sessionHours',
+  mainModel: 'mainModel',
+  backupModels: 'backupModels',
+  searchEnabled: 'searchEnabled',
+  humanizerGuide: 'humanizerGuide',
+  maxWaitingDrafts: 'maxWaitingDrafts',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.WriterKeyScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  encrypted: 'encrypted',
+  last4: 'last4',
+  position: 'position',
+  status: 'status',
+  statusAt: 'statusAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.WriterTopicScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  postCategory: 'postCategory',
+  enabled: 'enabled',
+  searchSites: 'searchSites',
+  position: 'position'
+};
+
+exports.Prisma.WriterSourceScalarFieldEnum = {
+  id: 'id',
+  topicId: 'topicId',
+  name: 'name',
+  feedUrl: 'feedUrl',
+  enabled: 'enabled',
+  lastOkAt: 'lastOkAt',
+  lastError: 'lastError',
+  failures: 'failures'
+};
+
+exports.Prisma.WriterHeadlineScalarFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  url: 'url',
+  title: 'title',
+  summary: 'summary',
+  fullText: 'fullText',
+  publishedAt: 'publishedAt',
+  collectedAt: 'collectedAt'
+};
+
+exports.Prisma.WriterRunScalarFieldEnum = {
+  id: 'id',
+  slot: 'slot',
+  trigger: 'trigger',
+  status: 'status',
+  step: 'step',
+  state: 'state',
+  attempts: 'attempts',
+  requests: 'requests',
+  costUsd: 'costUsd',
+  modelsUsed: 'modelsUsed',
+  topicId: 'topicId',
+  topicName: 'topicName',
+  storyTitle: 'storyTitle',
+  storyAt: 'storyAt',
+  voice: 'voice',
+  sources: 'sources',
+  warnings: 'warnings',
+  note: 'note',
+  lockedUntil: 'lockedUntil',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  postId: 'postId',
+  firstPublishedAt: 'firstPublishedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -197,13 +283,25 @@ exports.Prisma.NullsOrder = {
   last: 'last'
 };
 
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
+};
+
 
 exports.Prisma.ModelName = {
   User: 'User',
   Post: 'Post',
   Comment: 'Comment',
   Job: 'Job',
-  Developer: 'Developer'
+  Developer: 'Developer',
+  WriterSettings: 'WriterSettings',
+  WriterKey: 'WriterKey',
+  WriterTopic: 'WriterTopic',
+  WriterSource: 'WriterSource',
+  WriterHeadline: 'WriterHeadline',
+  WriterRun: 'WriterRun'
 };
 
 /**
