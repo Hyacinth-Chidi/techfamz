@@ -1,4 +1,4 @@
-import { Parser } from "htmlparser2";
+import { Parser, type Handler } from "htmlparser2";
 
 /**
  * Article text from a web page, read as a stream. Building a full page tree took about eight
@@ -10,6 +10,31 @@ const IGNORED = words("script style svg noscript template iframe nav footer asid
 const TEXT_BLOCKS = words("p h2 h3 h4 li blockquote pre td");
 const EMPTY_TAGS = words("area base br col embed hr img input link meta source track wbr");
 const ENOUGH_TEXT = 600;
+/** Browsers stop at 512. The parser slows down with depth, so a hostile page could freeze the site. */
+const MAX_DEPTH = 1000;
+const TOO_DEEP = Symbol("too deep");
+
+/** Reads HTML as a stream, and stops early when tags are nested absurdly deep. */
+function read(html: string, handler: Partial<Handler>) {
+  let depth = 0;
+  const parser = new Parser({
+    ...handler,
+    onopentag(name, attributes, isImplied) {
+      if (!EMPTY_TAGS.has(name) && ++depth > MAX_DEPTH) throw TOO_DEEP;
+      handler.onopentag?.(name, attributes, isImplied);
+    },
+    onclosetag(name, isImplied) {
+      if (!EMPTY_TAGS.has(name)) depth--;
+      handler.onclosetag?.(name, isImplied);
+    },
+  });
+  try {
+    parser.write(html);
+    parser.end();
+  } catch (error) {
+    if (error !== TOO_DEEP) throw error;
+  }
+}
 
 type Block = { tag: string; text: string; linkedChars: number; article: number; inMain: boolean };
 
@@ -32,7 +57,7 @@ export function extractArticle(html: string): { title: string; text: string } {
     block = null;
   };
 
-  const parser = new Parser({
+  read(html, {
     onopentag(name, attributes) {
       if (name === "br" && block) block.text += " ";
       if (name === "meta" && attributes.property === "og:title") socialTitle ||= attributes.content ?? "";
@@ -68,8 +93,6 @@ export function extractArticle(html: string): { title: string; text: string } {
       if (TEXT_BLOCKS.has(name)) finishBlock();
     },
   });
-  parser.write(html);
-  parser.end();
   finishBlock();
 
   const useful = blocks.filter((b) => {
@@ -78,8 +101,9 @@ export function extractArticle(html: string): { title: string; text: string } {
     return !["li", "td"].includes(b.tag) || b.text.length >= 40;
   });
   const size = (list: Block[]) => list.reduce((sum, b) => sum + b.text.length, 0);
-  const articles = Array.from({ length: articleCount }, (_, i) => useful.filter((b) => b.article === i + 1));
-  const longest = articles.sort((a, b) => size(b) - size(a))[0] ?? [];
+  const articles = Map.groupBy(useful, (b) => b.article);
+  articles.delete(0); // text outside any article
+  const longest = [...articles.values()].map((list) => ({ list, size: size(list) })).sort((a, b) => b.size - a.size)[0]?.list ?? [];
   const main = useful.filter((b) => b.inMain);
   const chosen = size(longest) > ENOUGH_TEXT ? longest : size(main) > ENOUGH_TEXT ? main : useful;
   return { title: (socialTitle || pageTitle).replace(/\s+/g, " ").trim(), text: chosen.map((b) => b.text).join("\n\n") };
@@ -88,7 +112,7 @@ export function extractArticle(html: string): { title: string; text: string } {
 /** Every word of a small piece of HTML, such as a feed summary. */
 export function plainText(html: string): string {
   let text = "";
-  const parser = new Parser({
+  read(html, {
     onopentag: (name) => {
       if (TEXT_BLOCKS.has(name) || name === "br") text += " ";
     },
@@ -96,7 +120,5 @@ export function plainText(html: string): string {
       text += t;
     },
   });
-  parser.write(html);
-  parser.end();
   return text.replace(/\s+/g, " ").trim();
 }

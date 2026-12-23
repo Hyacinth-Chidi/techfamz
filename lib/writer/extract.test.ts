@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { extractArticle } from "./extract.ts";
+import { extractArticle, plainText } from "./extract.ts";
 
 const filler = "This sentence is here to give the paragraph a normal length, as a real news story would have. ".repeat(3);
 const PAGE = `<!doctype html><html><head><title>Real headline | Site</title><meta property="og:title" content="Real headline">
@@ -30,4 +30,15 @@ test("reads a page that has no article tag", () => {
   assert.ok(extractArticle(`<div><p>Only a paragraph. ${filler}</p></div>`).text.includes("Only a paragraph"));
 });
 test("an empty page gives empty text", () => assert.deepEqual(extractArticle(""), { title: "", text: "" }));
-test("survives 100,000 nested tags", () => assert.doesNotThrow(() => extractArticle("<div>".repeat(100_000))));
+test("a page with endless nesting cannot keep the server busy", () => {
+  const start = performance.now();
+  const { text } = extractArticle("<p>Written before the nesting starts.</p>" + "<div>".repeat(400_000));
+  plainText("<b>".repeat(400_000));
+  assert.ok(performance.now() - start < 1000);
+  assert.ok(text.includes("before the nesting"));
+});
+test("a page with 30,000 articles cannot keep the server busy", () => {
+  const start = performance.now();
+  extractArticle("<article><p>A paragraph with enough words to be kept.</p></article>".repeat(30_000));
+  assert.ok(performance.now() - start < 1000);
+});
