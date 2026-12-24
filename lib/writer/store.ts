@@ -1,6 +1,6 @@
 /** The writer's side of the database. */
 import { prisma } from "../prisma.ts";
-import { DEFAULT_TOPICS, LIMITS } from "./config.ts";
+import { DEFAULT_SETTINGS, DEFAULT_TOPICS, LIMITS } from "./config.ts";
 import type { PipelineStore } from "./pipeline.ts";
 import { localDay } from "./schedule.ts";
 
@@ -17,7 +17,7 @@ export async function ensureDefaults() {
   if (found) return found;
   try {
     const [settings] = await prisma.$transaction([
-      prisma.writerSettings.create({ data: { id: "default" } }),
+      prisma.writerSettings.create({ data: { id: "default", ...DEFAULT_SETTINGS } }),
       ...DEFAULT_TOPICS.map((t, position) =>
         prisma.writerTopic.create({
           data: {

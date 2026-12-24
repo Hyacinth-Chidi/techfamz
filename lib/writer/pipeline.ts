@@ -7,7 +7,7 @@ import { aiHabits, copiedPhrases, foreignLinks, isAbout, overLimit, sameAddress,
 import { articleText, cleanArticleHtml, escapeHtml, hideTables, showTables, wordCount } from "./clean-html.ts";
 import { LIMITS } from "./config.ts";
 import { AiFailError, AiWaitError, type Ai } from "./openrouter.ts";
-import { factCheckPrompt, fixPrompt, humanizePrompt, pickPrompt, readDraft, readJsonArray, writePrompt, type Draft } from "./prompts.ts";
+import { factCheckPrompt, fixPrompt, humanizePrompt, pickPrompt, readDraft, readJsonArray, readPassages, rewordPrompt, writePrompt, type Draft } from "./prompts.ts";
 import type { Headline, Source, Topic, Voice } from "./types.ts";
 
 export type { Draft } from "./prompts.ts";
@@ -201,6 +201,7 @@ function problemsIn(draft: Draft, sources: Source[], dates: Date[]): string[] {
     ...unsupportedQuotes(text, known).map((q) => `Quote not found in the sources: "${q}"`),
     ...foreignLinks(draft.html, sources.map((s) => s.url)).map((l) => `Link that is not one of the sources: ${l}`),
     ...overLimit(aiHabits(articleText(draft.html))).map((h) => `Writing style: ${h}`),
+    ...(draft.title.length > LIMITS.titleMax ? [`The title has ${draft.title.length} characters. Search results cut it after about ${LIMITS.titleMax}.`] : []),
     ...(draft.excerpt.length < LIMITS.excerptMin ? [`The excerpt has ${draft.excerpt.length} characters. It should have ${LIMITS.excerptMin} to ${LIMITS.excerptMax}.`] : []),
   ];
 }
@@ -223,6 +224,42 @@ async function findClaims(run: Run, ai: Ai, draft: Draft, sources: Source[]): Pr
   }
 }
 
+const links = (html: string) => [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]).join();
+
+/** True when new words say the same: no number, quotation or link changed, and nothing big left out. */
+function saysTheSame(before: string, after: string): boolean {
+  const [old, fresh] = [articleText(before), articleText(after)];
+  const changed = [
+    ...unsupportedNumbers(fresh, [old]), ...unsupportedNumbers(old, [fresh]),
+    ...unsupportedQuotes(fresh, [old]), ...unsupportedQuotes(old, [fresh]),
+  ];
+  const size = wordCount(after) / wordCount(before);
+  return changed.length === 0 && links(before) === links(after) && size >= 0.6 && size <= 1.6;
+}
+
+/** Asks once for new words for each passage that still repeats a source, and keeps the ones that are safe. */
+async function rewordCopies(ai: Ai, draft: Draft, sources: Source[]): Promise<Draft> {
+  const known = sources.map((s) => `${s.title}\n${s.text}`);
+  const copied = (html: string) => copiedPhrases(articleText(html), known);
+  const passages = [...new Set(hideTables(draft.html).html.match(/<(p|li)>[\s\S]*?<\/\1>/g))].filter((html) => copied(html).length > 0);
+  if (passages.length === 0) return draft;
+  try {
+    const { text } = await ai.complete({ ...rewordPrompt(passages.map((html) => ({ html, copied: copied(html) }))), maxTokens: MAX_TOKENS.article });
+    const answers = readPassages(text);
+    const html = passages.reduce((article, old, i) => {
+      const inner = cleanArticleHtml(answers.get(i + 1) ?? "").replace(/<\/?(p|li|ul|ol)>/g, " ").trim();
+      const fresh = old.startsWith("<li>") ? `<li>${inner}</li>` : `<p>${inner}</p>`;
+      const better = !/<(h\d|table|blockquote)/.test(inner) && copied(fresh).length < copied(old).length && saysTheSame(old, fresh);
+      return better ? article.replace(old, () => fresh) : article;
+    }, draft.html);
+    return { ...draft, html };
+  } catch (error) {
+    // The article is ready. The owner sees a warning for each passage that was left
+    if (error instanceof AiFailError || error instanceof AiWaitError) return draft;
+    throw error;
+  }
+}
+
 async function check(run: Run, deps: Deps, ai: Ai) {
   const { chosen, sources, draft } = needed(run);
   const dates = [deps.now(), new Date(chosen.publishedAt)];
@@ -239,7 +276,9 @@ async function check(run: Run, deps: Deps, ai: Ai) {
       if (!(error instanceof AiFailError)) throw error;
     }
     const squash = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    // Read before the rewording, which changes a doubtful sentence but does not make it true
     const text = squash(articleText(final.html));
+    final = await rewordCopies(ai, final, sources);
     if (hideTables(final.html).tables.length < hideTables(draft.html).tables.length) run.warnings.push("A table was removed while a problem was being fixed.");
     run.warnings.push(...problemsIn(final, sources, dates), ...claims.filter((c) => text.includes(squash(c.sentence))).map(describe));
   }

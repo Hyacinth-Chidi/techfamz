@@ -6,6 +6,8 @@ export const LIMITS = {
   minSources: 2,
   maxPages: 5,
   maxSearches: 2,
+  /** Search results cut a longer title. */
+  titleMax: 60,
   excerptMin: 120,
   excerptMax: 155,
   bodyMinWords: 700,
@@ -20,7 +22,18 @@ export const LIMITS = {
   coveredDays: 60,
 } as const;
 
-export const DEFAULT_HOURS = [7, 13, 18];
+/**
+ * What a new writer starts with: the owner's own choices, as tried out on 24 December 2026. They are
+ * saved once, when there are no settings yet, and can be changed on the AI Writer page.
+ */
+export const DEFAULT_SETTINGS = {
+  timeZone: "Africa/Lagos",
+  sessionHours: [7, 13, 18],
+  mainModel: "nvidia/nemotron-3.5-super-vl:free",
+  backupModels: ["nvidia/nemotron-3.5-lightning:free"],
+  searchEnabled: true,
+  maxWaitingDrafts: 9,
+};
 
 export type DefaultTopic = {
   name: string;

@@ -113,6 +113,52 @@ test("a problem draft gets exactly one fix, then warnings", async () => {
   assert.ok(prompts.at(-1)!.user.includes("Number not found in the sources: $77"));
   assert.equal(drafts.length, 1);
 });
+// Fifteen words in a row from the source page, with a number, a quotation and a link around them
+const COPIED = words(15, "src").replace(".", "");
+const passage = (text: string) => `<p>${text} The deal costs 40 dollars, and "nobody pays more" said the <a href="https://lab.test/h1">lab</a>.</p>`;
+const withCopy = article(`<p>${words(230, "art")}</p>${passage(COPIED)}<p>${words(20, "end")}</p>`);
+const reworded = (text: string) => `PASSAGE 1:\n${passage(text)}`;
+const QUOTED = { "https://lab.test/h1": page("https://lab.test/h1", STORY, 'It costs 40 dollars. "nobody pays more"'), "https://news.test/quantum": page("https://news.test/quantum", "MIT gets a quantum computer in Google deal") };
+
+test("a passage that still copies a source gets new words, from a model that does not see the source", async () => {
+  const { deps, prompts, drafts } = setup([PICK, withCopy, withCopy, NO_PROBLEMS, withCopy, reworded(words(14, "own"))], { pages: QUOTED });
+  const run = await finish(newRun(), deps);
+  assert.deepEqual([run.status, run.warnings], ["saved", []]);
+  assert.ok(!drafts[0].html.includes(COPIED) && drafts[0].html.includes(passage(words(14, "own"))));
+  assert.ok(drafts[0].html.includes(words(20, "end")), "the other passages stay");
+  const last = prompts.at(-1)!;
+  assert.ok(last.user.includes(COPIED) && !`${last.system}${last.user}`.includes("<source"));
+});
+for (const [name, answer] of [
+  ["changes a number", reworded(words(14, "own")).replace("40", "45")],
+  ["loses a number", reworded(words(14, "own")).replace("40 dollars", "little")],
+  ["changes a quotation", reworded(words(14, "own")).replace("nobody pays more", "everybody pays less")],
+  ["loses a link", reworded(words(14, "own")).replace(/<a [^>]+>|<\/a>/g, "")],
+  ["leaves out most of the text", "PASSAGE 1:\n<p>40 \"nobody pays more\" <a href=\"https://lab.test/h1\">lab</a>.</p>"],
+  ["still copies", reworded(COPIED)],
+  ["cannot be read", "Sure, I can do that."],
+  ["fails", new AiFailError("empty")],
+  ["has to wait", new AiWaitError("limit")],
+] as const)
+  test(`a rewording that ${name} is not used, and the owner is warned`, async () => {
+    const { deps, drafts } = setup([PICK, withCopy, withCopy, NO_PROBLEMS, withCopy, answer], { pages: QUOTED });
+    const run = await finish(newRun(), deps);
+    assert.equal(run.status, "saved");
+    assert.ok(drafts[0].html.includes(passage(COPIED)));
+    assert.ok(run.warnings.length === 1 && run.warnings[0].startsWith("Copied from a source"), String(run.warnings));
+  });
+test("a doubtful claim keeps its warning when its passage gets new words", async () => {
+  const sentence = `${COPIED} The deal costs 40 dollars`;
+  const claim = JSON.stringify([{ sentence, why: "No source gives a price." }]);
+  const { deps } = setup([PICK, withCopy, withCopy, claim, withCopy, reworded(words(14, "own"))], { pages: QUOTED });
+  assert.deepEqual((await finish(newRun(), deps)).warnings, [`Check this claim: "${sentence}" No source gives a price.`]);
+});
+test("a title that search results would cut is a problem", async () => {
+  const long = article(undefined, "Google and MIT sign a very long agreement about one quantum computer on campus");
+  const { deps, prompts } = setup([PICK, long, long, NO_PROBLEMS, article()]);
+  assert.deepEqual((await finish(newRun(), deps)).warnings, []);
+  assert.match(prompts.at(-1)!.user, /The title has 78 characters/);
+});
 test("a sentence that the fact check itself calls supported is not a problem", async () => {
   const claims = JSON.stringify([{ sentence: "The lab opens in May.", verdict: "Supported", why: "Source 1 says so." }]);
   const { deps } = setup([PICK, article(), article(), claims]);
@@ -349,7 +395,7 @@ test("a failed web search does not end the run", async () => {
 });
 test("a web address keeps whole words", async () => {
   const slugOf = async (title: string) => {
-    const { deps, drafts } = setup([PICK, article(undefined, title), article(undefined, title), NO_PROBLEMS]);
+    const { deps, drafts } = setup([PICK, article(undefined, title), article(undefined, title), NO_PROBLEMS, article(undefined, title)]);
     await finish(newRun(), deps);
     return drafts[0].slug;
   };

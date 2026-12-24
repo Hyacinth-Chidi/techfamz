@@ -8,7 +8,7 @@ import { EmptyState, Panel, StatusBadge } from "@/components/admin/AdminUI";
 import { Button } from "@/components/ui/button";
 import { countByMonth, startOfMonthUTC } from "@/lib/analytics";
 import { prisma } from "@/lib/prisma";
-import { DEFAULT_HOURS } from "@/lib/writer/config";
+import { DEFAULT_SETTINGS } from "@/lib/writer/config";
 import { hasWorkingKey } from "@/lib/writer/secrets";
 import { SESSIONS, waitingDrafts } from "@/lib/writer/store";
 import { newsAge, plural } from "./writer/format";
@@ -88,7 +88,7 @@ export default async function AdminDashboard() {
       <DayBand
         readAt={d.now}
         timeZone={d.settings?.enabledAt ? d.settings.timeZone : null}
-        hours={d.settings?.sessionHours ?? DEFAULT_HOURS}
+        hours={d.settings?.sessionHours ?? DEFAULT_SETTINGS.sessionHours}
         runs={d.runs}
         drafts={d.draftCount}
         newestDraftId={d.drafts[0]?.id ?? null}

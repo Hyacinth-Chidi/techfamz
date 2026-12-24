@@ -63,7 +63,7 @@ The same hourly call starts a session when its time has come. Each step is saved
 5. **Check.** Code looks for 12 or more words in a row copied from a source outside a quotation, numbers and quotes that are not in the sources, links that are not sources, and the AI writing habits listed below. The AI then lists any claim the sources do not support. If there are problems, it gets one attempt to fix them. Anything left is shown to the owner as a warning.
 6. **Save.** The article becomes a normal draft in Posts, with its blog category set, no cover image, and a "Sources" list with links at the end.
 
-A session normally takes 5 AI requests and at most 7. Three sessions use up to 21 requests a day. OpenRouter allows 50 free-model requests a day, or 1,000 once $10 of credit has been bought.
+A session normally takes 5 to 7 AI requests and at most 8. Three sessions use up to 24 requests a day. OpenRouter allows 50 free-model requests a day, or 1,000 once $10 of credit has been bought.
 
 **A session is skipped, with the reason recorded, when:**
 - there is no good new story;
@@ -100,6 +100,9 @@ The aim is good, natural writing. Passing AI detectors is not a goal and is not 
 ### OpenRouter keys
 
 - The owner can add several keys, name them, and put them in order. The writer uses the first one that works.
+- **Passages that still copy a source get new words.** After the fact check and the fix, one more request sends only those passages, without the sources. The new words are used only when every number, quotation and link stayed the same. What is left becomes a warning.
+- **Search.** Titles have at most 60 characters, descriptions 120 to 155, and the main names stand in the first paragraph and in a heading.
+- **A new writer starts with the owner's settings** from the trial on 24 December 2026 (`DEFAULT_SETTINGS` in `lib/writer/config.ts`): the two free NVIDIA models, web search on, 7:00, 13:00 and 18:00 in Lagos, at most 9 waiting drafts. The schedule itself starts switched off, and the OpenRouter key must be added.
 - **A search without credit never stops the writer.** The key stays in use for free models, the session goes on with the websites on the list, and the draft or the history says why.
 - **Thinking gets a fixed share of the length limit** (one fifth, at least 1,024 tokens). Some models ignore the "low effort" setting and think until nothing is left for the article.
 - **It switches to the next key when** a key's account is out of credit, the key has reached its own spending limit, or the key is invalid or disabled. It tries a skipped key again the next day, or when the owner presses Retry.

@@ -9,7 +9,7 @@ export type Draft = { title: string; excerpt: string; html: string };
 const longDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 const FORMAT = `Answer in exactly this format, with nothing before or after it:
-TITLE: a clear headline under 70 characters
+TITLE: a clear headline of at most ${LIMITS.titleMax} characters, with the main name near the start
 EXCERPT: one or two sentences, ${LIMITS.excerptMin} to ${LIMITS.excerptMax} characters in total
 BODY:
 the article as simple HTML. Allowed tags: h2, h3, p, ul, ol, li, strong, em, blockquote, a, table, thead, tbody, tr, th, td.`;
@@ -58,6 +58,7 @@ export function writePrompt(o: { story: string; publishedAt: Date; topic: string
 - Quote people only with words that stand in a source, and say who said it.
 - Every number, name, date and quote must be in a source. If the sources disagree, say so.
 - If something important is not known, say that it is not known.
+- Readers find the article through search. Name the main people, companies or products in the first paragraph and in at least one heading, with the words a reader would search for. Do not repeat them more often than the text needs.
 - Use 2 to 4 short headings (h2). Do not repeat the title in the body.
 - Add one table only if it makes facts easier to compare, such as prices, versions or results. Most articles need none. Fill it only with facts from the sources.
 - You may link to a source with its exact address. Use no other links, and do not add a list of sources.
@@ -136,7 +137,27 @@ ${sourceBlocks(o.sources)}`,
   };
 }
 
+/** For passages that still repeat a source. The sources are left out on purpose, so they cannot be copied again. */
+export function rewordPrompt(passages: { html: string; copied: string[] }[]): Prompt {
+  return {
+    system: `You are an editor. Each passage below repeats another website's wording. Say the same thing in your own words: change the order and the shape of the sentences, not only single words.
+Keep every fact, number, name and link. Keep words inside quotation marks exactly as they are. Add nothing, and keep the length about the same. Use plain words, contractions and short sentences. Use no long dashes.
+Answer with every passage under its own number, with nothing before or after them, like this:
+PASSAGE 1:
+<p>the passage in new words</p>`,
+    user: passages.map((p, i) => `PASSAGE ${i + 1}:\n${p.html}\nRepeated words: ${p.copied.map((c) => `"${c}"`).join(", ")}`).join("\n\n"),
+  };
+}
+
 /* ─── Reading answers ─── */
+
+/** The passages in an answer to rewordPrompt, by their number. */
+export function readPassages(answer: string): Map<number, string> {
+  const parts = answer.split(/^[ \t*#]*PASSAGE\s+(\d+)[ \t*]*:[ \t*]*/gim);
+  const passages = new Map<number, string>();
+  for (let i = 1; i + 1 < parts.length; i += 2) passages.set(Number(parts[i]), parts[i + 1].trim());
+  return passages;
+}
 
 function parseJson(text: string): unknown {
   try {

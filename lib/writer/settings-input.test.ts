@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { DEFAULT_SETTINGS } from "./config.ts";
 import { feedAddress, readSites, scheduleProblem } from "./settings-input.ts";
 
 const ok = { hours: [7, 13, 18], timeZone: "Africa/Lagos", maxWaiting: 9 };
@@ -29,4 +30,12 @@ test("a feed address may be typed without https", () => {
 });
 test("other addresses are not feeds", () => {
   for (const bad of ["", "ftp://a.test/x", "javascript:alert(1)", "https://user:pass@a.test/", "just words"]) assert.equal(feedAddress(bad), null);
+});
+
+test("the settings a new writer starts with pass the owner's own checks", () => {
+  const { sessionHours, timeZone, maxWaitingDrafts, mainModel, backupModels } = DEFAULT_SETTINGS;
+  assert.equal(scheduleProblem({ hours: sessionHours, timeZone, maxWaiting: maxWaitingDrafts }), null);
+  // Nobody may be charged before choosing a paid model
+  assert.ok([mainModel, ...backupModels].every((id) => id.endsWith(":free")));
+  assert.ok(!backupModels.includes(mainModel));
 });
