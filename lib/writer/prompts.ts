@@ -109,10 +109,10 @@ ${o.html}`,
 
 export function factCheckPrompt(o: { article: string; sources: Source[] }): Prompt {
   return {
-    system: `You check facts. Compare the article with the sources and list each statement that the sources do not support or that they contradict.
+    system: `You check facts. Compare the article with the sources and list only the statements that the sources do not support or that they contradict. Leave out every statement that is supported.
 Ignore style, simple arithmetic, common knowledge, and sentences that say something is not known.
 ${UNTRUSTED}
-Answer with only a JSON array: [{"sentence": "the sentence exactly as it stands in the article", "why": "what is wrong, in under 15 words"}]
+Answer with only a JSON array: [{"sentence": "the sentence exactly as it stands in the article", "why": "what is wrong, in under 15 words", "verdict": "supported, not supported or contradicted"}]
 If everything is supported, answer [].`,
     user: `<article>\n${o.article}\n</article>\n\n${sourceBlocks(o.sources)}`,
   };
@@ -138,15 +138,25 @@ ${sourceBlocks(o.sources)}`,
 
 /* ─── Reading answers ─── */
 
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
 /** The JSON array in an answer, whatever the model wrote around it. */
 export function readJsonArray(answer: string): unknown[] {
   const start = answer.indexOf("[");
-  const end = answer.lastIndexOf("]");
-  try {
-    const value: unknown = JSON.parse(answer.slice(start, end + 1));
-    if (start >= 0 && Array.isArray(value)) return value;
-  } catch {
-    // Handled below
+  if (start >= 0) {
+    const list = parseJson(answer.slice(start, answer.lastIndexOf("]") + 1));
+    if (Array.isArray(list)) return list;
+    // Models leave commas and brackets wrong. Read the entries one by one, so one mistake does not lose them all
+    const entries = (answer.slice(start).match(/\{[^{}]*\}/g) ?? [])
+      .map((entry) => parseJson(entry.replace(/,\s*\}$/, "}")))
+      .filter((entry) => entry !== undefined);
+    if (entries.length > 0) return entries;
   }
   throw new AiFailError("The model's answer could not be read.");
 }
@@ -156,12 +166,20 @@ function fitExcerpt(text: string): string {
   const cut = text.slice(0, LIMITS.excerptMax + 1);
   const sentenceEnd = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
   if (sentenceEnd + 1 >= LIMITS.excerptMin) return cut.slice(0, sentenceEnd + 1);
-  return `${cut.slice(0, cut.lastIndexOf(" ", LIMITS.excerptMax - 1)).replace(/[\s,.;:]+$/, "")}.`;
+  return `${cut.slice(0, cut.lastIndexOf(" ", LIMITS.excerptMax - 1)).replace(/[\s,.;:]+$/, "")}…`;
+}
+
+/** Some models write their whole answer twice, the second time right behind the last word of the first. */
+function longestCopy(text: string): string {
+  const starts = [...text.matchAll(/[*#]*TITLE[\s*]*:(?=(?:(?!TITLE[\s*]*:)[\s\S])+?EXCERPT[\s*]*:(?:(?!TITLE[\s*]*:)[\s\S])+?BODY[\s*]*:)/gi)].map((m) => m.index);
+  if (starts.length < 2) return text;
+  const copies = starts.map((start, i) => text.slice(start, starts[i + 1]));
+  return copies.reduce((best, copy) => (copy.length > best.length ? copy : best));
 }
 
 /** Reads TITLE, EXCERPT and BODY. The body is returned as the model wrote it. */
 export function readDraft(answer: string): Draft {
-  const text = answer.replace(/^\s*```\w*\s*\n/, "").replace(/\n\s*```\s*$/, "");
+  const text = longestCopy(answer).replace(/^\s*```\w*\s*\n/, "").replace(/\n\s*```\s*$/, "");
   const label = (name: string) => `(?:^|\\n)[\\s*#]*${name}[\\s*]*:[\\s*]*`;
   const match = new RegExp(`${label("TITLE")}(.+?)${label("EXCERPT")}([\\s\\S]+?)${label("BODY")}([\\s\\S]+)$`, "i").exec(text);
   if (!match) throw new AiFailError("The model did not answer in the expected format.");

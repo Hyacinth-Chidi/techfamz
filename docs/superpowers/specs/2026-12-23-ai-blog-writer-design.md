@@ -100,6 +100,8 @@ The aim is good, natural writing. Passing AI detectors is not a goal and is not 
 ### OpenRouter keys
 
 - The owner can add several keys, name them, and put them in order. The writer uses the first one that works.
+- **A search without credit never stops the writer.** The key stays in use for free models, the session goes on with the websites on the list, and the draft or the history says why.
+- **Thinking gets a fixed share of the length limit** (one fifth, at least 1,024 tokens). Some models ignore the "low effort" setting and think until nothing is left for the article.
 - **It switches to the next key when** a key's account is out of credit, the key has reached its own spending limit, or the key is invalid or disabled. It tries a skipped key again the next day, or when the owner presses Retry.
 - **It does not switch keys to get around the free-model daily limit.** OpenRouter says extra keys or accounts do not raise that limit. The writer uses a paid backup model if the owner allowed one. Otherwise it waits for the next hourly call.
 - If no key works, the session is paused and the page says why.

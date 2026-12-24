@@ -2,6 +2,7 @@
 
 const CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
 const TIMEOUT_MS = 240_000;
+const SEARCH_TOKENS = 3000;
 const RETRY_KEY_AFTER_MS = 24 * 3_600_000;
 
 export type KeyStatus = "ready" | "no-credit" | "limit-reached" | "invalid";
@@ -54,7 +55,7 @@ export function createAi(o: {
     await o.onKeyStatus(key.id, status);
   }
 
-  async function ask(body: { models: string[] } & Record<string, unknown>): Promise<ChatAnswer> {
+  async function ask(body: { models: string[] } & Record<string, unknown>, isSearch = false): Promise<ChatAnswer> {
     // OpenRouter would choose a model itself, and it might not be free
     if (body.models.length === 0) throw new AiWaitError("No model is chosen yet. Choose one on the AI Writer page.");
     for (const key of keys.filter(usable)) {
@@ -82,15 +83,19 @@ export function createAi(o: {
       }
       if (status === 402) {
         if (limitSource === "openrouter_in_flight_budget") throw new AiWaitError("OpenRouter is still finishing earlier requests.");
-        await mark(key, "no-credit");
+        // A search always costs money. Without credit the free models still work, so the key stays in use
+        if (!isSearch) await mark(key, "no-credit");
         continue;
       }
       if (status === 403 && limitSource.startsWith("openrouter_")) {
-        await mark(key, "limit-reached");
+        if (!isSearch) await mark(key, "limit-reached");
         continue;
       }
       // More keys do not raise OpenRouter's free limit, so switching would not help
-      if (status === 429) throw new AiWaitError("OpenRouter's request limit is reached for now.");
+      if (status === 429) {
+        if (limitSource.startsWith("upstream_")) throw new AiWaitError("The model is busy right now. Try again in a few minutes, or add a backup model.");
+        throw new AiWaitError("OpenRouter's request limit is reached for now.");
+      }
 
       if (key.status !== "ready" && status === 200) await mark(key, "ready");
       const problem = answer?.error ?? answer?.choices?.[0]?.error;
@@ -100,6 +105,7 @@ export function createAi(o: {
       }
       return answer;
     }
+    if (isSearch) throw new AiFailError("no OpenRouter key has credit for it.");
     throw new AiWaitError("No OpenRouter key can be used right now. Check your keys.");
   }
 
@@ -112,32 +118,38 @@ export function createAi(o: {
     { role: "system", content: system },
     { role: "user", content: user },
   ];
-  // Thinking counts towards the length limit, so keep it short and leave it out of the answer
-  const reasoning = { effort: "low", exclude: true };
+  /**
+   * Thinking counts towards the length limit, so it gets a fixed share. Some models ignore
+   * `effort` and think until nothing is left for the answer. OpenRouter refuses both together.
+   */
+  const thinking = (maxTokens: number) => ({ max_tokens: Math.max(1024, Math.round(maxTokens / 5)), exclude: true });
 
   return {
     async complete({ system, user, maxTokens }) {
-      const answer = await ask({ models: o.models, messages: messages(system, user), max_tokens: maxTokens, reasoning });
+      const answer = await ask({ models: o.models, messages: messages(system, user), max_tokens: maxTokens, reasoning: thinking(maxTokens) });
       const result = reply(answer);
-      if (answer.choices?.[0]?.finish_reason === "length") throw new AiFailError("The model's answer was cut off.", result.costUsd);
+      if (answer.choices?.[0]?.finish_reason === "length") {
+        throw new AiFailError("The model's answer was cut off before it was finished. If this happens again, choose another model.", result.costUsd);
+      }
       if (!result.text) throw new AiFailError("The model gave an empty answer.", result.costUsd);
       return result;
     },
 
     async search(query, sites) {
       if (o.searchModels.length === 0) return { text: "", model: "", costUsd: 0, hits: [] };
-      const answer = await ask({
+      const request = {
         models: o.searchModels,
         messages: messages("Search the web once for news reports about the story you are given. Then list the pages you found, with their links.", query),
-        max_tokens: 3000,
-        reasoning,
+        max_tokens: SEARCH_TOKENS,
+        reasoning: thinking(SEARCH_TOKENS),
         tools: [
           {
             type: "openrouter:web_search",
             parameters: { engine: "exa", max_results: 6, max_uses: 1, ...(sites.length > 0 && { allowed_domains: sites }) },
           },
         ],
-      });
+      };
+      const answer = await ask(request, true);
       const hits = new Map<string, SearchHit>();
       for (const { url_citation: c } of answer.choices?.[0]?.message?.annotations ?? []) {
         if (c?.url && !hits.has(c.url)) hits.set(c.url, { url: c.url, title: c.title ?? "" });

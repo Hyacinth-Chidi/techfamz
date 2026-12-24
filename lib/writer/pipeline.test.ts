@@ -113,6 +113,12 @@ test("a problem draft gets exactly one fix, then warnings", async () => {
   assert.ok(prompts.at(-1)!.user.includes("Number not found in the sources: $77"));
   assert.equal(drafts.length, 1);
 });
+test("a sentence that the fact check itself calls supported is not a problem", async () => {
+  const claims = JSON.stringify([{ sentence: "The lab opens in May.", verdict: "Supported", why: "Source 1 says so." }]);
+  const { deps } = setup([PICK, article(), article(), claims]);
+  const run = await finish(newRun(), deps);
+  assert.deepEqual([run.status, run.warnings], ["saved", []]);
+});
 test("a fix that works leaves no warning", async () => {
   const bad = article(`<p>${words(230, "art")} It costs $77 today.</p>`);
   const { deps } = setup([PICK, article(), bad, NO_PROBLEMS, article()]);
@@ -177,6 +183,14 @@ test("reads at most 5 pages, one at a time", async () => {
   };
   await finish(newRun(), deps);
   assert.equal(read.length, 5);
+});
+test("when web search does not work, the owner is told why, once", async () => {
+  const { deps } = setup(['[{"id":1},{"id":2},{"id":3}]'], { headlines: [headline("h1", STORY), headline("h2", SECOND, 2, "tech")] });
+  deps.ai.search = async () => { throw new AiFailError("no credit for web search"); };
+  const run = await finish(newRun(), deps);
+  assert.equal(run.status, "skipped");
+  assert.deepEqual(run.warnings, ["Web search did not work, so only the websites on your list were used: no credit for web search"]);
+  assert.equal(run.note, `No good story had two sources that could be read. ${run.warnings[0]}`);
 });
 test("with search off, the feeds' own reports of the story are used", async () => {
   const { deps, searches, drafts } = setup([PICK, article(), article(), NO_PROBLEMS], {

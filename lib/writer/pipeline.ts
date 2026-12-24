@@ -61,6 +61,7 @@ const MIN_SOURCE_WORDS = 80;
 const SLUG_CHARS = 80;
 const ENOUGH_SITES = 3;
 const HOUR = 3_600_000;
+const SEARCH_FAILED = "Web search did not work, so only the websites on your list were used";
 
 const skip = (run: Run, note: string) => {
   run.status = "skipped";
@@ -118,7 +119,7 @@ const siteOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 /** Tries one story per call. */
 async function research(run: Run, deps: Deps, ai: Ai) {
   const [story, ...others] = run.state.candidates ?? [];
-  if (!story) return skip(run, "No good story had two sources that could be read");
+  if (!story) return skip(run, ["No good story had two sources that could be read", ...run.warnings.filter((w) => w.startsWith(SEARCH_FAILED))].join(". "));
 
   const sources: Source[] = [];
   let pagesRead = 0;
@@ -144,10 +145,12 @@ async function research(run: Run, deps: Deps, ai: Ai) {
   if (deps.searchEnabled && searches < LIMITS.maxSearches && sites().length < ENOUGH_SITES) {
     const topic = (await deps.store.topics()).find((t) => t.id === story.topicId);
     run.state.searches = searches + 1;
-    // A search that fails counts as one that found nothing
+    // A search that fails counts as one that found nothing, but the owner should know why
     const hits = await ai.search(story.title, topic?.searchSites ?? []).then((r) => r.hits, (error) => {
-      if (error instanceof AiFailError) return [];
-      throw error;
+      if (!(error instanceof AiFailError)) throw error;
+      const warning = `${SEARCH_FAILED}: ${error.message}`;
+      if (!run.warnings.includes(warning)) run.warnings.push(warning);
+      return [];
     });
     for (const hit of hits) if (sources.length < LIMITS.maxPages) await read(hit.url, null, hit.title);
   }
@@ -202,13 +205,14 @@ function problemsIn(draft: Draft, sources: Source[], dates: Date[]): string[] {
   ];
 }
 
-type Claim = { sentence: string; why: string };
+type Claim = { sentence: string; why: string; verdict?: string };
 
 async function findClaims(run: Run, ai: Ai, draft: Draft, sources: Source[]): Promise<Claim[]> {
   try {
     const { text } = await ai.complete({ ...factCheckPrompt({ article: `${draft.title}\n${articleText(draft.html)}`, sources }), maxTokens: MAX_TOKENS.check });
     return (readJsonArray(text) as Partial<Claim>[])
-      .filter((c) => typeof c?.sentence === "string" && c.sentence.trim())
+      // Small models also list the sentences they agree with
+      .filter((c) => typeof c?.sentence === "string" && c.sentence.trim() && !/^\s*supported/i.test(String(c.verdict ?? "")))
       .slice(0, 10)
       .map((c) => ({ sentence: String(c.sentence).trim(), why: String(c.why ?? "").trim() }));
   } catch (error) {

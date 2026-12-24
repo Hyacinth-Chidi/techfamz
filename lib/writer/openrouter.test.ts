@@ -99,6 +99,27 @@ test("a cut-off answer fails", async () => {
   const { ai } = setup([{ body: { choices: [{ finish_reason: "length", message: { content: "Half an art" } }], usage: { cost: 0.03 } } }]);
   await assert.rejects(ai.complete(P), (e: Error) => e instanceof AiFailError && /cut off/.test(e.message) && e.costUsd === 0.03);
 });
+test("thinking gets a fixed share of the length limit, so it cannot use up the whole answer", async () => {
+  const { ai, bodies } = setup([OK, OK, OK]);
+  await ai.complete({ ...P, maxTokens: 12_000 });
+  await ai.complete({ ...P, maxTokens: 4000 });
+  await ai.search("q", []);
+  // Only one of max_tokens and effort may be sent; 1024 is the least some models accept
+  assert.deepEqual(bodies.map((b) => b.reasoning), [
+    { max_tokens: 2400, exclude: true },
+    { max_tokens: 1024, exclude: true },
+    { max_tokens: 1024, exclude: true },
+  ]);
+});
+test("a cut-off answer tells the owner what to do", async () => {
+  const { ai } = setup([{ body: { choices: [{ finish_reason: "length", message: { content: "" } }] } }]);
+  await assert.rejects(ai.complete(P), /choose another model/);
+});
+test("a busy model waits, and is not mistaken for the owner's own limit", async () => {
+  const { ai, used, marks } = setup([limit(429, "upstream_provider_shared_pool")]);
+  await assert.rejects(ai.complete(P), (e: Error) => e instanceof AiWaitError && /busy/.test(e.message) && !/limit/.test(e.message));
+  assert.deepEqual([used, marks], [["key1"], []]);
+});
 test("an error inside a successful answer fails", async () => {
   await assert.rejects(setup([{ body: { error: { message: "Provider returned error" } } }]).ai.complete(P), AiFailError);
   await assert.rejects(setup([{ body: { choices: [{ finish_reason: "error", error: { message: "x" }, message: { content: "part" } }] } }]).ai.complete(P), AiFailError);
@@ -119,6 +140,18 @@ test("search is limited to the trusted sites and returns each page once", async 
   assert.deepEqual(r.hits, [{ url: "https://a.com/1", title: "One" }, { url: "https://b.com/2", title: "T" }]);
   assert.equal(r.costUsd, 0.007);
   assert.deepEqual(bodies[0].tools, [{ type: "openrouter:web_search", parameters: { engine: "exa", max_results: 6, max_uses: 1, allowed_domains: ["a.com", "b.com"] } }]);
+});
+test("no credit for a search does not stop the free models", async () => {
+  const { ai, used, marks } = setup([limit(402, "openrouter_credits"), limit(403, "openrouter_key_limit"), OK]);
+  await assert.rejects(ai.search("q", []), (e: Error) => e instanceof AiFailError && /credit/.test(e.message));
+  assert.deepEqual(marks, []);
+  assert.equal((await ai.complete(P)).text, "hello");
+  assert.deepEqual(used, ["key1", "key2", "key1"]);
+});
+test("a search uses the next key when the first has no credit", async () => {
+  const { ai, used } = setup([limit(402, "openrouter_credits"), OK]);
+  assert.equal((await ai.search("q", [])).text, "hello");
+  assert.deepEqual(used, ["key1", "key2"]);
 });
 test("search without a site list leaves the filter out", async () => {
   const { ai, bodies } = setup([OK]);
