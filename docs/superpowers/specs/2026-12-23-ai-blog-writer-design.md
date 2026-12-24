@@ -149,7 +149,7 @@ Overview (drafts, keys, models) | Topics and sources | Schedule | Humanizer | Hi
 - Global: UN Press, Global Voices, Mongabay, Channels TV, Premium Times, NASA, UK Foreign Office. 66 stories.
 - Search only: The Decoder and UN News, whose rules close their feeds to robots but not their stories.
 - Dropped from the first list after reading their terms: AWS, NVIDIA, Hacker News, Cloudflare and GitHub.
-- OpenAI is a judgment call: its terms forbid extracting data from its services by program, but it publishes this feed for others to read and its robots.txt allows it. The owner decides.
+- OpenAI is a judgment call: its terms forbid extracting data from its services by program, but it publishes this feed for others to read and its robots.txt allows it. The owner approved all the lists on 24 December 2026 and chose to keep OpenAI.
 
 ## The publish date
 
