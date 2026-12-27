@@ -42,6 +42,10 @@ There is no `prisma/migrations` directory, even though `prisma.config.ts` points
 
 Environment variables (`.env`; `.env.example` lists most of them): `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `NEXT_PUBLIC_GA_ID`, `GEMINI_API_KEY`, and two for the AI writer: `WRITER_CRON_SECRET` (the password of the hourly call) and `WRITER_ENCRYPTION_KEY` (at least 32 characters; it encrypts the OpenRouter keys, so changing it means adding every key again). `.env.example` is git-ignored, so this list is the one to trust. A git-ignored `.env.local` wins over `.env`; use it to point `npm run dev` at a test database.
 
+### Building with Nixpacks
+
+`nixpacks.toml` is for the VPS (Vercel ignores it). It pins Node 24 through a fixed nixpkgs archive, because Nixpacks 1.39 and older install Node 22.11, which Prisma 7 refuses. It installs with `--include=dev`, because the build needs Tailwind and TypeScript also when `NODE_ENV=production`. The build needs no secrets and never opens the database; settings are read when the site runs, except `NEXT_PUBLIC_GA_ID`, which must be set at build time (without it the ID in `app/layout.tsx` is used). To change the Node version, change `nixPkgs` and `nixpkgsArchive` together: the archive must contain that Node.
+
 ## Architecture
 
 ### Routing

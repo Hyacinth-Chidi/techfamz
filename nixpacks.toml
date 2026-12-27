@@ -1,0 +1,20 @@
+# How Nixpacks builds the site (Coolify, Dokploy, EasyPanel and Railway can all use this file).
+
+[phases.setup]
+# Node 24.10.0 with its own npm, from a fixed package list, so every Nixpacks version installs the same one.
+# Left alone, older Nixpacks versions install a Node that Prisma 7 refuses.
+nixPkgs = ["nodejs_24", "openssl"]
+nixLibs = ["gcc-unwrapped"]
+nixOverlays = []
+nixpkgsArchive = "23f9169c4ccce521379e602cc82ed873a1f1b52b"
+
+[phases.install]
+# The build needs the development packages (Tailwind, TypeScript), also when the panel sets NODE_ENV=production.
+cmds = ["npm ci --include=dev"]
+
+[phases.build]
+# The build never opens the database, it only needs an address to be set. The real one is read when the site runs.
+cmds = ['DATABASE_URL="${DATABASE_URL:-postgresql://build:build@127.0.0.1:1/none}" npm run build']
+
+[start]
+cmd = "npm run start"
