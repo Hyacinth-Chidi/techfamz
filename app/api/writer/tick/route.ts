@@ -3,7 +3,8 @@ import { after, NextResponse } from "next/server";
 import { tick } from "@/lib/writer/run";
 
 /**
- * The server's scheduler calls this once an hour. It answers at once and works afterwards:
+ * The same check as the server's own clock in instrumentation.ts, for a scheduler outside the site.
+ * It answers at once and works afterwards:
  *   curl -X POST -H "Authorization: Bearer $WRITER_CRON_SECRET" https://www.techfamz.com/api/writer/tick
  */
 export async function POST(request: Request) {

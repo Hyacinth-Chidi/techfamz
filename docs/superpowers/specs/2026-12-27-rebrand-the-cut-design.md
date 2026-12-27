@@ -1,7 +1,7 @@
 # Techfamz rebrand, "The Cut": design
 
 Date: 27 December 2026
-Status: approved by the owner on 27 December 2026 ("desing approved start building"), including the six changes under "What needs the owner's yes". Not live.
+Status: approved by the owner on 27 December 2026 ("desing approved start building"), including the six changes under "What needs the owner's yes". Live since 27 December 2026.
 
 Items marked **(my call)** were not decided by the owner. They are proposals to check.
 

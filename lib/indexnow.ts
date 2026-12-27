@@ -7,6 +7,8 @@
  * submissions come from this site.
  */
 
+import { isLiveSite } from "./live-site.ts";
+
 const SITE_URL = "https://www.techfamz.com";
 const HOST = "www.techfamz.com";
 export const INDEXNOW_KEY = "7ce0815f36dae623ac7ec3b02c43e1d3";
@@ -28,18 +30,6 @@ export function changedPaths(section: "/blog" | "/jobs", before: PublicState, af
   }
   if (paths.size > 0) paths.add(section);
   return Array.from(paths);
-}
-
-/**
- * True on the server that runs the public site. On Vercel that is the production deployment.
- * Anywhere else it is a production server whose NEXTAUTH_URL is the live address, so a test
- * address and local runs don't count.
- */
-function isLiveSite(): boolean {
-  const { VERCEL_ENV, NODE_ENV, NEXTAUTH_URL } = process.env;
-  if (VERCEL_ENV) return VERCEL_ENV === "production";
-  if (NODE_ENV !== "production" || !NEXTAUTH_URL || !URL.canParse(NEXTAUTH_URL)) return false;
-  return [HOST, "techfamz.com"].includes(new URL(NEXTAUTH_URL).hostname);
 }
 
 /**

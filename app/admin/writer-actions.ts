@@ -1,5 +1,6 @@
 "use server";
 
+import { formatDistanceToNow } from "date-fns";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
@@ -78,7 +79,7 @@ export async function getWriterOverview() {
   const now = new Date();
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
-  const [keys, waiting, open, month, models] = await Promise.all([
+  const [keys, waiting, open, month, collected, models] = await Promise.all([
     prisma.writerKey.findMany({ orderBy: { position: "asc" } }),
     prisma.writerRun.findMany({
       where: { ...SESSIONS, firstPublishedAt: null, post: { published: false } },
@@ -87,6 +88,7 @@ export async function getWriterOverview() {
     }),
     prisma.writerRun.findFirst({ where: OPEN_SESSIONS, orderBy: { startedAt: "asc" }, select: RUN_COLUMNS }),
     prisma.writerRun.aggregate({ where: { startedAt: { gte: monthStart } }, _sum: { costUsd: true } }),
+    prisma.writerSource.aggregate({ _max: { lastOkAt: true } }),
     listModels(),
   ]);
 
@@ -106,6 +108,8 @@ export async function getWriterOverview() {
     searchEnabled: settings.searchEnabled,
     next: settings.sessionHours.length > 0 ? nextSession(now, settings.timeZone, settings.sessionHours) : null,
     monthCostUsd: month._sum.costUsd ?? 0,
+    /** How long ago headlines were last collected. While the writer is on, that is every hour. */
+    collected: collected._max.lastOkAt && formatDistanceToNow(collected._max.lastOkAt, { addSuffix: true }),
     drafts: waiting.flatMap((r) =>
       r.post
         ? [

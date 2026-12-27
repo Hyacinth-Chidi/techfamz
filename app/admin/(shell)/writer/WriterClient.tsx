@@ -77,7 +77,7 @@ export default function WriterClient({ overview, details }: { overview: WriterOv
     <div>
       <PageHeader
         title="AI Writer"
-        description={`${schedule}. This month: ${formatCost(overview.monthCostUsd)}.`}
+        description={`${schedule}.${enabled && overview.collected ? ` Headlines collected ${overview.collected}.` : ""} This month: ${formatCost(overview.monthCostUsd)}.`}
         actions={
           <>
             <OnOff on={enabled} label="Daily articles" showLabel disabled={busy !== null} onClick={togglePower} />

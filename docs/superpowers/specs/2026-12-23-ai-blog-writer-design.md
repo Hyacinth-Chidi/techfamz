@@ -52,12 +52,22 @@ One scheduled call to a protected address on the site reads every active feed an
 
 Hourly is deliberate. Some feeds drop stories within hours, so checking less often would miss news. Checking every few minutes would keep the Neon database awake: it sleeps after 5 idle minutes, and the Free plan includes 100 compute-hours a month. Hourly checks should use about 15 of those.
 
+The site makes this call itself (`instrumentation.ts`), so nothing has to be set up on the server. The address `/api/writer/tick` stays for a scheduler outside the site.
+
 ### At each session: write one article
 
 The same hourly call starts a session when its time has come. Each step is saved, so a failure resumes from that step at the next call instead of starting again.
 
-1. **Pick.** The AI ranks the headlines that arrived since the last session and returns its best three. It skips stories covered in the last 60 days and prefers a topic not yet written about that day. If a topic is quiet, it may look back 48 hours.
-2. **Research.** A web search limited to the topic's trusted sites finds more reports on the same story. The site then fetches up to 5 pages and extracts the article text. It needs at least 2 readable sources from different websites. If it cannot get them, it tries the next story, with at most 2 searches per session.
+**Why research changed on 27 December 2026.** The owner's first three sessions on the live site were all skipped and cost $0.014 each. The AI picked three stories without knowing which had a second source, and two paid searches then looked on the topic's 8 to 10 websites only. Replayed on the live headlines of 23 to 27 December, 1 of 15 sessions had a story with two sources that way. With the new research all 15 had at least one, without a search.
+
+**Links go to websites nobody has checked by hand.** The writer opens one only when its robots.txt allows it and shuts out no AI robots. Websites whose written terms are known to forbid it (`BLOCKED_SITES`) and pages that anyone can write, such as social networks, are never used. The terms of the other websites are not read.
+
+1. **Pick.** The AI puts up to 15 of the headlines that arrived since the last session in order, best first. It sees which ones another website reports too, and which are an organisation's own announcement. It skips stories covered in the last 60 days and prefers a topic not yet written about that day. If a topic is quiet, it may look back 48 hours.
+2. **Research.** The stories are checked for free, one by one, until one can be confirmed. (Changed on 27 December 2026, see below.)
+   - A second source is another feed's report of the same event, also under another headline, or a page the article itself links to, such as a company's statement, a court paper or the research. A page counts only when it tells much of the same news. At most 6 pages are opened for one story.
+   - A story needs 2 readable sources from different owners. An organisation's own announcement (`OFFICIAL_SITES`) of 300 words or more may stand alone. Only then is one paid search made for another report, and the draft says so when there is none.
+   - When no story of the first ranking can be confirmed, the AI ranks the others, up to 3 times.
+   - History lists every story that was looked at, with the reason it was not used.
 3. **Write.** The AI writes the title, excerpt (120 to 155 characters) and article from the source text only. The length is about 700 to 1,100 words, shorter when the facts are few, and never padded. It adds a table when one makes the facts clearer, such as prices, versions or a comparison, and only with facts from the sources. Most articles need none. (Added by the owner on 23 December, during the build.)
 4. **Humanize.** A second pass rewrites the draft using the humanizer guide (below).
 5. **Check.** Code looks for 12 or more words in a row copied from a source outside a quotation, numbers and quotes that are not in the sources, links that are not sources, and the AI writing habits listed below. The AI then lists any claim the sources do not support. If there are problems, it gets one attempt to fix them. Anything left is shown to the owner as a warning.
@@ -115,7 +125,7 @@ The aim is good, natural writing. Passing AI detectors is not a goal and is not 
 - The admin lists OpenRouter's current models, with Free or the price beside each. The owner picks one main model and up to two backups, used when the main one is busy or gone.
 - Backups are free models by default. OpenRouter charges for a paid backup even when the main model is free, so choosing one shows a clear warning.
 - If a chosen model disappears from OpenRouter, the writer page says so.
-- Web search costs about $0.007 per search, even with free models, or roughly $0.65 a month at one search per session. It can be turned off. The writer then uses only sources found in the feeds, and skips more sessions.
+- Web search costs about $0.007 per search, even with free models, and at most one is made in a session: when an article will be written and its only source is the organisation itself. That is at most $0.65 a month. It can be turned off, and the article is then written without it.
 - The page shows this month's cost. The owner should also set a spending limit on each key at OpenRouter.
 
 ## What the owner sees
@@ -167,7 +177,7 @@ Posts currently show the date they were created. A draft written on Monday and p
 - **Database.** This adds new tables for settings, topics, sources, headlines and sessions, and no columns to existing tables. `DATABASE_URL` points at the live database and there are no migrations, so build and test on a separate Neon branch. Show the owner the exact SQL and get a yes before applying it to the live database.
 - **SEO.** Follow the rules in `CLAUDE.md`. Public pages, metadata, structured data and the sitemap are not edited. Publishing goes through the existing actions, so search engine notifications work as they do today.
 - **Admin conventions.** Follow `CLAUDE.md`: actions check the session and return results, API routes check access themselves, and the shared admin components are used.
-- **Built for the VPS.** One cron line on the server makes the hourly call, using a secret. Nothing needs to be built for Vercel.
+- **Built for the VPS.** The running server makes the hourly call itself. Nothing needs to be built for Vercel.
 - **One session at a time.** Overlapping calls must not create two articles.
 - **Secrets.** The schedule secret and the encryption secret are environment variables. OpenRouter keys are stored only in encrypted form, and are never sent back to the browser or written to logs.
 - **Fetching pages safely.** Only public web addresses, with limits on time and size, checked again after redirects. Respect robots.txt, identify as Techfamz, and never work around a block or paywall.

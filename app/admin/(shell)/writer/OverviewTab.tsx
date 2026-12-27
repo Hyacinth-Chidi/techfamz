@@ -286,9 +286,9 @@ function Models({ overview }: { overview: WriterOverview }) {
           <div className="min-w-0 flex-1 basis-48">
             <p className="font-[650] text-text-primary">Web search</p>
             <p className="text-[0.9375rem] text-text-muted">
-              Finds more sources for each story. OpenRouter charges about $0.007 per search, also with a free model. Without it, more sessions are skipped.
+              Looks for one more report when a story comes only from the organisation itself, such as OpenAI. OpenRouter charges about $0.007 per search, also with a free model. A session that writes nothing never searches.
             </p>
-            {searchEnabled && cannotSearch && <FieldNote tone="warn">None of your models can search the web, so sources come from your feeds only.</FieldNote>}
+            {searchEnabled && cannotSearch && <FieldNote tone="warn">None of your models can search the web, so nothing is searched. Articles are still written.</FieldNote>}
           </div>
           <OnOff
             on={searchEnabled}

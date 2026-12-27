@@ -66,7 +66,7 @@ export default function TopicsTab({ topics, categories }: { topics: Topic[]; cat
     <div className="space-y-14">
       <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4">
         <p className="max-w-[65ch] text-text-muted">
-          The writer picks stories from these feeds, then looks for more reports on the search sites. It only opens pages that the website allows.
+          The writer picks stories from these feeds. It confirms each one with another feed, or with the original source that the article links to. It only opens pages that the website allows.
         </p>
         <Button variant="outline" onClick={() => setEditing("new")}>
           Add a topic
