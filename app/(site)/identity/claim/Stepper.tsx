@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,71 +10,45 @@ export function Stepper({
   maxReached,
   onSelect,
 }: {
-  steps: readonly { title: string }[];
+  steps: readonly { title: string; short: string }[];
   current: number;
   maxReached: number;
   onSelect: (index: number) => void;
 }) {
   return (
     <nav aria-label="Claim progress">
-      {/* Compact version for small screens */}
-      <div className="sm:hidden">
-        <p className="mb-2 text-xs font-medium text-text-muted">
-          Step {current + 1} of {steps.length} · <span className="text-text-primary">{steps[current].title}</span>
-        </p>
-        <div className="flex gap-1" aria-hidden="true">
-          {steps.map((_, i) => (
-            <div
-              key={i}
-              className={cn("h-1 flex-1 rounded-full", i <= current ? "bg-accent-blue" : "bg-border-glass-hover")}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Full version */}
-      <ol className="hidden items-center sm:flex">
+      <ol className="flex">
         {steps.map((step, i) => {
           const done = i < current;
           const active = i === current;
-          const reachable = i <= maxReached;
+          const open = i <= maxReached && !active;
           return (
-            <li key={step.title} className={cn("flex items-center", i < steps.length - 1 && "flex-1")}>
+            <li
+              key={step.title}
+              className={cn(
+                "arm relative flex min-w-0 flex-1 items-center text-sm font-[650] transition-colors [--arm-h:44px]",
+                i > 0 && "arm-next",
+                // On a phone only the current step has room for its name
+                active && "bg-brand text-white max-sm:flex-none",
+                done && "bg-text-primary text-bg-primary",
+                !active && !done && "bg-bg-secondary text-text-muted",
+                open && "has-[:focus-visible]:shadow-[inset_0_0_0_3px_var(--focus)] has-[:hover]:underline"
+              )}
+            >
               <button
                 type="button"
                 onClick={() => onSelect(i)}
-                disabled={!reachable || active}
+                disabled={!open}
                 aria-current={active ? "step" : undefined}
                 aria-label={`Step ${i + 1}: ${step.title}${done ? " (completed)" : ""}`}
-                title={active ? undefined : step.title}
                 className={cn(
-                  "group flex items-center gap-2 rounded-md py-1 pr-1 text-left disabled:cursor-default",
-                  reachable && !active && "cursor-pointer"
+                  "whitespace-nowrap outline-none after:absolute after:inset-0 disabled:cursor-default",
+                  open && "cursor-pointer",
+                  !active && "max-sm:text-[0px]"
                 )}
               >
-                <span
-                  className={cn(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors",
-                    active && "border-accent-blue bg-accent-blue text-white",
-                    done && "border-accent-blue bg-accent-blue-glow-soft text-accent-blue-light",
-                    !active && !done && "border-border-glass-hover text-text-muted"
-                  )}
-                >
-                  {done ? <Check size={14} aria-hidden="true" /> : i + 1}
-                </span>
-                {/* Only the current step is named on screen; the button's aria-label names every step */}
-                {active && (
-                  <span className="whitespace-nowrap text-xs font-medium text-text-primary" aria-hidden="true">
-                    {step.title}
-                  </span>
-                )}
+                {step.short}
               </button>
-              {i < steps.length - 1 && (
-                <div
-                  className={cn("mx-3 h-px flex-1", i < current ? "bg-accent-blue" : "bg-border-glass-hover")}
-                  aria-hidden="true"
-                />
-              )}
             </li>
           );
         })}

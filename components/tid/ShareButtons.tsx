@@ -1,9 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Copy, Check } from "lucide-react";
-import { Linkedin, Twitter } from "@/components/shared/BrandIcons";
 
 interface ShareButtonsProps {
   url: string;
@@ -12,11 +10,6 @@ interface ShareButtonsProps {
 
 export function ShareButtons({ url, tid }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const handleCopy = async () => {
     try {
@@ -36,27 +29,18 @@ export function ShareButtons({ url, tid }: ShareButtonsProps) {
     url
   )}`;
 
-  if (!mounted) return null;
-
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button
-        variant="outline"
-        onClick={handleCopy}
-        className="flex items-center gap-2 rounded-xl text-xs font-semibold"
-      >
-        {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+    <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
+      <Button variant="outline" onClick={handleCopy}>
         {copied ? "Copied Link!" : "Copy Link"}
       </Button>
-      <Button asChild variant="outline" className="flex items-center gap-2 rounded-xl text-xs font-semibold">
+      <Button asChild variant="outline">
         <a href={twitterUrl} target="_blank" rel="noopener noreferrer">
-          <Twitter className="w-4 h-4" />
           Share on X
         </a>
       </Button>
-      <Button asChild variant="outline" className="flex items-center gap-2 rounded-xl text-xs font-semibold">
+      <Button asChild variant="outline">
         <a href={linkedinUrl} target="_blank" rel="noopener noreferrer">
-          <Linkedin className="w-4 h-4" />
           Share on LinkedIn
         </a>
       </Button>

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Fingerprint, Loader2, Lock, Pencil, Plus, Shield, X } from "lucide-react";
+import { Check, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -31,8 +31,9 @@ function validateStep(step: number, data: FormData): Errors {
   return errors;
 }
 
-const labelClass = "mb-1.5 block text-sm font-medium text-text-primary";
-const fieldErrorClass = "mt-1.5 text-xs text-red-600 dark:text-red-400";
+const labelClass = "mb-2 block font-[650] text-text-primary";
+const fieldErrorClass = "mt-2 text-[0.9375rem] font-medium text-danger";
+const hintClass = "mt-2 text-[0.9375rem] text-text-muted";
 
 export default function ClaimTIDPage() {
   const router = useRouter();
@@ -144,40 +145,27 @@ export default function ClaimTIDPage() {
   const current = STEPS[step];
 
   return (
-    <main className="min-h-screen bg-bg-primary pb-20 pt-28">
-      <div className="mx-auto grid max-w-[1140px] grid-cols-1 gap-10 px-5 md:px-8 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
-        {/* Intro: first on every screen size */}
-        <header className="lg:col-start-1 lg:row-start-1">
-          <div className="eyebrow mb-4 flex items-center gap-2">
-            <Fingerprint className="h-3.5 w-3.5" />
-            Developer Registry
-          </div>
-          <h1 className="mb-4 text-3xl font-extrabold leading-[1.08] tracking-[-0.03em] text-text-primary md:text-4xl lg:text-5xl">
-            Mint Your <span className="text-accent-blue-light">Developer Passport</span>
-          </h1>
-          <p className="max-w-md text-sm leading-relaxed text-text-secondary md:text-base">
+    <main>
+      <div className="wrap pt-10 pb-20 lg:pt-[60px] lg:pb-[100px]">
+        <header className="mb-10 lg:mb-11">
+          <h1 className="display display-2">Mint Your Developer Passport</h1>
+          <p className="lede mt-[18px] max-w-[42rem]">
             Your permanent developer identity in the African tech ecosystem, with a public page anyone can check. Preview your card in real time as you complete your profile.
           </p>
         </header>
 
-        {/* Wizard */}
-        <section
-          aria-label="Claim your TID"
-          className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
-        >
-          <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-border-glass bg-bg-card">
-            <div className="border-b border-border-glass px-5 py-4 md:px-7">
+        <div className="grid items-start gap-14 lg:grid-cols-2 lg:gap-[60px]">
+          <section aria-label="Claim your TID" className="min-w-0">
+            <form onSubmit={handleSubmit} noValidate>
               <Stepper steps={STEPS} current={step} maxReached={maxReached} onSelect={goTo} />
-            </div>
 
-            <div className="px-5 py-6 md:px-7 md:py-8">
-              <p className="mb-1 hidden text-xs font-medium text-text-muted sm:block">
+              <p className="mt-8 text-sm text-text-muted">
                 Step {step + 1} of {STEPS.length}
               </p>
-              <h2 ref={headingRef} tabIndex={-1} className="text-xl font-bold tracking-tight text-text-primary outline-none md:text-2xl">
+              <h2 ref={headingRef} tabIndex={-1} className="display display-3 mt-1 outline-none">
                 {current.title}
               </h2>
-              <p className="mb-6 mt-1 text-sm text-text-secondary">{current.description}</p>
+              <p className="mt-3 mb-8">{current.description}</p>
 
               {/* Step 1: About you */}
               {step === 0 && (
@@ -192,7 +180,6 @@ export default function ClaimTIDPage() {
                       onChange={(e) => update("fullName", e.target.value)}
                       aria-invalid={Boolean(errors.fullName)}
                       aria-describedby={errors.fullName ? "fullName-error" : undefined}
-                      className="h-11"
                     />
                     {errors.fullName && <p id="fullName-error" className={fieldErrorClass}>{errors.fullName}</p>}
                   </div>
@@ -207,12 +194,11 @@ export default function ClaimTIDPage() {
                       onChange={(e) => update("email", e.target.value)}
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? "email-error" : "email-hint"}
-                      className="h-11"
                     />
                     {errors.email ? (
                       <p id="email-error" className={fieldErrorClass}>{errors.email}</p>
                     ) : (
-                      <p id="email-hint" className="mt-1.5 text-xs text-text-muted">
+                      <p id="email-hint" className={hintClass}>
                         Already have a TID? Use the same email to open your existing passport.
                       </p>
                     )}
@@ -228,7 +214,6 @@ export default function ClaimTIDPage() {
                       placeholder="e.g. Ghana, Kenya, Nigeria"
                       value={formData.country}
                       onChange={(e) => update("country", e.target.value)}
-                      className="h-11"
                     />
                     <datalist id="country-suggestions">
                       {COUNTRY_SUGGESTIONS.map((c) => (
@@ -244,18 +229,18 @@ export default function ClaimTIDPage() {
                 <div className="flex flex-col gap-6">
                   <fieldset aria-describedby={errors.role ? "role-error" : undefined}>
                     <legend className={labelClass}>Primary role</legend>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       {ROLES.map((role, i) => {
                         const selected = formData.role === role;
                         return (
                           <label
                             key={role}
                             className={cn(
-                              "flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3.5 py-3 text-sm transition-colors",
-                              "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-blue/50",
+                              "flex min-h-[52px] cursor-pointer items-center justify-between gap-3 border-[1.5px] px-4 py-2.5 transition-colors",
+                              "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus)",
                               selected
-                                ? "border-accent-blue bg-accent-blue-glow-soft font-medium text-text-primary"
-                                : "border-border-glass text-text-secondary hover:border-border-glass-hover hover:text-text-primary"
+                                ? "border-brand bg-accent-blue-glow-soft font-[650] text-text-primary"
+                                : "border-border-glass-hover hover:border-text-secondary hover:text-text-primary"
                             )}
                           >
                             <input
@@ -270,12 +255,12 @@ export default function ClaimTIDPage() {
                             {role}
                             <span
                               className={cn(
-                                "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
-                                selected ? "border-accent-blue bg-accent-blue text-white" : "border-border-glass-hover"
+                                "flex size-5 shrink-0 items-center justify-center rounded-full border-[1.5px]",
+                                selected ? "border-brand bg-brand text-white" : "border-border-glass-hover"
                               )}
                               aria-hidden="true"
                             >
-                              {selected && <Check size={10} strokeWidth={3} />}
+                              {selected && <Check size={12} strokeWidth={3} />}
                             </span>
                           </label>
                         );
@@ -296,7 +281,6 @@ export default function ClaimTIDPage() {
                       onChange={(e) => update("githubUrl", e.target.value)}
                       aria-invalid={Boolean(errors.githubUrl)}
                       aria-describedby={errors.githubUrl ? "githubUrl-error" : undefined}
-                      className="h-11"
                     />
                     {errors.githubUrl && <p id="githubUrl-error" className={fieldErrorClass}>{errors.githubUrl}</p>}
                   </div>
@@ -306,9 +290,9 @@ export default function ClaimTIDPage() {
               {/* Step 3: Skills */}
               {step === 2 && (
                 <div className="flex flex-col gap-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-text-primary">Suggested skills</span>
-                    <span className="text-xs tabular-nums text-text-muted" aria-live="polite">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                    <span className="font-[650] text-text-primary">Suggested skills</span>
+                    <span className="text-[0.9375rem] text-text-muted tabular-nums" aria-live="polite">
                       {skills.length} of {MAX_SKILLS} selected
                     </span>
                   </div>
@@ -324,14 +308,14 @@ export default function ClaimTIDPage() {
                           aria-pressed={selected}
                           disabled={full}
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                            "inline-flex min-h-10 cursor-pointer items-center gap-1.5 border-[1.5px] px-3.5 text-[0.9375rem] font-medium transition-colors",
                             selected
-                              ? "border-accent-blue bg-accent-blue text-white"
-                              : "border-border-glass text-text-secondary hover:border-border-glass-hover hover:text-text-primary",
-                            full && "cursor-not-allowed opacity-40 hover:border-border-glass hover:text-text-secondary"
+                              ? "border-brand bg-brand text-white"
+                              : "border-border-glass-hover hover:border-text-secondary hover:text-text-primary",
+                            full && "cursor-not-allowed opacity-40 hover:border-border-glass-hover hover:text-text-secondary"
                           )}
                         >
-                          {selected && <Check size={12} aria-hidden="true" />}
+                          {selected && <Check size={14} aria-hidden="true" />}
                           {skill}
                         </button>
                       );
@@ -357,10 +341,8 @@ export default function ClaimTIDPage() {
                         }}
                         aria-invalid={Boolean(errors.skill)}
                         aria-describedby={errors.skill ? "skill-error" : undefined}
-                        className="h-11"
                       />
-                      <Button type="button" variant="outline" className="h-11 shrink-0 px-4" onClick={addCustomSkill}>
-                        <Plus size={16} />
+                      <Button type="button" variant="ink" size="lg" onClick={addCustomSkill}>
                         Add
                       </Button>
                     </div>
@@ -374,35 +356,36 @@ export default function ClaimTIDPage() {
                         .map((s) => (
                           <span
                             key={s}
-                            className="inline-flex items-center gap-1 rounded-full border border-accent-blue bg-accent-blue py-1.5 pl-3 pr-1.5 text-xs font-medium text-white"
+                            className="inline-flex min-h-10 max-w-full items-center gap-1 bg-brand pl-3.5 text-[0.9375rem] font-medium text-white"
                           >
-                            {s}
+                            <span className="min-w-0 truncate">{s}</span>
                             <button
                               type="button"
                               onClick={() => toggleSkill(s)}
                               aria-label={`Remove ${s}`}
-                              className="rounded-full p-0.5 hover:bg-white/20"
+                              className="grid size-10 shrink-0 cursor-pointer place-items-center outline-offset-[-3px] outline-white hover:bg-black/20"
                             >
-                              <X size={12} />
+                              <X size={16} />
                             </button>
                           </span>
                         ))}
                     </div>
                   )}
 
-                  <p className="text-xs text-text-muted">Skills are optional and you can skip this step.</p>
+                  <p className="text-[0.9375rem] text-text-muted">Skills are optional and you can skip this step.</p>
                 </div>
               )}
 
               {/* Step 4: Review */}
               {step === 3 && (
-                <div className="flex flex-col gap-4">
+                <div>
                   {submitError && (
-                    <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400">
+                    <p role="alert" className="mb-6 border-[1.5px] border-danger px-4 py-3.5 font-medium text-danger">
                       {submitError}
-                    </div>
+                    </p>
                   )}
 
+                  <div className="rows">
                   {[
                     {
                       title: "About you",
@@ -422,116 +405,85 @@ export default function ClaimTIDPage() {
                       ],
                     },
                   ].map((section) => (
-                    <div key={section.title} className="rounded-lg border border-border-glass">
-                      <div className="flex items-center justify-between border-b border-border-glass px-4 py-2.5">
-                        <h3 className="text-sm font-semibold text-text-primary">{section.title}</h3>
-                        <button
-                          type="button"
-                          onClick={() => goTo(section.step)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-accent-blue-light hover:underline"
-                        >
-                          <Pencil size={12} aria-hidden="true" />
+                    <section key={section.title} className="py-5">
+                      <div className="mb-3 flex items-baseline justify-between gap-4">
+                        <h3 className="text-lg font-[750] text-text-primary">{section.title}</h3>
+                        <button type="button" onClick={() => goTo(section.step)} className="under cursor-pointer text-[0.9375rem]">
                           Edit<span className="sr-only"> {section.title.toLowerCase()}</span>
                         </button>
                       </div>
-                      <dl className="divide-y divide-border-glass">
+                      <dl className="grid gap-2">
                         {section.rows.map(([label, value]) => (
-                          <div key={label} className="flex flex-col gap-0.5 px-4 py-2.5 sm:flex-row sm:gap-4">
-                            <dt className="w-40 shrink-0 text-xs text-text-muted sm:text-sm">{label}</dt>
-                            <dd className="min-w-0 break-words text-sm text-text-primary">{value}</dd>
+                          <div key={label} className="grid gap-x-4 sm:grid-cols-[170px_1fr]">
+                            <dt className="text-text-muted">{label}</dt>
+                            <dd className="min-w-0 break-words text-text-primary">{value}</dd>
                           </div>
                         ))}
                       </dl>
-                    </div>
+                    </section>
                   ))}
 
-                  <div className="rounded-lg border border-border-glass">
-                    <div className="flex items-center justify-between border-b border-border-glass px-4 py-2.5">
-                      <h3 className="text-sm font-semibold text-text-primary">Your skills</h3>
-                      <button
-                        type="button"
-                        onClick={() => goTo(2)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-accent-blue-light hover:underline"
-                      >
-                        <Pencil size={12} aria-hidden="true" />
-                        Edit<span className="sr-only"> skills</span>
-                      </button>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 px-4 py-3">
+                    <section className="py-5">
+                      <div className="mb-3 flex items-baseline justify-between gap-4">
+                        <h3 className="text-lg font-[750] text-text-primary">Your skills</h3>
+                        <button type="button" onClick={() => goTo(2)} className="under cursor-pointer text-[0.9375rem]">
+                          Edit<span className="sr-only"> skills</span>
+                        </button>
+                      </div>
                       {skills.length > 0 ? (
-                        skills.map((s) => (
-                          <span key={s} className="rounded-full border border-border-glass px-2.5 py-1 text-xs text-text-secondary">
-                            {s}
-                          </span>
-                        ))
+                        <p className="break-words text-text-primary">{skills.join(", ")}</p>
                       ) : (
-                        <span className="text-sm text-text-muted">No skills selected</span>
+                        <p className="text-text-muted">No skills selected</p>
                       )}
-                    </div>
+                    </section>
                   </div>
 
-                  <div className="flex items-start gap-3 rounded-lg bg-bg-secondary px-4 py-3">
-                    <Lock className="mt-0.5 h-4 w-4 shrink-0 text-accent-blue" aria-hidden="true" />
-                    <p className="text-xs leading-relaxed text-text-muted">
-                      Once issued, your TID is permanently linked to your profile. Anyone can confirm it on your public Techfamz page or by scanning the QR code on your card. Your email is never shown publicly.
-                    </p>
-                  </div>
+                  <p className="mt-6 text-[0.9375rem]">
+                    Once issued, your TID is permanently linked to your profile. Anyone can confirm it on your public Techfamz page or by scanning the QR code on your card. Your email is never shown publicly.
+                  </p>
                 </div>
               )}
-            </div>
 
-            {/* Actions */}
-            <div className="flex items-center justify-between gap-3 border-t border-border-glass px-5 py-4 md:px-7">
-              {step > 0 ? (
-                <Button type="button" variant="outline" onClick={() => goTo(step - 1)} disabled={loading}>
-                  <ArrowLeft size={16} />
-                  Back
-                </Button>
-              ) : (
-                <span className="text-xs text-text-muted">Takes about a minute</span>
-              )}
+              {/* Actions */}
+              <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
+                {isLast ? (
+                  <Button type="submit" size="lg" disabled={loading}>
+                    {loading ? "Creating your TID..." : "Mint Your Developer Passport"}
+                    {loading && <Loader2 className="animate-spin" />}
+                  </Button>
+                ) : (
+                  <Button type="button" size="lg" onClick={handleContinue}>
+                    {step === 2 && skills.length === 0 ? "Skip for now" : "Continue"}
+                  </Button>
+                )}
 
-              {isLast ? (
-                <Button type="submit" disabled={loading} className="group">
-                  {loading ? (
-                    <>
-                      <Loader2 size={16} className="animate-spin" />
-                      Creating your TID...
-                    </>
-                  ) : (
-                    <>
-                      Mint Your Developer Passport
-                      <ArrowRight size={16} className="transition-transform duration-150 group-hover:translate-x-0.5" />
-                    </>
-                  )}
-                </Button>
-              ) : (
-                <Button type="button" onClick={handleContinue} className="group">
-                  {step === 2 && skills.length === 0 ? "Skip for now" : "Continue"}
-                  <ArrowRight size={16} className="transition-transform duration-150 group-hover:translate-x-0.5" />
-                </Button>
-              )}
-            </div>
-          </form>
-        </section>
+                {step > 0 ? (
+                  <Button type="button" variant="outline" onClick={() => goTo(step - 1)} disabled={loading}>
+                    Back
+                  </Button>
+                ) : (
+                  <span className="text-[0.9375rem] text-text-muted">Takes about a minute</span>
+                )}
+              </div>
+            </form>
+          </section>
 
-        {/* Live preview + reassurance */}
-        <aside className="lg:sticky lg:top-28 lg:col-start-1 lg:row-start-2 lg:self-start" aria-label="Passport preview">
-          <PassportPreview fullName={formData.fullName} role={formData.role} country={formData.country} skills={skills} />
+          {/* Live preview and reassurance */}
+          <aside className="min-w-0 lg:sticky lg:top-28" aria-label="Passport preview">
+            <PassportPreview fullName={formData.fullName} role={formData.role} country={formData.country} skills={skills} />
 
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-border-glass bg-bg-card p-4">
-              <Shield className="mb-1.5 h-5 w-5 text-accent-blue" aria-hidden="true" />
-              <h4 className="mb-0.5 text-xs font-bold text-text-primary">Public Verification</h4>
-              <p className="text-[11px] leading-relaxed text-text-muted">Anyone can confirm your TID on its public Techfamz page.</p>
-            </div>
-            <div className="rounded-lg border border-border-glass bg-bg-card p-4">
-              <Lock className="mb-1.5 h-5 w-5 text-accent-blue" aria-hidden="true" />
-              <h4 className="mb-0.5 text-xs font-bold text-text-primary">Private Email</h4>
-              <p className="text-[11px] leading-relaxed text-text-muted">Your email is never shown on your public profile.</p>
-            </div>
-          </div>
-        </aside>
+            <dl className="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+              <div>
+                <dt className="font-[650] text-text-primary">Public Verification</dt>
+                <dd className="text-[0.9375rem]">Anyone can confirm your TID on its public Techfamz page.</dd>
+              </div>
+              <div>
+                <dt className="font-[650] text-text-primary">Private Email</dt>
+                <dd className="text-[0.9375rem]">Your email is never shown on your public profile.</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
       </div>
     </main>
   );

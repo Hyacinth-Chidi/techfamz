@@ -33,18 +33,22 @@ export const COUNTRY_SUGGESTIONS = [
 export const STEPS = [
   {
     title: "About you",
+    short: "About you",
     description: "Your name goes on your passport. Your email stays private and is only used to send you your TID.",
   },
   {
     title: "Your role",
+    short: "Role",
     description: "Pick the discipline that best describes your work. You can add a GitHub or portfolio link too.",
   },
   {
     title: "Your skills",
+    short: "Skills",
     description: `Choose up to ${MAX_SKILLS} skills to show on your passport. Add your own if it isn't listed.`,
   },
   {
     title: "Review & claim",
+    short: "Review",
     description: "Check your details. Your TID is created as soon as you claim it.",
   },
 ] as const;

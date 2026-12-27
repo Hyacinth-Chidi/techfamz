@@ -1,74 +1,36 @@
-import React from "react";
-import { ShieldCheck } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function LoadingTIDCard() {
   return (
-    <main className="min-h-screen pt-28 pb-20 flex flex-col items-center">
-      {/* Background gradients */}
-
-
-      <div className="container max-w-4xl mx-auto px-4 relative z-10 flex flex-col items-center">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-bg-card border border-border-glass shadow-sm mb-6 opacity-70">
-            <ShieldCheck className="w-5 h-5 text-text-muted" />
-            <span className="text-sm font-semibold text-text-muted">Fetching Identity...</span>
+    <main className="band-blue pt-9 pb-16 lg:pt-16 lg:pb-[100px]">
+      <div className="wrap grid items-center gap-11 lg:grid-cols-[1.25fr_1fr] lg:gap-[60px]">
+        <div className="band-black cut grid w-full content-start gap-6 p-6 [--c:64px] sm:p-8 sm:[--c:92px]">
+          <div className="flex items-start justify-between gap-5">
+            <div>
+              <Skeleton className="h-[69px] w-[86px]" />
+              <p role="status" className="mt-3.5 text-sm text-text-secondary">Fetching Identity...</p>
+            </div>
+            <Skeleton className="size-24" />
           </div>
+          <div>
+            <Skeleton className="mb-3 h-9 w-3/4" />
+            <Skeleton className="h-6 w-36" />
+          </div>
+          <div className="flex flex-wrap gap-8">
+            <Skeleton className="h-10 w-32" />
+            <Skeleton className="h-10 w-20" />
+            <Skeleton className="h-10 w-24" />
+          </div>
+          <Skeleton className="h-10 w-2/3" />
+          <Skeleton className="h-4 w-44" />
         </div>
 
-        {/* Skeleton Card */}
-        <div className="w-full max-w-lg mx-auto mb-10">
-          <div className="relative w-full overflow-hidden rounded-2xl border border-border-glass bg-bg-card animate-pulse">
-            
-            {/* Header */}
-            <div className="p-6 md:p-8 flex items-start justify-between border-b border-border-glass/50 ">
-              <div>
-                <div className="h-4 w-32 bg-border-glass rounded mb-2"></div>
-                <div className="h-8 w-48 bg-border-glass rounded"></div>
-              </div>
-              <div className="w-12 h-12 bg-border-glass rounded-xl"></div>
-            </div>
-
-            {/* Body */}
-            <div className="p-6 md:p-8">
-              <div className="mb-8">
-                <div className="h-10 w-3/4 bg-border-glass rounded mb-3"></div>
-                <div className="h-5 w-1/2 bg-border-glass rounded mb-2"></div>
-                <div className="h-4 w-1/3 bg-border-glass rounded"></div>
-              </div>
-
-              {/* Skills */}
-              <div className="mb-8 flex flex-wrap gap-2">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-6 w-20 bg-border-glass rounded-full"></div>
-                ))}
-              </div>
-
-              {/* Footer */}
-              <div className="flex items-end justify-between mt-auto">
-                <div>
-                  <div className="h-3 w-24 bg-border-glass rounded mb-2"></div>
-                  <div className="h-4 w-32 bg-border-glass rounded"></div>
-                </div>
-                <div className="w-20 h-20 bg-border-glass rounded-xl transform rotate-[-2deg]"></div>
-              </div>
-            </div>
-          </div>
+        <div>
+          <Skeleton className="mb-4 h-8 w-72 max-w-full" />
+          <Skeleton className="mb-7 h-14 w-full max-w-[35rem]" />
+          <Skeleton className="arm w-52 [--arm-h:52px]" />
+          <Skeleton className="mt-6 h-11 w-80 max-w-full" />
         </div>
-
-        {/* Skeleton Actions */}
-        <div className="flex flex-col items-center gap-6 w-full max-w-lg opacity-50">
-          <div className="h-12 w-48 bg-border-glass rounded-lg"></div>
-          <div className="w-full h-px bg-gradient-to-r from-transparent via-border-glass to-transparent my-2" />
-          <div className="flex flex-col items-center gap-3">
-            <div className="h-4 w-32 bg-border-glass rounded mb-2"></div>
-            <div className="flex gap-3">
-              <div className="h-10 w-28 bg-border-glass rounded-lg"></div>
-              <div className="h-10 w-28 bg-border-glass rounded-lg"></div>
-              <div className="h-10 w-28 bg-border-glass rounded-lg"></div>
-            </div>
-          </div>
-        </div>
-
       </div>
     </main>
   );
