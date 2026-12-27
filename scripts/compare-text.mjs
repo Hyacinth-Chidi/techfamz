@@ -15,7 +15,7 @@ if (!baseA || !baseB) {
 
 async function load(base, path) {
   const res = await fetch(new URL(path, base), { signal: AbortSignal.timeout(45_000) });
-  return { status: res.status, text: visibleText(await res.text()) };
+  return { status: res.status, text: visibleText(await res.text()).map((block) => block.replace(/\s*[·•]\s*/g, " ").trim()) }; // dots between words are decoration
 }
 
 let paths = only.map((p) => `/${p}`);

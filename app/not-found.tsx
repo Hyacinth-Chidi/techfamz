@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { Metadata } from "next";
+import { Logo } from "@/components/brand/Logo";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "404: Page Not Found",
@@ -13,27 +14,23 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main className="min-h-screen flex items-center justify-center pt-20 pb-20 bg-bg-primary">
-      <div className="max-w-[600px] mx-auto px-5 text-center flex flex-col items-center">
-        <div className="text-[120px] md:text-[180px] font-extrabold leading-none tracking-tighter mb-4 select-none text-accent-blue-light">
-          404
-        </div>
-        
-        <h1 className="text-2xl md:text-4xl font-bold text-text-primary mb-6 tracking-tight">
-          Page not found
-        </h1>
-        
-        <p className="text-[1.1rem] text-text-secondary leading-relaxed mb-10 max-w-[400px] mx-auto">
-          We couldn&apos;t find the page you&apos;re looking for. It might have been moved, deleted, or perhaps never existed.
-        </p>
-
-        <Link
-          href="/"
-          className="group inline-flex items-center justify-center gap-2 h-11 px-6 font-semibold text-white rounded-lg bg-accent-blue transition-colors duration-150 hover:bg-blue-600"
-        >
-          <ArrowLeft size={18} className="transition-transform duration-150 group-hover:-translate-x-0.5" />
-          <span>Return Home</span>
+    <main className="band-black flex min-h-dvh flex-col">
+      <div className="wrap flex h-[66px] items-center lg:h-20">
+        <Link href="/">
+          <Logo />
         </Link>
+      </div>
+      <div className="wrap grid flex-1 content-center gap-x-[60px] gap-y-4 py-14 lg:grid-cols-[auto_1fr] lg:items-center">
+        <p className="display text-[clamp(6.5rem,24vw,19rem)] leading-[0.8] text-brand select-none">404</p>
+        <div>
+          <h1 className="display display-2">Page not found</h1>
+          <p className="lede mt-4 mb-8 max-w-[26rem]">
+            We couldn&apos;t find the page you&apos;re looking for. It might have been moved, deleted, or perhaps never existed.
+          </p>
+          <Button asChild size="lg">
+            <Link href="/">Return Home</Link>
+          </Button>
+        </div>
       </div>
     </main>
   );

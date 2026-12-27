@@ -117,6 +117,7 @@ export async function togglePublishStatus(id: string, currentStatus: boolean): P
 
   revalidatePath("/admin");
   revalidatePath("/admin/posts");
+  revalidatePath("/");
   revalidatePath("/blog");
   notifySearchEngines(changedPaths("/blog", { slug: post.slug, published: !post.published }, post));
   return { ok: true, data: null };
@@ -138,6 +139,7 @@ export async function deletePost(id: string): Promise<ActionResult> {
 
   revalidatePath("/admin");
   revalidatePath("/admin/posts");
+  revalidatePath("/");
   revalidatePath("/blog");
   notifySearchEngines(changedPaths("/blog", deleted, null));
   return { ok: true, data: null };
@@ -231,6 +233,7 @@ export async function savePost(data: {
 
   revalidatePath("/admin");
   revalidatePath("/admin/posts");
+  revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath(`/blog/${finalSlug}`);
   notifySearchEngines(changedPaths("/blog", before, savedPost));

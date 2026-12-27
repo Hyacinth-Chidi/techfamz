@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * A picture with the cut corner and a thin line around it. Without a picture it shows the mark.
- * `cut` is the width of the missing corner in pixels. Inside a link with the class "group" the
+ * `cut` is the width of the missing corner in pixels (smaller on a phone). Inside a link with the class "group" the
  * picture grows a little when the pointer is on the link.
  */
 export function Cover({
@@ -25,7 +25,7 @@ export function Cover({
   className?: string;
 }) {
   return (
-    <span className={cn("cut cut-media aspect-video", className)} style={{ "--c": `${cut}px` } as React.CSSProperties}>
+    <span className={cn("cut cut-media aspect-video", className)} style={{ "--c": `min(${cut}px, 14vw)` } as React.CSSProperties}>
       <span>
         {src ? (
           <Image

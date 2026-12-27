@@ -1,49 +1,22 @@
-"use client";
+import Link from "next/link";
 
-import { useRouter, useSearchParams } from "next/navigation";
-
-interface CategoryFilterProps {
-  categories: string[];
-}
-
-export function CategoryFilter({ categories }: CategoryFilterProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const activeCategory = searchParams.get("category");
-
-  const handleFilter = (category: string | null) => {
-    if (category) {
-      router.push(`/blog?category=${encodeURIComponent(category)}`, { scroll: false });
-    } else {
-      router.push("/blog", { scroll: false });
-    }
-  };
+/** The categories as a row of links. The chosen one has the blue line. */
+export function CategoryFilter({ categories, active }: { categories: string[]; active?: string }) {
+  const choices = [{ label: "All", value: undefined }, ...categories.map((c) => ({ label: c, value: c }))];
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <button
-        onClick={() => handleFilter(null)}
-        className={`py-1.5 px-3.5 rounded-full text-sm font-medium border transition-colors duration-150 cursor-pointer ${
-          !activeCategory
-            ? "bg-text-primary text-bg-primary border-text-primary"
-            : "bg-transparent text-text-secondary border-border-glass hover:text-text-primary hover:border-border-glass-hover"
-        }`}
-      >
-        All
-      </button>
-      {categories.map((cat) => (
-        <button
-          key={cat}
-          onClick={() => handleFilter(cat)}
-          className={`py-1.5 px-3.5 rounded-full text-sm font-medium border transition-colors duration-150 cursor-pointer ${
-            activeCategory === cat
-              ? "bg-text-primary text-bg-primary border-text-primary"
-              : "bg-transparent text-text-secondary border-border-glass hover:text-text-primary hover:border-border-glass-hover"
-          }`}
+    <nav aria-label="Categories" className="flex flex-wrap gap-x-6 gap-y-1">
+      {choices.map(({ label, value }) => (
+        <Link
+          key={label}
+          href={value ? `/blog?category=${encodeURIComponent(value)}` : "/blog"}
+          scroll={false}
+          aria-current={active === value ? "page" : undefined}
+          className="tab"
         >
-          {cat}
-        </button>
+          {label}
+        </Link>
       ))}
-    </div>
+    </nav>
   );
 }

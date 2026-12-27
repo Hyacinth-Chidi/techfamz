@@ -1,24 +1,12 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function PostCardSkeleton() {
+function PostCardSkeleton() {
   return (
-    <div className="flex flex-col">
-      {/* Cover Image Skeleton */}
-      <Skeleton className="aspect-[16/10] w-full rounded-xl bg-border-glass" />
-
-      <div className="pt-5">
-        {/* Meta info skeleton */}
-        <Skeleton className="h-3.5 w-32 rounded bg-border-glass mb-3" />
-
-        {/* Title skeleton */}
-        <div className="space-y-2 mb-3">
-          <Skeleton className="h-5 w-full rounded-md bg-border-glass" />
-          <Skeleton className="h-5 w-[75%] rounded-md bg-border-glass" />
-        </div>
-
-        {/* Excerpt skeleton */}
-        <Skeleton className="h-3.5 w-[90%] rounded bg-border-glass" />
-      </div>
+    <div>
+      <Skeleton className="cut aspect-video w-full [--c:46px]" />
+      <Skeleton className="mt-5 mb-2 h-5 w-full" />
+      <Skeleton className="mb-4 h-5 w-3/4" />
+      <Skeleton className="h-4 w-32" />
     </div>
   );
 }
@@ -26,25 +14,20 @@ export function PostCardSkeleton() {
 export function PostsListSkeleton() {
   return (
     <>
-      {/* Featured story skeleton */}
-      <div className="grid gap-6 md:grid-cols-[1.35fr_1fr] md:gap-10 md:items-center pb-12 mb-12 border-b border-border-glass">
-        <Skeleton className="aspect-[16/10] w-full rounded-xl bg-border-glass" />
+      <div className="mb-12 grid gap-5 lg:mb-[70px] lg:grid-cols-[1.5fr_1fr] lg:items-center lg:gap-11">
+        <Skeleton className="cut aspect-video w-full [--c:min(80px,14vw)]" />
         <div>
-          <Skeleton className="h-3.5 w-32 rounded bg-border-glass mb-4" />
-          <Skeleton className="h-8 w-full rounded-md bg-border-glass mb-3" />
-          <Skeleton className="h-8 w-[70%] rounded-md bg-border-glass mb-5" />
-          <Skeleton className="h-4 w-full rounded bg-border-glass mb-2" />
-          <Skeleton className="h-4 w-[85%] rounded bg-border-glass" />
+          <Skeleton className="mb-4 h-4 w-32" />
+          <Skeleton className="mb-3 h-9 w-full" />
+          <Skeleton className="mb-6 h-9 w-[70%]" />
+          <Skeleton className="mb-2 h-4 w-full" />
+          <Skeleton className="h-4 w-[85%]" />
         </div>
       </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
-        <PostCardSkeleton />
-        <PostCardSkeleton />
-        <PostCardSkeleton />
-        <PostCardSkeleton />
-        <PostCardSkeleton />
-        <PostCardSkeleton />
+      <div className="grid gap-x-8 gap-y-11 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <PostCardSkeleton key={i} />
+        ))}
       </div>
     </>
   );
@@ -52,45 +35,26 @@ export function PostsListSkeleton() {
 
 export function PostDetailSkeleton() {
   return (
-    <div className="max-w-[720px] mx-auto px-5 md:px-8">
-      {/* Breadcrumb */}
-      <Skeleton className="h-4 w-56 rounded bg-border-glass mb-10" />
-
-      <header className="mb-8">
-        <Skeleton className="h-3.5 w-24 rounded bg-border-glass mb-4" />
-        <div className="space-y-3 mb-6">
-          <Skeleton className="h-10 w-full rounded-lg bg-border-glass" />
-          <Skeleton className="h-10 w-[70%] rounded-lg bg-border-glass" />
-        </div>
-        <div className="space-y-2 mb-6">
-          <Skeleton className="h-5 w-full rounded bg-border-glass" />
-          <Skeleton className="h-5 w-[80%] rounded bg-border-glass" />
-        </div>
-        <Skeleton className="h-4 w-40 rounded bg-border-glass" />
-      </header>
-
-      {/* Share Actions Skeleton */}
-      <div className="flex items-center gap-2 py-4 mb-8 border-y border-border-glass">
-        <Skeleton className="h-9 w-9 rounded-full bg-border-glass" />
-        <Skeleton className="h-9 w-9 rounded-full bg-border-glass" />
-        <Skeleton className="h-9 w-9 rounded-full bg-border-glass" />
-        <Skeleton className="h-9 w-9 rounded-full bg-border-glass" />
+    <div className="mx-auto max-w-[760px] px-5 pt-9 pb-20 md:px-6 md:pt-[54px]">
+      <Skeleton className="mb-7 h-4 w-56" />
+      <Skeleton className="mb-3 h-11 w-full" />
+      <Skeleton className="mb-6 h-11 w-[70%]" />
+      <Skeleton className="mb-2 h-5 w-full" />
+      <Skeleton className="mb-6 h-5 w-[80%]" />
+      <Skeleton className="mb-6 h-4 w-48" />
+      <div className="mb-9 flex h-[77px] items-center gap-2 border-y border-border-glass">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="size-11" />
+        ))}
       </div>
-
-      {/* Cover Image */}
-      <Skeleton className="aspect-[16/9] w-full rounded-xl bg-border-glass mb-10" />
-
-      {/* Content Body */}
-      <div className="space-y-3 mb-8">
-        <Skeleton className="h-5 w-full rounded bg-border-glass" />
-        <Skeleton className="h-5 w-full rounded bg-border-glass" />
-        <Skeleton className="h-5 w-[90%] rounded bg-border-glass" />
-      </div>
-      <Skeleton className="h-7 w-[45%] rounded bg-border-glass mb-6" />
+      <Skeleton className="cut mb-10 aspect-video w-full [--c:min(80px,14vw)]" />
       <div className="space-y-3">
-        <Skeleton className="h-5 w-full rounded bg-border-glass" />
-        <Skeleton className="h-5 w-[95%] rounded bg-border-glass" />
-        <Skeleton className="h-5 w-[85%] rounded bg-border-glass" />
+        <Skeleton className="h-5 w-full" />
+        <Skeleton className="h-5 w-full" />
+        <Skeleton className="h-5 w-[90%]" />
+        <Skeleton className="mt-9! h-7 w-[45%]" />
+        <Skeleton className="h-5 w-full" />
+        <Skeleton className="h-5 w-[85%]" />
       </div>
     </div>
   );

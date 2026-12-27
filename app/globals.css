@@ -240,6 +240,11 @@
     @apply decoration-white;
   }
 
+  /* The title in a card that is one link (class "group") */
+  .title-link {
+    @apply decoration-brand decoration-2 underline-offset-4 group-hover:underline;
+  }
+
   /* Rows with a line above each and below the last */
   .rows > * {
     @apply border-t border-border-glass;

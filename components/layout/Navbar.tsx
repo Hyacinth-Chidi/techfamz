@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
-import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const navLinks = [
   { label: "About", href: "/about" },
@@ -17,153 +17,92 @@ const navLinks = [
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+    if (!menuOpen) return;
+    const closeOnEscape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
     };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
 
   return (
-    <>
-      <nav
-        className={`fixed top-0 inset-x-0 z-[100] h-16 md:h-[72px] px-5 md:px-8 flex items-center justify-between border-b transition-colors duration-200 ${
-          scrolled
-            ? "border-border-glass backdrop-blur-md"
-            : "border-transparent"
-        }`}
-        style={{
-          backgroundColor: scrolled ? "var(--surface-glass)" : "transparent",
-        }}
-      >
-        {/* Logo */}
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-text-primary"
-        >
-          <Image
-            src="/logo.png"
-            alt="Techfamz logo"
-            width={32}
-            height={32}
-            priority
-            className="rounded-full object-contain shrink-0"
-          />
-          <span className="text-[1.2rem] font-extrabold tracking-tight">
-            Tech<span className="text-accent-blue-light">famz</span>
-          </span>
+    <header className="band-black sticky top-0 z-40">
+      <div className="wrap flex h-[66px] items-center gap-6 lg:h-20">
+        <Link href="/" onClick={() => setMenuOpen(false)}>
+          <Logo />
         </Link>
 
-        {/* Desktop Nav Links */}
-        <div className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={isActive ? "page" : undefined}
-                className={`py-2 px-3.5 text-sm rounded-md transition-colors duration-150 ${
-                  isActive
-                    ? "text-text-primary font-semibold"
-                    : "text-text-secondary font-medium hover:text-text-primary"
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* Desktop CTA + Theme Toggle */}
-        <div className="hidden md:flex items-center gap-3">
-          <ThemeToggle />
-          <Button
-            asChild
-           
-            size="sm"
-            className="h-9 px-4 text-sm"
-          >
-            <Link href="/identity/claim" className="flex items-center gap-1.5">
-              Claim Your TID
-            </Link>
-          </Button>
-        </div>
-
-        {/* Mobile Hamburger */}
-        <button
-          className="flex md:hidden flex-col justify-center gap-1.5 w-9 h-9 items-center rounded-lg border border-border-glass text-text-primary p-1.5 z-[110]"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
-        >
-          <span
-            className={`block w-5 h-0.5 bg-current rounded-full transition-all duration-300 origin-center ${
-              menuOpen ? "translate-y-2 rotate-45" : ""
-            }`}
-          />
-          <span
-            className={`block w-5 h-0.5 bg-current rounded-full transition-all duration-300 ${
-              menuOpen ? "opacity-0 scale-x-0" : ""
-            }`}
-          />
-          <span
-            className={`block w-5 h-0.5 bg-current rounded-full transition-all duration-300 origin-center ${
-              menuOpen ? "-translate-y-2 -rotate-45" : ""
-            }`}
-          />
-        </button>
-      </nav>
-
-      {/* Mobile Dropdown Menu */}
-      <div
-        className={`flex md:hidden fixed top-[72px] inset-x-4 z-[99] border border-border-glass rounded-xl p-3 flex-col gap-1 shadow-xl transition-opacity duration-150 ${
-          menuOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
-        }`}
-        style={{ backgroundColor: "var(--surface-dialog)" }}
-      >
-        {navLinks.map((link) => {
-          const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
-          return (
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-7 lg:flex">
+          {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              aria-current={isActive ? "page" : undefined}
-              className={`block w-full py-3 px-4 text-sm rounded-lg transition-colors ${
-                isActive
-                  ? "text-text-primary bg-bg-secondary font-semibold"
-                  : "text-text-secondary font-medium hover:text-text-primary hover:bg-bg-secondary"
-              }`}
-              onClick={() => setMenuOpen(false)}
+              aria-current={isActive(link.href) ? "page" : undefined}
+              className="border-b-2 border-transparent pt-1.5 pb-1 text-[0.9375rem] font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary aria-[current=page]:border-brand aria-[current=page]:text-text-primary"
             >
               {link.label}
             </Link>
-          );
-        })}
+          ))}
+        </nav>
 
-        <div className="flex items-center justify-between py-3 px-4 my-1 border-t border-border-glass">
-          <span className="text-sm font-medium text-text-secondary">Theme Mode</span>
+        <div className="hidden items-center gap-3 lg:flex">
           <ThemeToggle />
+          <Button asChild>
+            <Link href="/identity/claim">Claim Your TID</Link>
+          </Button>
         </div>
 
-        <Button
-          asChild
-         
-          className="w-full h-11 text-sm flex items-center justify-center gap-2"
-          onClick={() => setMenuOpen(false)}
+        <button
+          ref={menuButton}
+          type="button"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-expanded={menuOpen}
+          aria-controls="site-menu"
+          className="-mr-3 ml-auto h-11 cursor-pointer px-3 font-[650] text-text-primary lg:hidden"
         >
-          <Link href="/identity/claim">
-            Claim Your TID
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </Button>
+          {menuOpen ? "Close" : "Menu"}
+        </button>
       </div>
-    </>
+
+      {/* Phone menu. "invisible" also keeps the keyboard out of it while it is closed. */}
+      <div
+        id="site-menu"
+        className={cn(
+          "band-black absolute inset-x-0 top-full max-h-[calc(100dvh-66px)] overflow-y-auto border-y border-border-glass transition-[opacity,visibility] duration-150 lg:hidden",
+          menuOpen ? "visible opacity-100" : "invisible opacity-0"
+        )}
+      >
+        <div className="wrap pt-2 pb-7">
+          <nav aria-label="Menu">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                onClick={() => setMenuOpen(false)}
+                className="display display-3 flex min-h-14 items-center border-b border-border-glass aria-[current=page]:text-accent-blue-light"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex items-center justify-between py-3">
+            <span>Theme Mode</span>
+            <ThemeToggle />
+          </div>
+          <Button asChild size="lg" onClick={() => setMenuOpen(false)}>
+            <Link href="/identity/claim">Claim Your TID</Link>
+          </Button>
+        </div>
+      </div>
+    </header>
   );
 }

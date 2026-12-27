@@ -1,13 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { Metadata, ResolvingMetadata } from "next";
-import Image from "next/image";
 import { format } from "date-fns";
 import Link from "next/link";
 import sanitizeHtml from "sanitize-html";
 import { SharePost } from "@/components/blog/SharePost";
 import CommentSection from "@/components/blog/CommentSection";
 import ViewTracker from "@/components/blog/ViewTracker";
+import { PostCard } from "@/components/blog/PostCard";
+import { Cover } from "@/components/brand/Cover";
 
 
 interface Props {
@@ -148,66 +149,43 @@ async function PostDetail({ slug }: { slug: string }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       
-      <article className="max-w-[720px] mx-auto px-5 md:px-8">
+      <article className="mx-auto max-w-[760px] px-5 pt-9 pb-20 md:px-6 md:pt-[54px]">
         <ViewTracker slug={post.slug} />
-        
-        {/* Breadcrumb Navigation */}
-        <nav className="flex items-center gap-2 text-sm text-text-muted mb-10 flex-wrap" aria-label="Breadcrumb">
-          <Link href="/blog" className="hover:text-text-primary transition-colors font-medium">
+
+        <nav className="mb-5 flex flex-wrap items-center gap-2 text-[0.90625rem] text-text-muted" aria-label="Breadcrumb">
+          <Link href="/blog" className="font-semibold text-accent-blue-light hover:underline hover:underline-offset-4">
             Blog
           </Link>
           {post.category && (
             <>
-              <span className="text-border-glass">/</span>
-              <Link 
-                href={`/blog?category=${encodeURIComponent(post.category)}`} 
-                className="hover:text-text-primary transition-colors font-medium"
+              <span>/</span>
+              <Link
+                href={`/blog?category=${encodeURIComponent(post.category)}`}
+                className="font-semibold text-accent-blue-light hover:underline hover:underline-offset-4"
               >
                 {post.category}
               </Link>
             </>
           )}
-          <span className="text-border-glass">/</span>
-          <span className="text-text-muted truncate max-w-[200px]">{post.title}</span>
+          <span>/</span>
+          <span className="max-w-[200px] truncate">{post.title}</span>
         </nav>
 
-        <header className="mb-8">
-          {post.category && (
-            <span className="eyebrow">{post.category}</span>
-          )}
-
-          <h1 className="text-[clamp(2rem,4.5vw,3rem)] font-extrabold leading-[1.15] tracking-[-0.025em] text-text-primary mb-5">
+        <header className="mb-6">
+          <h1 className="mb-5 text-[clamp(2.0625rem,4vw,3.25rem)] leading-[1.08] font-extrabold tracking-[-0.024em] text-balance break-words [font-stretch:112%]">
             {post.title}
           </h1>
-
-          {post.excerpt && (
-            <p className="text-lg md:text-xl text-text-secondary leading-relaxed mb-6">
-              {post.excerpt}
-            </p>
-          )}
-
-          <div className="flex items-center gap-2 text-sm text-text-muted">
-            <time dateTime={post.createdAt.toISOString()}>
-              {format(post.createdAt, "MMMM d, yyyy")}
-            </time>
-            <span aria-hidden="true">·</span>
+          {post.excerpt && <p className="mb-4 text-lg leading-normal text-text-muted md:text-[1.3125rem]">{post.excerpt}</p>}
+          <p className="flex flex-wrap gap-x-4 text-[0.9375rem] text-text-muted">
+            <time dateTime={post.createdAt.toISOString()}>{format(post.createdAt, "MMMM d, yyyy")}</time>{" "}
             <span>{getReadingMinutes(post.content)} min read</span>
-          </div>
+          </p>
         </header>
 
-        <SharePost title={post.title} path={`/blog/${post.slug}`} className="py-4 mb-8 border-y border-border-glass" />
+        <SharePost title={post.title} path={`/blog/${post.slug}`} className="mb-9" />
 
         {post.coverImage && (
-          <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden mb-10 border border-border-glass bg-bg-secondary">
-            <Image
-              src={post.coverImage}
-              alt={post.title}
-              fill
-              priority
-              sizes="(min-width: 768px) 656px, 100vw"
-              className="object-cover"
-            />
-          </div>
+          <Cover src={post.coverImage} alt={post.title} cut={80} sizes="(min-width: 768px) 712px, 92vw" priority className="mb-10" />
         )}
 
         <div
@@ -240,7 +218,7 @@ async function PostDetail({ slug }: { slug: string }) {
           }}
         />
 
-        <SharePost title={post.title} path={`/blog/${post.slug}`} className="mt-12 py-4 border-y border-border-glass" />
+        <SharePost title={post.title} path={`/blog/${post.slug}`} className="mt-12" />
 
         <CommentSection postId={post.id} />
       </article>
@@ -252,7 +230,7 @@ export default async function BlogPostPage({ params }: Props) {
   const resolvedParams = await params;
 
   return (
-    <main className="min-h-screen pt-28 pb-24 bg-bg-primary">
+    <main className="min-h-screen">
       <Suspense fallback={<PostDetailSkeleton />}>
         <PostDetail slug={resolvedParams.slug} />
       </Suspense>
@@ -271,46 +249,14 @@ async function RelatedPosts({ slug }: { slug: string }) {
   if (related.length === 0) return null;
 
   return (
-    <section className="max-w-[1100px] mx-auto px-5 md:px-8 mt-20 pt-12 border-t border-border-glass">
-      <h2 className="text-2xl font-bold text-text-primary mb-8">
-        {post.category ? `More in ${post.category}` : "More Articles"}
-      </h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {related.map((relatedPost) => (
-          <Link
-            key={relatedPost.id}
-            href={`/blog/${relatedPost.slug}`}
-            className="group flex flex-col bg-bg-card border border-border-glass rounded-xl overflow-hidden transition-colors duration-150 hover:border-border-glass-hover"
-          >
-            <div className="relative aspect-[16/10] overflow-hidden bg-bg-secondary">
-              {relatedPost.coverImage ? (
-                <Image
-                  src={relatedPost.coverImage}
-                  alt={relatedPost.title}
-                  fill
-                  sizes="(min-width: 768px) 340px, 100vw"
-                  className="object-cover"
-                />
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Image src="/logo.png" alt="Techfamz" width={36} height={36} className="object-contain opacity-30 grayscale" />
-                </div>
-              )}
-            </div>
-            <div className="p-5">
-              <div className="flex items-center gap-2 text-xs text-text-muted mb-2">
-                {relatedPost.category && <span className="font-semibold text-accent-blue-light">{relatedPost.category}</span>}
-                {relatedPost.category && <span aria-hidden="true">·</span>}
-                <time dateTime={relatedPost.createdAt.toISOString()}>
-                  {format(new Date(relatedPost.createdAt), "MMM d, yyyy")}
-                </time>
-              </div>
-              <h3 className="text-base font-bold text-text-primary leading-snug group-hover:text-accent-blue-light transition-colors line-clamp-2">
-                {relatedPost.title}
-              </h3>
-            </div>
-          </Link>
-        ))}
+    <section className="bg-bg-secondary pt-14 pb-20 lg:pt-[70px] lg:pb-[90px]">
+      <div className="wrap">
+        <h2 className="display display-3 mb-8">{post.category ? `More in ${post.category}` : "More Articles"}</h2>
+        <div className="grid gap-x-8 gap-y-11 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((relatedPost) => (
+            <PostCard key={relatedPost.id} post={relatedPost} heading="h3" />
+          ))}
+        </div>
       </div>
     </section>
   );
