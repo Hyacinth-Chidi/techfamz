@@ -1,12 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MotionConfig } from "motion/react";
-import FluidTabs from "@/components/animata/tabs/fluid-tabs";
 import BarChart from "@/components/animata/graphs/bar-chart";
 import DonutChart from "@/components/animata/graphs/donut-chart";
-import Counter from "@/components/animata/text/counter";
-import { PageHeader, Panel, StatCard } from "@/components/admin/AdminUI";
+import { PageHeader, Panel, Segmented, StatCard } from "@/components/admin/AdminUI";
 import { BarList } from "@/components/admin/BarList";
 import {
   countByMonth,
@@ -34,10 +31,13 @@ export type AnalyticsData = {
 };
 
 const RANGES = [
-  { label: "Last 6 months", months: 6 },
-  { label: "Last 12 months", months: 12 },
-  { label: "All time", months: null },
+  { value: "6", label: "Last 6 months", months: 6 },
+  { value: "12", label: "Last 12 months", months: 12 },
+  { value: "all", label: "All time", months: null },
 ] as const;
+type Range = (typeof RANGES)[number];
+
+const count = (n: number) => n.toLocaleString("en-US");
 
 function ChartPanel({
   title,
@@ -55,9 +55,9 @@ function ChartPanel({
   return (
     <Panel title={title} description={description}>
       {total === 0 ? (
-        <p className="px-4 py-16 text-center text-sm text-text-muted">{emptyText}</p>
+        <p className="bg-bg-secondary px-6 py-7">{emptyText}</p>
       ) : (
-        <div className="px-4 pb-4 pt-10">{children}</div>
+        children
       )}
     </Panel>
   );
@@ -67,13 +67,13 @@ function Meter({ label, part, whole, unitLabel }: { label: string; part: number;
   const pct = percent(part, whole);
   return (
     <div className="flex items-center gap-4">
-      <DonutChart size={64} progress={pct} label={`${label}: ${part} of ${whole} ${unitLabel} (${pct}%)`}>
-        <span className="text-sm font-semibold tabular-nums text-text-primary">{pct}%</span>
+      <DonutChart size={72} progress={pct} label={`${label}: ${part} of ${whole} ${unitLabel} (${pct}%)`}>
+        <span className="text-sm font-bold text-text-primary tabular-nums">{pct}%</span>
       </DonutChart>
       <div className="min-w-0">
-        <div className="text-sm font-medium text-text-primary">{label}</div>
-        <div className="text-xs text-text-muted">
-          {part.toLocaleString("en-US")} of {whole.toLocaleString("en-US")} {unitLabel}
+        <div className="font-[650] text-text-primary">{label}</div>
+        <div className="text-sm text-text-muted">
+          {count(part)} of {count(whole)} {unitLabel}
         </div>
       </div>
     </div>
@@ -81,8 +81,8 @@ function Meter({ label, part, whole, unitLabel }: { label: string; part: number;
 }
 
 export default function AnalyticsClient({ data, now: nowIso }: { data: AnalyticsData; now: string }) {
-  const [rangeIndex, setRangeIndex] = useState(1);
-  const range = RANGES[rangeIndex];
+  const [period, setPeriod] = useState<Range["value"]>("12");
+  const range = RANGES.find((r) => r.value === period) ?? RANGES[1];
   const now = useMemo(() => new Date(nowIso), [nowIso]);
 
   const view = useMemo(() => {
@@ -128,53 +128,47 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
   const totals = { developers: data.developers.length };
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <PageHeader
         title="Analytics"
         description="Growth of the TID registry, the blog and the community. Every number below follows the selected period."
       />
 
       {/* Period filter: scopes everything below it */}
-      <FluidTabs activeIndex={rangeIndex} onActiveIndexChange={setRangeIndex} className="mb-6 w-auto max-w-none justify-start">
-        <FluidTabs.List aria-label="Time period">
-          {RANGES.map((r) => (
-            <FluidTabs.Tab key={r.label}>
-              <FluidTabs.Label>{r.label}</FluidTabs.Label>
-            </FluidTabs.Tab>
-          ))}
-        </FluidTabs.List>
-      </FluidTabs>
+      <div role="group" aria-label="Time period">
+        <Segmented value={period} onChange={setPeriod} options={RANGES.map(({ value, label }) => ({ value, label }))} />
+      </div>
 
       {/* Key numbers */}
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mt-7 mb-11 grid grid-cols-2 gap-x-7 gap-y-6 sm:grid-cols-3 xl:grid-cols-5">
         <StatCard
           label="New TID holders"
-          value={<Counter targetValue={view.developers.length} />}
+          value={count(view.developers.length)}
           hint={`${totals.developers.toLocaleString("en-US")} in total`}
         />
         <StatCard
           label="Posts published"
-          value={<Counter targetValue={view.published.length} />}
+          value={count(view.published.length)}
           hint={`${(view.posts.length - view.published.length).toLocaleString("en-US")} drafts started`}
         />
         <StatCard
           label="Views on those posts"
-          value={<Counter targetValue={view.views} />}
+          value={count(view.views)}
           hint="Lifetime views per post"
         />
         <StatCard
           label="Comments"
-          value={<Counter targetValue={view.comments.length} />}
+          value={count(view.comments.length)}
           hint={`${view.comments.filter((c) => c.isHidden).length} hidden`}
         />
         <StatCard
           label="Jobs posted"
-          value={<Counter targetValue={view.jobs.length} />}
+          value={count(view.jobs.length)}
           hint={`${view.jobs.filter((j) => j.published).length} published`}
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid gap-x-12 gap-y-11 lg:grid-cols-2">
         <ChartPanel
           title="TID registrations"
           description="New Techfamz Identities per month"
@@ -211,7 +205,7 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
         </ChartPanel>
 
         <Panel title="Health" description="Shares within this period">
-          <div className="flex flex-col gap-5 px-4 py-5">
+          <div className="flex flex-col gap-5">
             <Meter label="Posts published" part={view.published.length} whole={view.posts.length} unitLabel="posts created" />
             <Meter
               label="TID holders with a GitHub link"
@@ -229,8 +223,8 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
         </Panel>
       </div>
 
-      <h2 className="mb-3 mt-10 text-sm font-semibold text-text-primary">TID holders in this period</h2>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <h2 className="display mt-14 mb-6 text-[1.625rem]">TID holders in this period</h2>
+      <div className="grid gap-x-12 gap-y-11 md:grid-cols-2 xl:grid-cols-3">
         <Panel title="By role">
           <BarList rows={view.roles} unit="TID holders" emptyText="No TID holders in this period." />
         </Panel>
@@ -242,10 +236,10 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
         </Panel>
       </div>
 
-      <p className="mt-8 text-xs text-text-muted">
+      <p className="mt-11 max-w-[75ch] text-sm text-text-muted">
         Post views are lifetime totals per post; the site does not record daily view history, so views are grouped by
         each post&apos;s publish month rather than by when the visit happened.
       </p>
-    </MotionConfig>
+    </>
   );
 }

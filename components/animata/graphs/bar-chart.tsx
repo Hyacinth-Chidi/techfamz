@@ -1,12 +1,11 @@
 "use client";
 
 // Adapted from Animata Bar Chart (MIT): https://animata.design/docs/graphs/bar-chart
-// Changes for real data and accessibility: takes values instead of percentages; columns are
-// capped at 24px with a 4px rounded data end on a hairline baseline; the peak column is
-// direct-labelled; every column has a hover/keyboard tooltip; an sr-only table carries all
-// values. Keeps Animata's grow-in animation (disabled by prefers-reduced-motion in globals.css).
+// Changes for real data and accessibility: takes values instead of percentages; square columns in
+// one blue on a thin baseline, with their values above them; every column has a hover/keyboard
+// tooltip; an sr-only table carries all values. Without the grow-in animation.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -30,28 +29,24 @@ interface BarChartProps {
 }
 
 const fmt = (n: number) => n.toLocaleString("en-US");
+/** With more columns than this, only the highest one shows its value and some months stay unnamed. */
+const ROOM_FOR_LABELS = 12;
 
-export default function BarChart({ items, unit, title, height = 160, className }: BarChartProps) {
-  const [grown, setGrown] = useState(false);
+export default function BarChart({ items, unit, title, height = 200, className }: BarChartProps) {
   const [active, setActive] = useState<number | null>(null);
-
-  useEffect(() => {
-    // Let the columns grow in once after mount
-    const timeout = setTimeout(() => setGrown(true), 150);
-    return () => clearTimeout(timeout);
-  }, []);
 
   const max = Math.max(1, ...items.map((i) => i.value));
   const peakIndex = items.reduce((best, item, i) => (item.value > items[best].value ? i : best), 0);
-  // Room above the tallest column for its value label
-  const plotHeight = height - 22;
-  const labelEvery = items.length > 12 ? Math.ceil(items.length / 12) : 1;
+  // Room above the tallest column for its value
+  const plotHeight = height - 26;
+  const crowded = items.length > ROOM_FOR_LABELS;
+  const labelEvery = Math.ceil(items.length / ROOM_FOR_LABELS);
+  const gap = crowded ? "gap-[2px]" : "gap-1.5 sm:gap-2.5";
 
   return (
-    <figure className={cn("w-full", className)}>
-      <div className="relative flex items-end gap-[2px] border-b border-border-glass-hover" style={{ height }}>
+    <figure className={cn("@container w-full", className)}>
+      <div className={cn("relative flex items-end border-b border-text-muted", gap)} style={{ height }}>
         {items.map((item, i) => {
-          const barHeight = grown ? (item.value / max) * plotHeight : 0;
           const name = item.fullLabel ?? item.label;
           return (
             <div
@@ -63,30 +58,26 @@ export default function BarChart({ items, unit, title, height = 160, className }
               onPointerLeave={() => setActive((current) => (current === i ? null : current))}
               onFocus={() => setActive(i)}
               onBlur={() => setActive((current) => (current === i ? null : current))}
-              className="group relative flex h-full flex-1 flex-col items-center justify-end outline-none"
+              className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end"
             >
-              {i === peakIndex && item.value > 0 && (
-                <span className="mb-1 text-[11px] font-medium tabular-nums text-text-secondary">
-                  {fmt(item.value)}
-                </span>
+              {item.value > 0 && (!crowded || i === peakIndex) && (
+                <span className="mb-1 text-sm leading-none font-bold text-text-primary tabular-nums">{fmt(item.value)}</span>
               )}
               <div
-                className={cn(
-                  "w-full max-w-6 rounded-t-[4px] bg-[#2a78d6] transition-[height,opacity] duration-500 ease-out dark:bg-[#3987e5]",
-                  active !== null && active !== i && "opacity-45",
-                  "group-focus-visible:ring-2 group-focus-visible:ring-accent-blue/50 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg-card"
-                )}
-                style={{ height: item.value > 0 ? Math.max(barHeight, 2) : 0 }}
+                className={cn("w-full max-w-16 rounded-t-[3px] bg-chart transition-opacity", active !== null && active !== i && "opacity-45")}
+                style={{ height: item.value > 0 ? Math.max((item.value / max) * plotHeight, 2) : 0 }}
               />
               {active === i && (
                 <div
                   role="presentation"
-                  className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-[calc(100%+4px)] whitespace-nowrap rounded-md border border-border-glass bg-bg-card px-2.5 py-1.5 text-xs shadow-lg"
+                  className={cn(
+                    "pointer-events-none absolute top-0 z-20 -translate-y-[calc(100%+6px)] bg-text-primary px-3 py-2 text-sm whitespace-nowrap text-bg-primary",
+                    // The outer columns keep it inside the page
+                    i < items.length / 3 ? "left-0" : i >= (items.length * 2) / 3 ? "right-0" : "left-1/2 -translate-x-1/2"
+                  )}
                 >
-                  <div className="font-semibold tabular-nums text-text-primary">
-                    {fmt(item.value)} <span className="font-normal text-text-muted">{unit}</span>
-                  </div>
-                  <div className="text-text-muted">{name}</div>
+                  <span className="font-bold tabular-nums">{fmt(item.value)}</span> {unit}
+                  <span className="block">{name}</span>
                 </div>
               )}
             </div>
@@ -94,10 +85,16 @@ export default function BarChart({ items, unit, title, height = 160, className }
         })}
       </div>
 
-      <div className="mt-2 flex gap-[2px]" aria-hidden="true">
+      <div className={cn("mt-2 flex", gap)} aria-hidden="true">
         {items.map((item, i) => (
-          <span key={`${item.label}-axis-${i}`} className="flex-1 truncate text-center text-[11px] text-text-muted">
-            {i % labelEvery === 0 ? item.label : ""}
+          <span key={`${item.label}-axis-${i}`} className="min-w-0 flex-1 text-center text-sm whitespace-nowrap text-text-muted">
+            {i % labelEvery === 0 && (
+              <>
+                {item.label.slice(0, 1)}
+                {/* Next to each other, whole month names need a wide chart */}
+                <span className={items.length > 6 ? "hidden @md:inline" : undefined}>{item.label.slice(1)}</span>
+              </>
+            )}
           </span>
         ))}
       </div>

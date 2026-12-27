@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /*
@@ -139,6 +140,62 @@ export function EmptyState({
       <p className="text-lg font-[750] text-text-primary">{title}</p>
       {description && <p className="mt-1.5 max-w-[60ch]">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
+
+/** Holds the search field, the choices and the underlined filters above a list. */
+export function FilterBar({ children }: { children: React.ReactNode }) {
+  return <div className="mb-7 flex flex-col items-start gap-x-6 gap-y-4 md:flex-row md:flex-wrap md:items-center">{children}</div>;
+}
+
+export function SearchField({
+  value,
+  onChange,
+  placeholder,
+  label,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  label: string;
+}) {
+  return (
+    <div className="relative w-full md:w-[360px]">
+      <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={label}
+        className={cn(adminInputClass, "pl-10", value && "pr-11")}
+      />
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          aria-label="Clear search"
+          title="Clear search"
+          className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center text-text-muted transition-colors hover:text-text-primary focus-visible:outline-offset-0"
+        >
+          <X size={16} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** The line under a list, such as "Showing 3 of 30 posts". */
+export function ListCount({ children }: { children: React.ReactNode }) {
+  return <p className="mt-4 text-sm text-text-muted">{children}</p>;
+}
+
+/** Why a form could not be saved. */
+export function FormError({ children }: { children: React.ReactNode }) {
+  return (
+    <div role="alert" className="border-[1.5px] border-danger px-3.5 py-2.5 text-danger">
+      {children}
     </div>
   );
 }

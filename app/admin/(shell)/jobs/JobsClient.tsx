@@ -8,10 +8,7 @@ import {
   EyeOff,
   MoreHorizontal,
   Pencil,
-  Plus,
-  Search,
   Trash2,
-  X,
 } from "lucide-react";
 import { deleteJob, toggleJobPublish } from "@/app/admin/actions";
 import type { getJobs } from "@/app/admin/actions";
@@ -27,6 +24,9 @@ import {
   EmptyState,
   PageHeader,
   Panel,
+  FilterBar,
+  ListCount,
+  SearchField,
   Segmented,
   StatusBadge,
   adminInputClass,
@@ -148,9 +148,9 @@ export default function JobsClient({ initialJobs }: { initialJobs: Job[] }) {
   const description =
     jobs.length === 0
       ? "Post and manage listings for the job board."
-      : `Post and manage listings for the job board · ${jobs.length} listing${
+      : `Post and manage listings for the job board. ${jobs.length} listing${
           jobs.length === 1 ? "" : "s"
-        } from ${companyCount} compan${companyCount === 1 ? "y" : "ies"}`;
+        } from ${companyCount} compan${companyCount === 1 ? "y" : "ies"}.`;
 
   return (
     <div>
@@ -158,11 +158,8 @@ export default function JobsClient({ initialJobs }: { initialJobs: Job[] }) {
         title="Jobs"
         description={description}
         actions={
-          <Button asChild size="xs">
-            <Link href="/admin/jobs/editor/new">
-              <Plus size={14} />
-              Post a job
-            </Link>
+          <Button asChild>
+            <Link href="/admin/jobs/editor/new">Post a job</Link>
           </Button>
         }
       />
@@ -173,50 +170,21 @@ export default function JobsClient({ initialJobs }: { initialJobs: Job[] }) {
             title="No jobs yet"
             description="Post the first listing for the job board. Drafts stay private until you publish them."
             action={
-              <Button asChild size="xs">
-                <Link href="/admin/jobs/editor/new">
-                  <Plus size={14} />
-                  Post a job
-                </Link>
+              <Button asChild>
+                <Link href="/admin/jobs/editor/new">Post a job</Link>
               </Button>
             }
           />
         ) : (
           <>
-            {/* Filters */}
-            <div className="flex flex-col gap-2 border-b border-border-glass p-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <div className="relative w-full sm:max-w-xs sm:flex-1">
-                <Search
-                  size={14}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
-                  aria-hidden="true"
-                />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search title, company or location"
-                  aria-label="Search jobs"
-                  className={cn(adminInputClass, "pl-8 pr-8")}
-                />
-                {search && (
-                  <button
-                    type="button"
-                    onClick={() => setSearch("")}
-                    aria-label="Clear search"
-                    title="Clear search"
-                    className="absolute right-1.5 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded text-text-muted transition-colors hover:text-text-primary"
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
+            <FilterBar>
+              <SearchField value={search} onChange={setSearch} placeholder="Search title, company or location" label="Search jobs" />
 
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
                 aria-label="Filter by job type"
-                className={cn(adminInputClass, "sm:w-40")}
+                className={cn(adminInputClass, "md:w-44")}
               >
                 <option value="all">All types</option>
                 {typeOptions.map((t) => (
@@ -226,7 +194,6 @@ export default function JobsClient({ initialJobs }: { initialJobs: Job[] }) {
                 ))}
               </select>
 
-              <div className="self-start sm:self-auto">
                 <Segmented<StatusFilter>
                   value={statusFilter}
                   onChange={setStatusFilter}
@@ -236,27 +203,20 @@ export default function JobsClient({ initialJobs }: { initialJobs: Job[] }) {
                     { value: "draft", label: `Drafts (${draftCount})` },
                   ]}
                 />
-              </div>
 
               {hasFilters && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={clearFilters}
-                  className="self-start text-text-muted hover:text-text-primary sm:self-auto"
-                >
+                <Button type="button" variant="link" onClick={clearFilters}>
                   Clear
                 </Button>
               )}
-            </div>
+            </FilterBar>
 
             {filteredJobs.length === 0 ? (
               <EmptyState
                 title="No jobs match your filters"
                 description="Try a different search, or clear the filters to see every listing."
                 action={
-                  <Button type="button" variant="outline" size="xs" onClick={clearFilters}>
+                  <Button type="button" variant="outline" onClick={clearFilters}>
                     Clear filters
                   </Button>
                 }
@@ -272,7 +232,7 @@ export default function JobsClient({ initialJobs }: { initialJobs: Job[] }) {
                         <th className={cn(adminTable.th, "hidden lg:table-cell")}>Type</th>
                         <th className={adminTable.th}>Status</th>
                         <th className={cn(adminTable.th, "hidden sm:table-cell")}>Posted</th>
-                        <th className={cn(adminTable.th, "w-12")}>
+                        <th className={cn(adminTable.th, "w-10")}>
                           <span className="sr-only">Actions</span>
                         </th>
                       </tr>
@@ -287,20 +247,20 @@ export default function JobsClient({ initialJobs }: { initialJobs: Job[] }) {
                             className={cn(adminTable.tr, pending && "opacity-60")}
                             aria-busy={pending || undefined}
                           >
-                            <td className={cn(adminTable.td, "min-w-[220px]")}>
+                            <td className={cn(adminTable.td, "w-full min-w-44")}>
                               <Link
                                 href={`/admin/jobs/editor/${job.id}`}
-                                className="font-medium text-text-primary transition-colors hover:text-accent-blue-light"
+                                className="leading-snug font-[650] text-text-primary underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-brand"
                               >
                                 {job.title}
                               </Link>
-                              <div className="mt-0.5 text-xs text-text-muted">
-                                {job.company}
-                                <span className="md:hidden"> · {job.location}</span>
-                                <span className="lg:hidden"> · {job.type}</span>
+                              <div className="mt-0.5 flex flex-wrap gap-x-3.5 text-sm text-text-muted">
+                                <span>{job.company}</span>
+                                <span className="md:hidden">{job.location}</span>
+                                <span className="lg:hidden">{job.type}</span>
                               </div>
                             </td>
-                            <td className={cn(adminTable.td, "hidden text-text-secondary md:table-cell")}>
+                            <td className={cn(adminTable.td, "hidden min-w-36 text-text-secondary md:table-cell")}>
                               {job.location}
                             </td>
                             <td
@@ -332,7 +292,7 @@ export default function JobsClient({ initialJobs }: { initialJobs: Job[] }) {
                                     disabled={pending}
                                     aria-label={`Actions for ${job.title}`}
                                     title="Actions"
-                                    className="text-text-muted hover:text-text-primary data-[state=open]:bg-text-primary/[0.07] data-[state=open]:text-text-primary"
+                                    className="text-text-muted hover:text-text-primary"
                                   >
                                     <MoreHorizontal size={16} />
                                   </Button>
@@ -383,9 +343,9 @@ export default function JobsClient({ initialJobs }: { initialJobs: Job[] }) {
                     </tbody>
                   </table>
                 </div>
-                <div className="border-t border-border-glass px-4 py-2.5 text-xs text-text-muted">
+                <ListCount>
                   Showing {filteredJobs.length} of {jobs.length} job{jobs.length === 1 ? "" : "s"}
-                </div>
+                </ListCount>
               </>
             )}
           </>

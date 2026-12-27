@@ -2,7 +2,6 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { format, formatDistanceToNow } from "date-fns";
-import { ExternalLink, Eye, EyeOff, Search, Trash2, X } from "lucide-react";
 import { toggleCommentVisibility, deleteComment } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,8 +9,10 @@ import {
   Panel,
   StatusBadge,
   EmptyState,
+  FilterBar,
+  ListCount,
+  SearchField,
   Segmented,
-  adminInputClass,
 } from "@/components/admin/AdminUI";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
 import { runAction } from "@/components/admin/run-action";
@@ -143,35 +144,9 @@ export default function CommentsClient({
       />
 
       {comments.length > 0 && (
-        <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center">
-          <div className="relative md:w-80">
-            <Search
-              size={14}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, email, comment or post"
-              aria-label="Search comments"
-              className={cn(adminInputClass, "pl-8", search && "pr-9")}
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                aria-label="Clear search"
-                title="Clear search"
-                className="absolute right-1.5 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/40"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+        <FilterBar>
+          <SearchField value={search} onChange={setSearch} placeholder="Name, email, comment or post" label="Search comments" />
 
-          <div className="flex items-center gap-3">
             <Segmented
               value={status}
               onChange={setStatus}
@@ -182,16 +157,11 @@ export default function CommentsClient({
               ]}
             />
             {filtersActive && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="rounded text-xs font-medium text-text-muted underline-offset-4 transition-colors hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/40"
-              >
+              <Button variant="link" onClick={clearFilters}>
                 Clear
-              </button>
+              </Button>
             )}
-          </div>
-        </div>
+        </FilterBar>
       )}
 
       <Panel>
@@ -205,37 +175,33 @@ export default function CommentsClient({
             title="No comments match these filters"
             description="Try another search term or status."
             action={
-              <Button variant="outline" size="xs" onClick={clearFilters}>
+              <Button variant="outline" onClick={clearFilters}>
                 Clear filters
               </Button>
             }
           />
         ) : (
           <>
-            <ul className="divide-y divide-border-glass">
+            <ul className="rows">
               {filteredComments.map((comment) => {
                 const busy = busyIds.has(comment.id);
                 const created = new Date(comment.createdAt);
                 return (
                   <li
                     key={comment.id}
-                    className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-start sm:gap-6"
+                    className="py-[18px]"
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="text-sm font-medium text-text-primary">
+                      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+                        <span className="font-[650] text-text-primary">
                           {comment.name || "Anonymous"}
                         </span>
                         {comment.email && (
-                          <span className="break-all text-xs text-text-muted">{comment.email}</span>
+                          <span className="text-sm break-all text-text-muted">{comment.email}</span>
                         )}
-                        <span aria-hidden="true" className="text-xs text-text-muted">
-                          ·
-                        </span>
                         <time
                           dateTime={created.toISOString()}
                           title={isClient ? format(created, "MMM d, yyyy 'at' h:mm a") : undefined}
-                          className="text-xs text-text-muted"
+                          className="text-sm text-text-muted"
                           suppressHydrationWarning
                         >
                           {formatDistanceToNow(created, { addSuffix: true })}
@@ -245,7 +211,7 @@ export default function CommentsClient({
 
                       <p
                         className={cn(
-                          "mt-1.5 whitespace-pre-wrap wrap-break-word text-sm leading-relaxed",
+                          "mt-1.5 max-w-[70ch] wrap-break-word whitespace-pre-wrap",
                           comment.isHidden ? "text-text-muted" : "text-text-secondary"
                         )}
                       >
@@ -257,46 +223,43 @@ export default function CommentsClient({
                         target="_blank"
                         rel="noopener noreferrer"
                         title="Open the post in a new tab"
-                        className="mt-2 inline-flex max-w-full items-center gap-1 text-xs text-text-muted transition-colors hover:text-accent-blue-light"
+                        className="mt-1.5 flex w-fit max-w-full gap-1 text-sm text-text-muted underline-offset-4 hover:text-text-primary hover:underline"
                       >
                         <span className="shrink-0">On</span>
-                        <span className="truncate font-medium">{comment.post.title}</span>
-                        <ExternalLink size={12} className="shrink-0" aria-hidden="true" />
+                        <span className="truncate">{comment.post.title}</span>
                       </a>
-                    </div>
 
-                    <div className="flex shrink-0 items-center gap-1">
+                    <div className="mt-1 flex items-center gap-5">
                       <Button
-                        variant="outline"
+                        variant="link"
                         size="xs"
                         disabled={busy}
                         onClick={() => handleToggle(comment)}
                         title={comment.isHidden ? "Show this comment on the blog" : "Hide this comment on the blog"}
                       >
-                        {comment.isHidden ? <Eye size={14} /> : <EyeOff size={14} />}
                         {comment.isHidden ? "Show" : "Hide"}
                       </Button>
                       <Button
-                        variant="ghost"
-                        size="icon-xs"
+                        variant="link"
+                        size="xs"
                         disabled={busy}
                         onClick={() => handleDelete(comment)}
                         aria-label={`Delete comment by ${comment.name || "Anonymous"}`}
                         title="Delete comment permanently"
-                        className="text-text-muted hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
+                        className="text-danger"
                       >
-                        <Trash2 size={14} />
+                        Delete
                       </Button>
                     </div>
                   </li>
                 );
               })}
             </ul>
-            <div className="border-t border-border-glass px-4 py-2.5 text-xs text-text-muted">
+            <ListCount>
               {filteredComments.length === comments.length
                 ? plural(comments.length, "comment")
                 : `Showing ${filteredComments.length} of ${plural(comments.length, "comment")}`}
-            </div>
+            </ListCount>
           </>
         )}
       </Panel>

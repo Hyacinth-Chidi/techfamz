@@ -4,25 +4,24 @@ import { useMemo, useRef, useState } from "react";
 import { format, formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import {
-  AlertCircle,
   Check,
   Code2,
   Copy,
-  Download,
   ExternalLink,
   Mail,
   MoreHorizontal,
   Pencil,
-  Plus,
-  Search,
   Trash2,
-  X,
 } from "lucide-react";
 import { createDeveloperAdmin, deleteDeveloper, updateDeveloperAdmin } from "@/app/admin/actions";
 import {
   EmptyState,
+  FilterBar,
+  FormError,
+  ListCount,
   PageHeader,
   Panel,
+  SearchField,
   StatCard,
   adminInputClass,
   adminLabelClass,
@@ -368,7 +367,6 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
           <>
             <Button
               variant="outline"
-              size="xs"
               onClick={handleExportCsv}
               disabled={filteredDevelopers.length === 0}
               title={
@@ -377,11 +375,9 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
                   : "Export all developers"
               }
             >
-              <Download size={14} />
               Export CSV
             </Button>
-            <Button size="xs" onClick={openCreate}>
-              <Plus size={14} />
+            <Button onClick={openCreate}>
               Add developer
             </Button>
           </>
@@ -389,55 +385,29 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
       />
 
       {/* Key numbers */}
-      <div className="mb-6 grid grid-cols-3 gap-3">
-        <StatCard label="TID holders" value={formatCount(developers.length)} hint="Registered developers" />
+      <div className="mb-9 grid grid-cols-3 gap-x-4 sm:mb-11 sm:gap-x-7">
+        <StatCard label="TID holders" value={formatCount(developers.length)} hint={<span className="max-sm:hidden">Registered developers</span>} />
         <StatCard
           label="Roles"
           value={availableRoles.length}
-          hint={topRole ? `Most common: ${topRole}` : "None yet"}
+          hint={<span className="max-sm:hidden">{topRole ? `Most common: ${topRole}` : "None yet"}</span>}
         />
         <StatCard
           label="Countries"
           value={availableCountries.length}
-          hint={topCountry ? `Most common: ${topCountry}` : "None given yet"}
+          hint={<span className="max-sm:hidden">{topCountry ? `Most common: ${topCountry}` : "None given yet"}</span>}
         />
       </div>
 
       <Panel>
-        {/* Toolbar */}
-        <div className="flex flex-col gap-2 border-b border-border-glass p-3 md:flex-row md:items-center">
-          <div className="relative flex-1">
-            <Search
-              size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, email, TID, role, skill or country"
-              aria-label="Search developers"
-              className={cn(adminInputClass, "pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden")}
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                aria-label="Clear search"
-                title="Clear search"
-                className="absolute right-1.5 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/40"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+        <FilterBar>
+          <SearchField value={search} onChange={setSearch} placeholder="Name, email, TID, role, skill or country" label="Search developers" />
 
           <select
             value={selectedRole}
             onChange={(e) => setSelectedRole(e.target.value)}
             aria-label="Filter by role"
-            className={cn(adminInputClass, "md:w-52")}
+            className={cn(adminInputClass, "md:w-60")}
           >
             <option value="">All roles</option>
             {availableRoles.map((role) => (
@@ -451,7 +421,7 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
             value={selectedCountry}
             onChange={(e) => setSelectedCountry(e.target.value)}
             aria-label="Filter by country"
-            className={cn(adminInputClass, "md:w-44")}
+            className={cn(adminInputClass, "md:w-52")}
           >
             <option value="">All countries</option>
             {availableCountries.map((country) => (
@@ -462,19 +432,18 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
           </select>
 
           {hasFilters && (
-            <Button variant="ghost" size="xs" onClick={clearFilters} className="self-start md:self-auto">
+            <Button variant="link" onClick={clearFilters}>
               Clear filters
             </Button>
           )}
-        </div>
+        </FilterBar>
 
         {developers.length === 0 ? (
           <EmptyState
             title="No TID holders yet"
             description="Developers appear here when they claim a TID on /identity/claim, or when you add one."
             action={
-              <Button size="xs" onClick={openCreate}>
-                <Plus size={14} />
+              <Button onClick={openCreate}>
                 Add developer
               </Button>
             }
@@ -484,7 +453,7 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
             title="No developers match your filters"
             description="Try a different search term, or clear the filters."
             action={
-              <Button variant="outline" size="xs" onClick={clearFilters}>
+              <Button variant="outline" onClick={clearFilters}>
                 Clear filters
               </Button>
             }
@@ -497,10 +466,10 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
                   <tr>
                     <th className={adminTable.th}>Developer</th>
                     <th className={adminTable.th}>TID</th>
-                    <th className={adminTable.th}>Role</th>
-                    <th className={adminTable.th}>Skills</th>
-                    <th className={adminTable.th}>Country</th>
-                    <th className={adminTable.th}>Registered</th>
+                    <th className={cn(adminTable.th, "hidden md:table-cell")}>Role</th>
+                    <th className={cn(adminTable.th, "hidden xl:table-cell")}>Skills</th>
+                    <th className={cn(adminTable.th, "hidden lg:table-cell")}>Country</th>
+                    <th className={cn(adminTable.th, "hidden lg:table-cell")}>Registered</th>
                     <th className={cn(adminTable.th, "text-right")}>
                       <span className="sr-only">Actions</span>
                     </th>
@@ -521,22 +490,22 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
                 </tbody>
               </table>
             </div>
-            <div className="border-t border-border-glass px-4 py-2.5 text-xs text-text-muted">
+            <ListCount>
               Showing {formatCount(filteredDevelopers.length)} of {plural(developers.length, "developer")}
-            </div>
+            </ListCount>
           </>
         )}
       </Panel>
 
       {/* Create / edit dialog */}
       <Dialog open={formOpen} onOpenChange={(open) => !saving && setFormOpen(open)}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto bg-bg-card ring-border-glass sm:max-w-lg">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto bg-bg-primary ring-border-glass sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle className="flex flex-wrap items-center gap-2 text-base font-semibold text-text-primary">
+            <DialogTitle className="flex flex-wrap items-baseline gap-x-3 text-xl font-[750] text-text-primary [font-stretch:110%]">
               {editing ? "Edit developer" : "Add developer"}
-              {editing && <span className="font-mono text-xs font-medium text-accent-blue-light">{editing.tid}</span>}
+              {editing && <span className="text-base font-[650] text-accent-blue-light">{editing.tid}</span>}
             </DialogTitle>
-            <DialogDescription className="text-sm text-text-muted">
+            <DialogDescription className="text-text-muted">
               {editing
                 ? "Changes show on the public TID page straight away. The TID itself can't be changed."
                 : "Registers the developer and issues a new random TID with a public page at /tid/[tid]."}
@@ -544,15 +513,7 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {formError && (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400"
-              >
-                <AlertCircle size={16} className="mt-0.5 shrink-0" />
-                <span>{formError}</span>
-              </div>
-            )}
+            {formError && <FormError>{formError}</FormError>}
 
             <DeveloperFields
               idPrefix={editing ? "edit" : "create"}
@@ -562,32 +523,31 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
             />
 
             {!editing && (
-              <label className="flex cursor-pointer items-start gap-2 text-sm text-text-secondary">
+              <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
                   checked={sendWelcomeEmail}
                   onChange={(e) => setSendWelcomeEmail(e.target.checked)}
                   disabled={saving}
-                  className="mt-0.5 size-4 shrink-0 cursor-pointer accent-accent-blue"
+                  className="mt-1 size-[18px] shrink-0 cursor-pointer accent-brand"
                 />
                 <span>
                   Send the welcome email with their TID and public page link
-                  <span className="block text-xs text-text-muted">Only sent when Resend is configured.</span>
+                  <span className="block text-sm text-text-muted">Only sent when Resend is configured.</span>
                 </span>
               </label>
             )}
 
-            <DialogFooter className="border-border-glass bg-bg-secondary">
+            <DialogFooter className="items-center gap-6 border-0 bg-transparent p-0">
               <Button
                 type="button"
                 variant="outline"
-                size="xs"
                 onClick={() => setFormOpen(false)}
                 disabled={saving}
               >
                 Cancel
               </Button>
-              <Button type="submit" size="xs" disabled={saving}>
+              <Button type="submit" disabled={saving}>
                 {saving ? (editing ? "Saving…" : "Issuing TID…") : editing ? "Save changes" : "Add and issue TID"}
               </Button>
             </DialogFooter>
@@ -621,9 +581,9 @@ function DeveloperRow({
   return (
     <tr className={cn(adminTable.tr, deleting && "opacity-50")} aria-busy={deleting || undefined}>
       {/* Name and email */}
-      <td className={cn(adminTable.td, "min-w-50")}>
+      <td className={cn(adminTable.td, "max-w-0 min-w-40 md:w-[26%]")}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate font-medium text-text-primary">{dev.fullName}</span>
+          <span className="truncate font-[650] text-text-primary">{dev.fullName}</span>
           {dev.githubUrl && (
             <a
               href={githubHref(dev.githubUrl)}
@@ -631,13 +591,14 @@ function DeveloperRow({
               rel="noopener noreferrer"
               aria-label={`GitHub profile of ${dev.fullName}`}
               title="GitHub profile"
-              className="shrink-0 rounded text-text-muted transition-colors hover:text-text-primary"
+              className="shrink-0 text-text-muted transition-colors hover:text-text-primary"
             >
               <Code2 size={14} />
             </a>
           )}
         </div>
-        <div className="mt-0.5 truncate text-xs text-text-muted">{dev.email}</div>
+        <div className="mt-0.5 truncate text-sm text-text-muted">{dev.email}</div>
+        <div className="truncate text-sm text-text-muted md:hidden">{dev.role}</div>
       </td>
 
       {/* TID */}
@@ -648,7 +609,7 @@ function DeveloperRow({
             target="_blank"
             rel="noopener noreferrer"
             title="Open public TID page"
-            className="font-mono text-xs font-medium text-accent-blue-light hover:underline underline-offset-2"
+            className="font-[650] text-accent-blue-light underline-offset-4 hover:underline"
           >
             {dev.tid}
           </a>
@@ -657,65 +618,54 @@ function DeveloperRow({
             onClick={onCopyTid}
             aria-label={`Copy TID ${dev.tid}`}
             title="Copy TID"
-            className="inline-flex size-6 items-center justify-center rounded text-text-muted transition-colors hover:bg-text-primary/5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/40"
+            className="grid size-8 cursor-pointer place-items-center text-text-muted transition-colors hover:text-text-primary focus-visible:outline-offset-0"
           >
-            {copied ? (
-              <Check size={14} className="text-emerald-600 dark:text-emerald-400" />
-            ) : (
-              <Copy size={14} />
-            )}
+            {copied ? <Check size={15} className="text-accent-blue-light" /> : <Copy size={15} />}
           </button>
         </div>
       </td>
 
       {/* Role */}
-      <td className={cn(adminTable.td, "whitespace-nowrap text-text-secondary")}>{dev.role}</td>
+      <td className={cn(adminTable.td, "hidden min-w-40 md:table-cell")}>{dev.role}</td>
 
       {/* Skills */}
-      <td className={adminTable.td}>
+      <td className={cn(adminTable.td, "hidden min-w-52 text-sm xl:table-cell")}>
         {dev.skills.length === 0 ? (
-          <span className="text-text-muted">—</span>
+          <span className="text-text-muted">None given</span>
         ) : (
-          <div className="flex max-w-65 flex-wrap gap-1">
-            {dev.skills.slice(0, VISIBLE_SKILLS).map((skill, i) => (
-              <span
-                key={`${skill}-${i}`}
-                className="max-w-35 truncate rounded border border-border-glass px-1.5 py-0.5 text-xs text-text-secondary"
-                title={skill}
-              >
-                {skill}
-              </span>
-            ))}
+          <>
+            {dev.skills.slice(0, VISIBLE_SKILLS).join(", ")}
             {extraSkills.length > 0 && (
-              <span className="px-1 py-0.5 text-xs text-text-muted" title={extraSkills.join(", ")}>
-                +{extraSkills.length}
+              <span className="whitespace-nowrap text-text-muted" title={extraSkills.join(", ")}>
+                {" "}
+                and {extraSkills.length} more
               </span>
             )}
-          </div>
+          </>
         )}
       </td>
 
       {/* Country */}
-      <td className={cn(adminTable.td, "whitespace-nowrap text-text-secondary")}>
-        {dev.country || <span className="text-text-muted">—</span>}
+      <td className={cn(adminTable.td, "hidden whitespace-nowrap lg:table-cell")}>
+        {dev.country || <span className="text-text-muted">Not given</span>}
       </td>
 
       {/* Registered */}
-      <td className={cn(adminTable.td, "whitespace-nowrap")}>
+      <td className={cn(adminTable.td, "hidden whitespace-nowrap lg:table-cell")}>
         <time
           dateTime={created.toISOString()}
-          className="block text-text-secondary"
+          className="block"
           suppressHydrationWarning
         >
           {format(created, "MMM d, yyyy")}
         </time>
-        <span className="block text-xs text-text-muted" suppressHydrationWarning>
+        <span className="block text-sm text-text-muted" suppressHydrationWarning>
           {formatDistanceToNow(created, { addSuffix: true })}
         </span>
       </td>
 
       {/* Actions */}
-      <td className={cn(adminTable.td, "w-12 text-right")}>
+      <td className={cn(adminTable.td, "w-10 text-right")}>
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button

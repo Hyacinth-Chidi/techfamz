@@ -10,9 +10,6 @@ import {
   MessageSquare,
   MoreHorizontal,
   Pencil,
-  Plus,
-  RotateCw,
-  Search,
   Trash2,
   X,
 } from "lucide-react";
@@ -45,10 +42,14 @@ import {
   Panel,
   StatusBadge,
   EmptyState,
+  FilterBar,
+  ListCount,
+  SearchField,
   Segmented,
   adminInputClass,
   adminTable,
 } from "@/components/admin/AdminUI";
+import { Cover } from "@/components/brand/Cover";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
 import { runAction } from "@/components/admin/run-action";
 import { cn } from "@/lib/utils";
@@ -279,11 +280,8 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
   }
 
   const newPostButton = (
-    <Button asChild size="xs">
-      <Link href="/admin/editor/new">
-        <Plus size={14} />
-        New post
-      </Link>
+    <Button asChild>
+      <Link href="/admin/editor/new">New post</Link>
     </Button>
   );
 
@@ -296,39 +294,14 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
       />
 
       {posts.length > 0 && (
-        <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center">
-          <div className="relative md:w-72">
-            <Search
-              size={14}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search title, slug or category"
-              aria-label="Search posts"
-              className={cn(adminInputClass, "pl-8", search && "pr-9")}
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                aria-label="Clear search"
-                title="Clear search"
-                className="absolute right-1.5 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/40"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+        <FilterBar>
+          <SearchField value={search} onChange={setSearch} placeholder="Search title, slug or category" label="Search posts" />
 
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             aria-label="Filter by category"
-            className={cn(adminInputClass, "md:w-44 dark:scheme-dark")}
+            className={cn(adminInputClass, "md:w-48")}
           >
             <option value="">All categories</option>
             {categories.map((cat) => (
@@ -338,27 +311,21 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
             ))}
           </select>
 
-          <div className="flex items-center gap-3">
-            <Segmented
-              value={status}
-              onChange={setStatus}
-              options={[
-                { value: "all", label: "All" },
-                { value: "published", label: `Published (${publishedCount})` },
-                { value: "draft", label: `Drafts (${draftCount})` },
-              ]}
-            />
-            {filtersActive && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="rounded text-xs font-medium text-text-muted underline-offset-4 transition-colors hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/40"
-              >
-                Clear
-              </button>
-            )}
-          </div>
-        </div>
+          <Segmented
+            value={status}
+            onChange={setStatus}
+            options={[
+              { value: "all", label: "All" },
+              { value: "published", label: `Published (${publishedCount})` },
+              { value: "draft", label: `Drafts (${draftCount})` },
+            ]}
+          />
+          {filtersActive && (
+            <Button variant="link" onClick={clearFilters}>
+              Clear
+            </Button>
+          )}
+        </FilterBar>
       )}
 
       <Panel>
@@ -373,7 +340,7 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
             title="No posts match these filters"
             description="Try another search term, category or status."
             action={
-              <Button variant="outline" size="xs" onClick={clearFilters}>
+              <Button variant="outline" onClick={clearFilters}>
                 Clear filters
               </Button>
             }
@@ -399,7 +366,7 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                     <th scope="col" className={cn(adminTable.th, "hidden text-right sm:table-cell")}>
                       Comments
                     </th>
-                    <th scope="col" className={cn(adminTable.th, "w-12 px-2")}>
+                    <th scope="col" className={cn(adminTable.th, "w-10")}>
                       <span className="sr-only">Actions</span>
                     </th>
                   </tr>
@@ -410,24 +377,24 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                     const commentCount = post._count.comments;
                     return (
                       <tr key={post.id} className={adminTable.tr}>
-                        <td className={cn(adminTable.td, "w-full min-w-36 max-w-0")}>
-                          <Link
-                            href={`/admin/editor/${post.id}`}
-                            className="line-clamp-2 font-medium text-text-primary transition-colors hover:text-accent-blue-light"
-                          >
-                            {post.title}
-                          </Link>
-                          <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-text-muted">
-                            <span className="truncate font-mono" title={`/blog/${post.slug}`}>
-                              /blog/{post.slug}
+                        <td className={cn(adminTable.td, "w-full max-w-0 min-w-36")}>
+                          <Link href={`/admin/editor/${post.id}`} className="group flex items-center gap-4">
+                            <Cover
+                              src={post.coverImage}
+                              alt=""
+                              sizes="92px"
+                              cut={16}
+                              unoptimized={Boolean(post.coverImage && !post.coverImage.startsWith("https://res.cloudinary.com/"))}
+                              className="hidden w-[92px] shrink-0 lg:block"
+                            />
+                            <span className="min-w-0 flex-1">
+                              <span className="title-link line-clamp-2 leading-snug font-[650] text-text-primary">{post.title}</span>
+                              <span className="mt-0.5 flex min-w-0 gap-x-3.5 text-sm text-text-muted">
+                                {post.category && <span className="shrink-0">{post.category}</span>}
+                                <span className="truncate max-lg:hidden">/blog/{post.slug}</span>
+                              </span>
                             </span>
-                            {post.category && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span className="shrink-0 whitespace-nowrap">{post.category}</span>
-                              </>
-                            )}
-                          </div>
+                          </Link>
                         </td>
                         <td className={adminTable.td}>
                           <StatusBadge status={post.published ? "published" : "draft"} />
@@ -451,13 +418,12 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                             onClick={() => openComments(post)}
                             aria-label={`${plural(commentCount, "comment")} on ${post.title}. Open comments`}
                             title="Open comments"
-                            className="-mr-2 inline-flex h-7 items-center gap-1.5 rounded-md px-2 tabular-nums text-text-secondary transition-colors hover:bg-text-primary/5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/40"
+                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 font-[650] text-accent-blue-light tabular-nums underline-offset-4 hover:underline"
                           >
-                            <MessageSquare size={14} className="text-text-muted" aria-hidden="true" />
                             {numberFormat.format(commentCount)}
                           </button>
                         </td>
-                        <td className={cn(adminTable.td, "px-2 text-right")}>
+                        <td className={cn(adminTable.td, "text-right")}>
                           <DropdownMenu modal={false}>
                             <DropdownMenuTrigger asChild>
                               <Button
@@ -502,7 +468,7 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                               <DropdownMenuItem onSelect={() => openComments(post)}>
                                 <MessageSquare className="text-text-muted" />
                                 Comments
-                                <span className="ml-auto text-xs tabular-nums text-text-muted">
+                                <span className="ml-auto text-sm tabular-nums text-text-muted">
                                   {commentCount}
                                 </span>
                               </DropdownMenuItem>
@@ -520,11 +486,11 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                 </tbody>
               </table>
             </div>
-            <div className="border-t border-border-glass px-4 py-2.5 text-xs text-text-muted">
+            <ListCount>
               {filteredPosts.length === posts.length
                 ? plural(posts.length, "post")
                 : `Showing ${filteredPosts.length} of ${plural(posts.length, "post")}`}
-            </div>
+            </ListCount>
           </>
         )}
       </Panel>
@@ -534,28 +500,19 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
         <SheetContent
           side="right"
           showCloseButton={false}
-          className="gap-0 border-border-glass bg-bg-card p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md"
+          className="gap-0 border-border-glass bg-bg-primary p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg"
         >
-          <SheetHeader className="flex-row items-start gap-3 border-b border-border-glass px-4 py-3">
+          <SheetHeader className="flex-row items-start gap-3 border-b border-border-glass px-6 py-5">
             <div className="min-w-0 flex-1">
-              <SheetTitle className="line-clamp-2 text-sm font-semibold text-text-primary">
+              <SheetTitle className="line-clamp-2 text-lg leading-snug font-[750] text-text-primary">
                 {activePost?.title ?? "Comments"}
               </SheetTitle>
-              <SheetDescription className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted">
+              <SheetDescription className="mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-sm text-text-muted">
                 <span>{activePost ? plural(activePost._count.comments, "comment") : "Comments"}</span>
                 {activePost?.published && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <a
-                      href={`/blog/${activePost.slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-text-muted transition-colors hover:text-accent-blue-light"
-                    >
-                      View post
-                      <ExternalLink size={12} aria-hidden="true" />
-                    </a>
-                  </>
+                  <a href={`/blog/${activePost.slug}`} target="_blank" rel="noopener noreferrer" className="font-[650] text-accent-blue-light underline-offset-4 hover:underline">
+                    View post
+                  </a>
                 )}
               </SheetDescription>
             </div>
@@ -572,9 +529,9 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
             </SheetClose>
           </SheetHeader>
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
             {commentsState === "loading" && (
-              <div className="space-y-6 px-4 py-4" aria-busy="true">
+              <div className="space-y-6" aria-busy="true">
                 <span className="sr-only" role="status">
                   Loading comments
                 </span>
@@ -594,8 +551,7 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                 description={commentsError}
                 action={
                   activePostId && (
-                    <Button variant="outline" size="xs" onClick={() => loadComments(activePostId)}>
-                      <RotateCw size={14} />
+                    <Button variant="outline" onClick={() => loadComments(activePostId)}>
                       Try again
                     </Button>
                   )
@@ -611,19 +567,19 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
             )}
 
             {commentsState === "ready" && comments.length > 0 && activePostId && (
-              <ul className="divide-y divide-border-glass">
+              <ul className="-mt-5">
                 {comments.map((comment) => {
                   const busy = busyCommentIds.has(comment.id);
                   const created = new Date(comment.createdAt);
                   return (
-                    <li key={comment.id} className="px-4 py-3.5">
+                    <li key={comment.id} className="border-b border-border-glass py-[18px] last:border-b-0">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-text-primary">
+                          <p className="truncate font-[650] text-text-primary">
                             {comment.name || "Anonymous"}
                           </p>
                           {comment.email && (
-                            <p className="truncate text-xs text-text-muted" title={comment.email}>
+                            <p className="truncate text-sm text-text-muted" title={comment.email}>
                               {comment.email}
                             </p>
                           )}
@@ -632,39 +588,37 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                       </div>
                       <p
                         className={cn(
-                          "mt-2 whitespace-pre-wrap wrap-break-word text-sm leading-relaxed",
+                          "mt-2 wrap-break-word whitespace-pre-wrap",
                           comment.isHidden ? "text-text-muted" : "text-text-secondary"
                         )}
                       >
                         {comment.content}
                       </p>
-                      <div className="mt-2.5 flex items-center gap-1">
+                      <div className="mt-2.5 flex items-center gap-5">
                         <time
                           dateTime={created.toISOString()}
                           title={format(created, "MMM d, yyyy 'at' h:mm a")}
-                          className="mr-auto text-xs text-text-muted"
+                          className="mr-auto text-sm text-text-muted"
                         >
                           {formatDistanceToNow(created, { addSuffix: true })}
                         </time>
                         <Button
-                          variant="outline"
+                          variant="link"
                           size="xs"
                           disabled={busy}
                           onClick={() => handleToggleComment(comment)}
                           title={comment.isHidden ? "Show this comment on the blog" : "Hide this comment on the blog"}
                         >
-                          {comment.isHidden ? <Eye size={14} /> : <EyeOff size={14} />}
                           {comment.isHidden ? "Show" : "Hide"}
                         </Button>
                         <Button
-                          variant="ghost"
+                          variant="link"
                           size="xs"
                           disabled={busy}
                           onClick={() => handleDeleteComment(comment, activePostId)}
                           title="Delete this comment permanently"
-                          className="text-red-600 hover:bg-red-500/10 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                          className="text-danger"
                         >
-                          <Trash2 size={14} />
                           Delete
                         </Button>
                       </div>

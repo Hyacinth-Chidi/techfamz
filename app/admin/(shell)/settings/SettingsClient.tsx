@@ -3,16 +3,16 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { AlertCircle, ExternalLink, Eye, EyeOff, RefreshCw } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { updateAdminPassword } from "@/app/admin/actions";
 import type { getSystemHealth } from "@/app/admin/actions";
-import { PageHeader, Panel, adminInputClass, adminLabelClass } from "@/components/admin/AdminUI";
+import { FormError, PageHeader, Panel, StatusBadge, adminInputClass, adminLabelClass } from "@/components/admin/AdminUI";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type SystemHealthData = Awaited<ReturnType<typeof getSystemHealth>>;
 type ServiceKey = keyof SystemHealthData["services"];
-type Tone = "ok" | "warn" | "error";
+type Tone = "ok" | "warning" | "error";
 
 interface SettingsClientProps {
   userEmail: string;
@@ -43,21 +43,21 @@ const SERVICES: {
     name: "Resend",
     purpose: "Sends the TID welcome email",
     env: ["RESEND_API_KEY"],
-    missingTone: "warn",
+    missingTone: "warning",
   },
   {
     key: "cloudinary",
     name: "Cloudinary",
     purpose: "Image uploads in the post editor",
     env: ["CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET", "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME"],
-    missingTone: "warn",
+    missingTone: "warning",
   },
   {
     key: "gemini",
     name: "Google Gemini",
     purpose: "AI excerpt suggestions in the post editor",
     env: ["GEMINI_API_KEY"],
-    missingTone: "warn",
+    missingTone: "warning",
   },
 ];
 
@@ -69,22 +69,8 @@ const PUBLIC_PAGES = [
   { label: "Claim a TID", href: "/identity/claim" },
 ];
 
-const toneStyles: Record<Tone, { dot: string; text: string }> = {
-  ok: { dot: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" },
-  warn: { dot: "bg-amber-500", text: "text-amber-600 dark:text-amber-400" },
-  error: { dot: "bg-red-500", text: "text-red-600 dark:text-red-400" },
-};
-
-/** Same look as StatusBadge in AdminUI, with an error tone for system checks. */
-function HealthStatus({ tone, label }: { tone: Tone; label: string }) {
-  const style = toneStyles[tone];
-  return (
-    <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap", style.text)}>
-      <span className={cn("h-1.5 w-1.5 rounded-full", style.dot)} aria-hidden="true" />
-      {label}
-    </span>
-  );
-}
+/** One line of a list: what it is, and its state or number on the right. */
+const LINE = "flex items-start justify-between gap-5 py-3.5";
 
 export default function SettingsClient({ userEmail, initialHealth }: SettingsClientProps) {
   const router = useRouter();
@@ -108,50 +94,36 @@ export default function SettingsClient({ userEmail, initialHealth }: SettingsCli
         actions={
           <Button
             variant="outline"
-            size="xs"
             onClick={() => startRefresh(() => router.refresh())}
             disabled={isRefreshing}
           >
-            <RefreshCw size={14} className={cn(isRefreshing && "animate-spin")} />
             {isRefreshing ? "Checking…" : "Re-check health"}
           </Button>
         }
       />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-x-12 gap-y-11 lg:grid-cols-2">
         {/* Left column */}
-        <div className="space-y-6">
+        <div className="grid min-w-0 gap-11">
           <Panel title="Account" description="Change the password you use to sign in.">
-            <div className="flex items-center gap-3 border-b border-border-glass px-4 py-3">
-              <div
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-blue-glow-soft text-sm font-semibold text-accent-blue-light"
-                aria-hidden="true"
-              >
-                {userEmail.charAt(0).toUpperCase()}
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-text-primary" title={userEmail}>
-                  {userEmail}
-                </p>
-                <p className="text-xs text-text-muted">Administrator · signed in</p>
-              </div>
-            </div>
+            <p className="mb-5">
+              Signed in as <span className="font-[650] wrap-break-word text-text-primary">{userEmail}</span>
+            </p>
             <PasswordForm userEmail={userEmail} />
           </Panel>
 
           <Panel title="Public pages" description="Open the live site in a new tab.">
-            <ul className="divide-y divide-border-glass">
+            <ul className="rows">
               {PUBLIC_PAGES.map((page) => (
                 <li key={page.href}>
                   <a
                     href={page.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-text-primary/2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-blue/40"
+                    className="group flex items-baseline justify-between gap-5 py-3"
                   >
-                    <span className="flex-1 text-text-primary">{page.label}</span>
-                    <span className="font-mono text-xs text-text-muted">{page.href}</span>
-                    <ExternalLink size={14} className="shrink-0 text-text-muted" aria-hidden="true" />
+                    <span className="title-link font-[650] text-text-primary">{page.label}</span>
+                    <span className="text-sm text-text-muted">{page.href}</span>
                   </a>
                 </li>
               ))}
@@ -160,63 +132,62 @@ export default function SettingsClient({ userEmail, initialHealth }: SettingsCli
         </div>
 
         {/* Right column */}
-        <div className="space-y-6">
+        <div className="grid min-w-0 gap-11">
           <Panel
             title="System health"
             description="Checked when this page loaded. “Configured” means the environment variables are set; the keys are not tested."
           >
-            <ul className="divide-y divide-border-glass">
-              <li className="flex items-start gap-4 px-4 py-3">
+            <ul className="rows">
+              <li className={LINE}>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-text-primary">Database</p>
-                  <p className="mt-0.5 text-xs text-text-muted">
+                  <p className="font-[650] text-text-primary">Database</p>
+                  <p className="text-sm text-text-muted">
                     Neon Postgres
                     {dbOk && (
                       <>
-                        {" · "}
-                        <span className="tabular-nums">{health.database.latencyMs} ms</span> query round trip
+                        , answers in <span className="tabular-nums">{health.database.latencyMs} ms</span>
                       </>
                     )}
                   </p>
                   {!dbOk && health.database.error && (
-                    <p className="mt-1 wrap-break-word text-xs text-red-600 dark:text-red-400">{health.database.error}</p>
+                    <p className="mt-1 text-sm wrap-break-word text-danger">{health.database.error}</p>
                   )}
                 </div>
-                <HealthStatus tone={dbOk ? "ok" : "error"} label={dbOk ? "Connected" : "Unreachable"} />
+                <StatusBadge status={dbOk ? "ok" : "error"} label={dbOk ? "Connected" : "Unreachable"} />
               </li>
 
               {SERVICES.map((service) => {
                 const configured = health.services[service.key].configured;
                 return (
-                  <li key={service.key} className="flex items-start gap-4 px-4 py-3">
+                  <li key={service.key} className={LINE}>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-text-primary">{service.name}</p>
-                      <p className="mt-0.5 text-xs text-text-muted">{service.purpose}</p>
-                      <p className="mt-1 break-all font-mono text-[11px] text-text-muted">
+                      <p className="font-[650] text-text-primary">{service.name}</p>
+                      <p className="text-sm text-text-muted">{service.purpose}</p>
+                      <p className="text-sm break-words text-text-muted">
                         {service.env.join(", ")}
                       </p>
                     </div>
-                    <HealthStatus
-                      tone={configured ? "ok" : service.missingTone}
+                    <StatusBadge
+                      status={configured ? "ok" : service.missingTone}
                       label={configured ? "Configured" : "Not configured"}
                     />
                   </li>
                 );
               })}
 
-              <li className="flex items-center gap-4 px-4 py-3">
-                <p className="flex-1 text-sm font-medium text-text-primary">Environment</p>
-                <span className="font-mono text-xs text-text-secondary">{health.environment}</span>
+              <li className={LINE}>
+                <p className="font-[650] text-text-primary">Environment</p>
+                <span className="text-[0.9375rem]">{health.environment}</span>
               </li>
             </ul>
           </Panel>
 
           <Panel title="Records" description="Rows in the database.">
-            <dl className="divide-y divide-border-glass">
+            <dl className="rows">
               {counts.map((item) => (
-                <div key={item.label} className="flex items-center justify-between gap-4 px-4 py-2.5">
-                  <dt className="text-sm text-text-secondary">{item.label}</dt>
-                  <dd className="text-sm font-medium tabular-nums text-text-primary">
+                <div key={item.label} className="flex items-baseline justify-between gap-5 py-[11px]">
+                  <dt>{item.label}</dt>
+                  <dd className="display text-[1.375rem] leading-none tabular-nums">
                     {item.value.toLocaleString("en-US")}
                   </dd>
                 </div>
@@ -286,7 +257,7 @@ function PasswordForm({ userEmail }: { userEmail: string }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-sm space-y-4 p-4">
+    <form onSubmit={handleSubmit} className="max-w-[420px] space-y-5">
       {/* Lets password managers link the new password to this account. */}
       <input type="email" name="username" autoComplete="username" value={userEmail} readOnly hidden />
 
@@ -319,7 +290,7 @@ function PasswordForm({ userEmail }: { userEmail: string }) {
           disabled={saving}
           describedBy="new-password-hint"
         />
-        <p id="new-password-hint" className="mt-1.5 text-xs text-text-muted">
+        <p id="new-password-hint" className="mt-1.5 text-sm text-text-muted">
           At least {MIN_PASSWORD_LENGTH} characters.
         </p>
       </div>
@@ -337,30 +308,22 @@ function PasswordForm({ userEmail }: { userEmail: string }) {
           disabled={saving}
           aria-invalid={mismatch || undefined}
           aria-describedby={mismatch ? "confirm-password-error" : undefined}
-          className={cn(adminInputClass, mismatch && "border-red-500/60")}
+          className={adminInputClass}
         />
         {mismatch && (
-          <p id="confirm-password-error" className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+          <p id="confirm-password-error" className="mt-1.5 text-sm font-[650] text-danger">
             Doesn&apos;t match the new password.
           </p>
         )}
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400"
-        >
-          <AlertCircle size={16} className="mt-0.5 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+      {error && <FormError>{error}</FormError>}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="xs" disabled={saving}>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <Button type="submit" disabled={saving}>
           {saving ? "Updating…" : "Update password"}
         </Button>
-        <p className="text-xs text-text-muted">Other devices stay signed in.</p>
+        <p className="text-sm text-text-muted">Other devices stay signed in.</p>
       </div>
     </form>
   );
@@ -396,7 +359,7 @@ function PasswordInput({
         autoComplete={autoComplete}
         disabled={disabled}
         aria-describedby={describedBy}
-        className={cn(adminInputClass, "pr-10")}
+        className={cn(adminInputClass, "pr-12")}
       />
       <button
         type="button"
@@ -404,9 +367,9 @@ function PasswordInput({
         aria-label={label}
         aria-pressed={visible}
         title={label}
-        className="absolute right-1.5 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/40"
+        className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 cursor-pointer place-items-center text-text-muted transition-colors hover:text-text-primary focus-visible:outline-offset-0"
       >
-        {visible ? <EyeOff size={15} /> : <Eye size={15} />}
+        {visible ? <EyeOff size={17} /> : <Eye size={17} />}
       </button>
     </div>
   );
