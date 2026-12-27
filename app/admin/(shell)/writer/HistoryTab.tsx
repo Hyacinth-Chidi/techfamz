@@ -27,6 +27,23 @@ function result(row: Row): { status: "ok" | "draft" | "warning" | "error"; label
 
 const VOICES: Record<string, string> = { friend: "Friend", reporter: "Reporter" };
 
+/** The stories a session looked at but did not use, each with the reason. */
+function PassedOver({ stories }: { stories: Row["passedOver"] }) {
+  return (
+    <details className="mt-1 max-w-[46ch] text-sm">
+      <summary className="w-fit cursor-pointer text-text-secondary decoration-brand decoration-2 underline-offset-4 hover:underline">{stories.length === 1 ? "1 story" : `${stories.length} stories`} not used</summary>
+      <ul className="mt-2 space-y-2">
+        {stories.map((s) => (
+          <li key={s.title}>
+            <span className="block text-text-primary">{s.title}</span>
+            <span className="text-text-muted">{s.why}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 /** What matters less gives way on small screens. */
 const COLUMNS = [{ name: "When" }, { name: "Story" }, { name: "Result" }, { name: "Voice", hide: "hidden xl:table-cell" }, { name: "Model", hide: "hidden xl:table-cell" }, { name: "Cost", hide: "hidden lg:table-cell" }];
 
@@ -68,6 +85,7 @@ export default function HistoryTab({ history }: { history: Row[] }) {
                   <td className={cn(adminTable.td, "min-w-40 align-top")}>
                     <StatusBadge status={r.status} label={r.label} />
                     {r.reason && <p className="mt-0.5 max-w-[38ch] text-sm text-text-muted">{r.reason}</p>}
+                    {row.passedOver.length > 0 && <PassedOver stories={row.passedOver} />}
                   </td>
                   <td className={cn(adminTable.td, "hidden align-top text-text-secondary xl:table-cell")}>{row.voice ? (VOICES[row.voice] ?? row.voice) : "–"}</td>
                   <td className={cn(adminTable.td, "hidden align-top text-sm text-text-muted xl:table-cell")}>{row.models.length > 0 ? row.models.map((m) => <span key={m} className="block whitespace-nowrap">{m}</span>) : "–"}</td>

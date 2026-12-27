@@ -11,6 +11,7 @@ import { DEFAULT_GUIDE } from "@/lib/writer/guide";
 import { finishHumanizeRun, readHumanizeRun, startHumanizeRun, type HumanizeJob } from "@/lib/writer/humanize-run";
 import { listModels } from "@/lib/writer/models";
 import type { ModelInfo } from "@/lib/writer/openrouter";
+import type { RunState } from "@/lib/writer/pipeline";
 import { finishRun, startManualRun } from "@/lib/writer/run";
 import { nextSession, sessionLabel } from "@/lib/writer/schedule";
 import { decryptSecret, encryptSecret } from "@/lib/writer/secrets";
@@ -305,7 +306,7 @@ export async function getWriterDetails() {
       take: HISTORY_ROWS,
       select: {
         id: true, slot: true, trigger: true, status: true, step: true, note: true, storyTitle: true, voice: true, modelsUsed: true,
-        requests: true, costUsd: true, startedAt: true, post: { select: { id: true, title: true, published: true } },
+        requests: true, costUsd: true, startedAt: true, state: true, post: { select: { id: true, title: true, published: true } },
       },
     }),
     prisma.post.findMany({ where: { category: { not: null } }, select: { category: true }, distinct: ["category"] }),
@@ -337,6 +338,7 @@ export async function getWriterDetails() {
       models: r.modelsUsed,
       requests: r.requests,
       costUsd: r.costUsd,
+      passedOver: (r.state as RunState).report?.tried ?? [],
     })),
   };
 }

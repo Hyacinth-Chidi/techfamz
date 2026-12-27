@@ -4,8 +4,14 @@ export const LIMITS = {
   /** This many words in a row found in a source count as copied. */
   copiedWords: 12,
   minSources: 2,
-  maxPages: 5,
-  maxSearches: 2,
+  /** Pages opened for one story, its own included. */
+  maxPages: 6,
+  /** An organisation's own announcement may stand alone when it says at least this much. */
+  officialMinWords: 300,
+  /** Stories the AI puts in order in one request. They are then checked for free, one by one. */
+  rankedStories: 15,
+  /** How often a session may ask for an order. It asks again only when no story of the last one could be confirmed. */
+  rankings: 3,
   /** Search results cut a longer title. */
   titleMax: 60,
   excerptMin: 120,
@@ -41,6 +47,15 @@ export type DefaultTopic = {
   searchSites: string[];
   feeds: { name: string; url: string }[];
 };
+
+/** Websites where an organisation publishes its own news, so its announcement is the original source. An entry can name one part of a website. */
+export const OFFICIAL_SITES = ["openai.com", "blog.google", "deepmind.google", "research.google", "huggingface.co", "mistral.ai", "news.mit.edu", "nasa.gov", "un.org", "gov.uk/government/news", "gov.uk/government/speeches"];
+
+/** Never opened through a link in an article, because their rules or terms forbid it. The reasons are below. */
+export const BLOCKED_SITES = [
+  "bbc.com", "bbc.co.uk", "aljazeera.com", "dw.com", "france24.com", "techcrunch.com", "theverge.com", "arstechnica.com", "nvidia.com", "amazon.com", "apple.com", "ycombinator.com",
+  "kdnuggets.com", "weetracker.com", "cloudflare.com", "phys.org", "meta.com", "github.com", "github.blog", "punchng.com", "africanews.com", "propublica.org",
+];
 
 /**
  * Only sites whose robots.txt and written terms do not forbid robots or AI. Checked on 23 December

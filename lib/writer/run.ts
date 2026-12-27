@@ -1,20 +1,18 @@
 /** Runs the writer: collects headlines, starts sessions and takes them step by step. */
 import { randomUUID } from "node:crypto";
 import { prisma } from "../prisma.ts";
-import { FEED_LIMITS, fetchRobots, hostOf, mainSite } from "./check-source.ts";
+import { FEED_LIMITS, hostOf, mainSite } from "./check-source.ts";
 import { LIMITS } from "./config.ts";
-import { extractArticle } from "./extract.ts";
 import { parseFeed } from "./feeds.ts";
 import { DEFAULT_GUIDE } from "./guide.ts";
 import { listModels } from "./models.ts";
 import { createAi, type Ai, type KeyStatus } from "./openrouter.ts";
 import { advance, type Deps, type Run, type RunState, type Step } from "./pipeline.ts";
-import { mayUse, readRobots } from "./robots.ts";
+import { createPageReader } from "./read-page.ts";
 import { fetchPublic } from "./safe-fetch.ts";
 import { dueSlot } from "./schedule.ts";
 import { decryptSecret } from "./secrets.ts";
 import { createStore, deleteOldHeadlines, ensureDefaults, OPEN_SESSIONS } from "./store.ts";
-import type { Source } from "./types.ts";
 
 const HOUR = 3_600_000;
 /** Longer than any step can take, so a lock only runs out when the server stopped in the middle. */
@@ -50,34 +48,6 @@ export async function collectHeadlines(): Promise<void> {
 }
 
 /* ─── What a step needs ─── */
-
-/** Reads pages that the site allows. The owner's own sites were checked when they were added. */
-function createPageReader(ownSites: string[]): Deps["readPage"] {
-  const rules = new Map<string, string | null>();
-
-  async function allowed(address: string): Promise<boolean> {
-    const { origin, hostname, pathname, search } = new URL(address);
-    if (!rules.has(origin)) rules.set(origin, await fetchRobots(origin));
-    const txt = rules.get(origin);
-    // A site whose rules cannot be read right now is left alone
-    if (typeof txt !== "string") return false;
-    const host = hostOf(hostname);
-    return mayUse(readRobots(txt, pathname + search), ownSites.some((site) => host === site || host.endsWith(`.${site}`)));
-  }
-
-  return async (address): Promise<Source | null> => {
-    try {
-      if (!(await allowed(address))) return null;
-      const page = await fetchPublic(address);
-      if (page.status !== 200) return null;
-      // The page may have moved to another site, with its own rules
-      if (new URL(page.url).origin !== new URL(address).origin && !(await allowed(page.url))) return null;
-      return { url: page.url, site: hostOf(page.url), ...extractArticle(page.body) };
-    } catch {
-      return null;
-    }
-  };
-}
 
 /** The owner's keys and models. Also used by the Humanize button. */
 export async function createWriterAi(needsSearch = false): Promise<Ai> {
@@ -147,7 +117,8 @@ async function toColumns(run: Run) {
   return {
     status: run.status,
     step: run.step,
-    state: (ended ? {} : run.state) as object,
+    // The texts of the sources are big, so only what the owner may want to look up stays
+    state: (ended ? { report: run.state.report } : run.state) as object,
     attempts: run.attempts,
     requests: run.requests,
     costUsd: run.costUsd,
@@ -155,7 +126,7 @@ async function toColumns(run: Run) {
     warnings: run.warnings,
     note: run.note,
     ...(ended && { finishedAt: new Date() }),
-    // Kept in their own columns, because the state is emptied at the end
+    // Kept in their own columns, because the state is cleared at the end
     ...(chosen && { topicId: chosen.topicId, topicName: topic?.name, storyTitle: chosen.title, storyAt: new Date(chosen.publishedAt), voice: chosen.voice }),
     ...(sources && { sources: sources.map(({ url, site, title }) => ({ url, site, title })) }),
   };

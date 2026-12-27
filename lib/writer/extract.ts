@@ -36,9 +36,10 @@ function read(html: string, handler: Partial<Handler>) {
   }
 }
 
-type Block = { tag: string; text: string; linkedChars: number; cells: number; article: number; inMain: boolean };
+type Block = { tag: string; text: string; links: string[]; linkedChars: number; cells: number; article: number; inMain: boolean };
 
-export function extractArticle(html: string): { title: string; text: string } {
+/** `links` are only those inside the article's own text, not menus, adverts or related stories. */
+export function extractArticle(html: string): { title: string; text: string; links: string[] } {
   const blocks: Block[] = [];
   let block: Block | null = null;
   let socialTitle = "";
@@ -66,7 +67,10 @@ export function extractArticle(html: string): { title: string; text: string } {
       if (IGNORED.has(name)) ignoring++;
       if (ignoring > 0) return;
       if (name === "title") inTitle = true;
-      if (name === "a") linkDepth++;
+      if (name === "a") {
+        linkDepth++;
+        if (block && attributes.href) block.links.push(attributes.href);
+      }
       if (name === "main") mainDepth++;
       if (name === "article" && articleDepth++ === 0) articleCount++;
       if (name === "tr") rowDepth++;
@@ -76,7 +80,7 @@ export function extractArticle(html: string): { title: string; text: string } {
         else if (TEXT_BLOCKS.has(name)) block.text += " ";
       } else if (TEXT_BLOCKS.has(name)) {
         finishBlock();
-        block = { tag: name, text: "", linkedChars: 0, cells: 0, article: articleDepth > 0 ? articleCount : 0, inMain: mainDepth > 0 };
+        block = { tag: name, text: "", links: [], linkedChars: 0, cells: 0, article: articleDepth > 0 ? articleCount : 0, inMain: mainDepth > 0 };
       }
     },
     ontext(text) {
@@ -114,7 +118,11 @@ export function extractArticle(html: string): { title: string; text: string } {
   const longest = [...articles.values()].map((list) => ({ list, size: size(list) })).sort((a, b) => b.size - a.size)[0]?.list ?? [];
   const main = useful.filter((b) => b.inMain);
   const chosen = size(longest) > ENOUGH_TEXT ? longest : size(main) > ENOUGH_TEXT ? main : useful;
-  return { title: (socialTitle || pageTitle).replace(/\s+/g, " ").trim(), text: joinBlocks(chosen) };
+  return {
+    title: (socialTitle || pageTitle).replace(/\s+/g, " ").trim(),
+    text: joinBlocks(chosen),
+    links: [...new Set(chosen.flatMap((b) => b.links))],
+  };
 }
 
 /** Blank lines between blocks, but table rows directly under each other. */

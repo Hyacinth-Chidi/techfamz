@@ -6,14 +6,17 @@ import slugify from "slugify";
 import { aiHabits, copiedPhrases, foreignLinks, isAbout, overLimit, sameAddress, sameStory, unsupportedNumbers, unsupportedQuotes } from "./checks.ts";
 import { articleText, cleanArticleHtml, escapeHtml, hideTables, showTables, wordCount } from "./clean-html.ts";
 import { LIMITS } from "./config.ts";
+import { confirms, isOfficial, mayFollow, originalLinks, relatedHeadlines, sameSite, siteOf, storyMatcher } from "./evidence.ts";
 import { AiFailError, AiWaitError, type Ai } from "./openrouter.ts";
 import { factCheckPrompt, fixPrompt, humanizePrompt, pickPrompt, readDraft, readJsonArray, readPassages, rewordPrompt, writePrompt, type Draft } from "./prompts.ts";
-import type { Headline, Source, Topic, Voice } from "./types.ts";
+import type { Headline, Page, Source, Topic, Voice } from "./types.ts";
 
 export type { Draft } from "./prompts.ts";
 export type Step = "collect" | "pick" | "research" | "write" | "humanize" | "check" | "save";
 export type Candidate = { headlineId: string; topicId: string; title: string; url: string; publishedAt: string; voice: Voice };
-export type RunState = { candidates?: Candidate[]; chosen?: Candidate; searches?: number; sources?: Source[]; draft?: Draft };
+/** What a session looked at, kept after it ends, so the owner can see why a story was not used. */
+export type Report = { headlines: number; tried: { title: string; why: string }[] };
+export type RunState = { report?: Report; rankings?: number; candidates?: Candidate[]; chosen?: Candidate; sources?: Source[]; draft?: Draft };
 export type Run = {
   id: string;
   slot: string;
@@ -48,7 +51,7 @@ export type Deps = {
   ai: Ai;
   collect(): Promise<void>;
   /** The article on a page, or null when it cannot or may not be read. */
-  readPage(url: string): Promise<Source | null>;
+  readPage(url: string): Promise<Page | null>;
   guide: string;
   maxWaiting: number;
   searchEnabled: boolean;
@@ -61,12 +64,18 @@ const MIN_SOURCE_WORDS = 80;
 const SLUG_CHARS = 80;
 const ENOUGH_SITES = 3;
 const HOUR = 3_600_000;
-const SEARCH_FAILED = "Web search did not work, so only the websites on your list were used";
 
 const skip = (run: Run, note: string) => {
   run.status = "skipped";
   run.note = note;
 };
+
+/** Why a session ends without a story, once there are no more to try. */
+function skipWithoutStory(run: Run) {
+  const checked = run.state.report?.tried.length ?? 0;
+  if (checked === 0) return skip(run, "No good new story");
+  skip(run, checked === 1 ? "The one story it checked could not be confirmed by a second website" : `None of the ${checked} stories it checked could be confirmed by a second website`);
+}
 
 /* ─── Steps ─── */
 
@@ -89,7 +98,9 @@ async function pick(run: Run, deps: Deps, ai: Ai) {
     deps.store.coveredTitles(new Date(now.getTime() - LIMITS.coveredDays * 24 * HOUR)),
     deps.store.topicIdsWrittenToday(),
   ]);
-  const unused = recent.filter((h) => !covered.some((title) => sameStory(title, h.title)));
+  const tried = run.state.report?.tried ?? [];
+  const used = [...covered, ...tried.map((t) => t.title)];
+  const unused = recent.filter((h) => !used.some((title) => title === h.title || sameStory(title, h.title)));
   const groups = topics
     .map((topic) => {
       const all = unused.filter((h) => h.topicId === topic.id).sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
@@ -98,68 +109,101 @@ async function pick(run: Run, deps: Deps, ai: Ai) {
     })
     .filter((g) => g.headlines.length > 0);
   const offered = groups.flatMap((g) => g.headlines);
-  if (offered.length === 0) return skip(run, "No good new story");
+  run.state.report ??= { headlines: offered.length, tried: [] };
+  if (offered.length === 0) return skipWithoutStory(run);
+
+  const reportsOf = storyMatcher(recent);
+  const hint = (h: Headline) => {
+    const others = [...new Set(reportsOf(h).map((other) => siteOf(other.url)))].slice(0, 3);
+    return others.length > 0 ? `also on ${others.join(", ")}` : isOfficial(h.url) ? "own announcement" : "";
+  };
 
   const names = topics.filter((t) => writtenToday.includes(t.id)).map((t) => t.name);
-  const { text } = await ai.complete({ ...pickPrompt({ groups, covered: covered.slice(0, 100), writtenToday: names, now }), maxTokens: MAX_TOKENS.pick });
+  const { text } = await ai.complete({ ...pickPrompt({ groups, hint, covered: covered.slice(0, 100), writtenToday: names, now }), maxTokens: MAX_TOKENS.pick });
   const answers = readJsonArray(text) as { id?: unknown; voice?: unknown }[];
   const candidates = answers.flatMap((a): Candidate[] => {
     const h = offered[Number(a?.id) - 1];
     if (!h) return [];
     return [{ headlineId: h.id, topicId: h.topicId, title: h.title, url: h.url, publishedAt: h.publishedAt.toISOString(), voice: a.voice === "reporter" ? "reporter" : "friend" }];
   });
-  if (candidates.length === 0) return skip(run, "No good new story");
-  run.state = { candidates: candidates.slice(0, 3), searches: 0 };
+  if (candidates.length === 0) return skipWithoutStory(run);
+  run.state.candidates = candidates.slice(0, LIMITS.rankedStories);
+  run.state.rankings = (run.state.rankings ?? 0) + 1;
   run.step = "research";
 }
 
-const sameSite = (a: string, b: string) => a === b || a.endsWith(`.${b}`) || b.endsWith(`.${a}`);
-const siteOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
-
-/** Tries one story per call. */
+/**
+ * Tries one story per call. Everything here is free, except one search for a story that is
+ * already good enough to be written, so a session without an article costs nothing.
+ */
 async function research(run: Run, deps: Deps, ai: Ai) {
   const [story, ...others] = run.state.candidates ?? [];
-  if (!story) return skip(run, ["No good story had two sources that could be read", ...run.warnings.filter((w) => w.startsWith(SEARCH_FAILED))].join(". "));
+  const report = (run.state.report ??= { headlines: 0, tried: [] });
+  if (!story) {
+    if ((run.state.rankings ?? LIMITS.rankings) >= LIMITS.rankings) return skipWithoutStory(run);
+    run.step = "pick";
+    return;
+  }
 
   const sources: Source[] = [];
   let pagesRead = 0;
   const sites = () => sources.reduce<string[]>((list, s) => (list.some((site) => sameSite(site, s.site)) ? list : [...list, s.site]), []);
-  const add = (source: Source) => {
-    if (source.text.split(/\s+/).length >= MIN_SOURCE_WORDS) sources.push({ ...source, site: siteOf(source.url), text: source.text.slice(0, SOURCE_CHARS) });
+  const wantsMore = () => sites().length < ENOUGH_SITES;
+  /** Keeps a page that is long enough and about this story. */
+  const add = (url: string, title: string, text: string) => {
+    if (sources.some((s) => sameAddress(s.url, url)) || text.split(/\s+/).length < MIN_SOURCE_WORDS || !isAbout(story.title, `${title} ${text.slice(0, 3000)}`)) return false;
+    sources.push({ url, site: siteOf(url), title, text: text.slice(0, SOURCE_CHARS) });
+    return true;
   };
-  const read = async (url: string, fullText: string | null = null, title = story.title) => {
-    if (sources.some((s) => sameAddress(s.url, url))) return;
-    if (fullText) return add({ url, site: "", title, text: fullText });
-    if (pagesRead >= LIMITS.maxPages) return;
+  const open = async (url: string): Promise<Page | null> => {
+    if (pagesRead >= LIMITS.maxPages || sources.some((s) => sameAddress(s.url, url))) return null;
     pagesRead++;
-    const page = await deps.readPage(url);
-    if (page && isAbout(story.title, `${page.title} ${page.text.slice(0, 3000)}`)) add({ ...page, title: page.title || title });
+    return deps.readPage(url);
+  };
+  const addFrom = async (url: string, title: string) => {
+    const page = await open(url);
+    // A link can lead on to another website, with its own rules
+    if (page && mayFollow(page.url) && confirms(sources[0].text, page.text)) add(page.url, page.title || title, page.text);
   };
 
   const recent = await deps.store.headlinesSince(new Date(deps.now().getTime() - LIMITS.quietTopicHours * HOUR));
-  await read(story.url, recent.find((h) => h.id === story.headlineId)?.fullText);
-  // Other feeds may carry the same story, which costs nothing
-  for (const h of recent) if (h.id !== story.headlineId && sources.length < LIMITS.maxPages && sameStory(h.title, story.title)) await read(h.url, h.fullText, h.title);
+  const headline = recent.find((h) => h.id === story.headlineId);
+  const own = await open(story.url);
+  const readable = (own && add(own.url, own.title || story.title, own.text)) || (headline?.fullText && add(story.url, story.title, headline.fullText));
 
-  const searches = run.state.searches ?? 0;
-  if (deps.searchEnabled && searches < LIMITS.maxSearches && sites().length < ENOUGH_SITES) {
-    const topic = (await deps.store.topics()).find((t) => t.id === story.topicId);
-    run.state.searches = searches + 1;
-    // A search that fails counts as one that found nothing, but the owner should know why
-    const hits = await ai.search(story.title, topic?.searchSites ?? []).then((r) => r.hits, (error) => {
-      if (!(error instanceof AiFailError)) throw error;
-      const warning = `${SEARCH_FAILED}: ${error.message}`;
-      if (!run.warnings.includes(warning)) run.warnings.push(warning);
-      return [];
-    });
-    for (const hit of hits) if (sources.length < LIMITS.maxPages) await read(hit.url, null, hit.title);
+  if (readable) {
+    for (const h of headline ? relatedHeadlines(headline, recent) : []) {
+      if (!wantsMore()) break;
+      if (!h.fullText || !add(h.url, h.title, h.fullText)) {
+        const page = await open(h.url);
+        if (page) add(page.url, page.title || h.title, page.text);
+      }
+    }
+    for (const link of originalLinks(own?.links ?? [], own?.url ?? story.url)) if (wantsMore()) await addFrom(link, story.title);
   }
 
-  if (sites().length < LIMITS.minSources) {
+  const confirmed = sites().length >= LIMITS.minSources;
+  const standsAlone = isOfficial(story.url) && sources.some((s) => s.text.split(/\s+/).length >= LIMITS.officialMinWords);
+  if (!confirmed && !standsAlone) {
+    const site = siteOf(story.url);
+    const why = !readable ? "The page could not be read" : `Only ${site} has it${isOfficial(story.url) ? ", and its text is short" : ""}`;
+    report.tried.push({ title: story.title, why });
     run.state.candidates = others;
     return;
   }
-  run.state = { chosen: story, sources };
+
+  if (!confirmed && deps.searchEnabled) {
+    const topic = (await deps.store.topics()).find((t) => t.id === story.topicId);
+    // The article is written either way, but the owner should know why nothing was added
+    const hits = await ai.search(story.title, topic?.searchSites ?? []).then((r) => r.hits, (error) => {
+      if (!(error instanceof AiFailError)) throw error;
+      run.warnings.push(`Web search did not work: ${error.message}`);
+      return [];
+    });
+    for (const hit of hits) if (wantsMore()) await addFrom(hit.url, hit.title);
+  }
+  if (sites().length < LIMITS.minSources) run.warnings.push(`The only source is the announcement on ${siteOf(story.url)} itself. No other website confirms it yet.`);
+  run.state = { report, chosen: story, sources };
   run.step = "write";
 }
 
@@ -299,7 +343,7 @@ async function save(run: Run, deps: Deps) {
 
   run.postId = await deps.store.createDraft({ title: draft.title, excerpt: draft.excerpt, html, slug, category: topic?.postCategory ?? "News" });
   run.status = "saved";
-  run.state = {};
+  run.state = { report: run.state.report };
 }
 
 function needed(run: Run) {

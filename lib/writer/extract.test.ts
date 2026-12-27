@@ -18,6 +18,11 @@ test("keeps the article and drops the rest", () => {
   assert.ok(text.includes("Second & middle"));
   assert.ok(!/Subscribe|Related stories|Cookie|navigation|alert\(/.test(text));
 });
+test("gives the links of the article, not those around it", () => {
+  const page = `<nav><a href="/menu">Menu</a></nav><article><p>The company <a href="https://maker.test/news">said so</a> today. ${filler}</p><p>${filler}</p>
+<p><a href="https://ads.test/buy">Buy this now, it is a very good offer</a></p></article><footer><p><a href="https://foot.test/x">Imprint</a> and more text ${filler}</p></footer>`;
+  assert.deepEqual(extractArticle(page).links, ["https://maker.test/news"]);
+});
 test("uses the page title when there is no social title", () => {
   assert.equal(extractArticle("<title>Plain title</title><p>x</p>").title, "Plain title");
 });
@@ -29,7 +34,7 @@ test("picks the longest article on a page with several", () => {
 test("reads a page that has no article tag", () => {
   assert.ok(extractArticle(`<div><p>Only a paragraph. ${filler}</p></div>`).text.includes("Only a paragraph"));
 });
-test("an empty page gives empty text", () => assert.deepEqual(extractArticle(""), { title: "", text: "" }));
+test("an empty page gives empty text", () => assert.deepEqual(extractArticle(""), { title: "", text: "", links: [] }));
 test("a page with endless nesting cannot keep the server busy", () => {
   const start = performance.now();
   const { text } = extractArticle("<p>Written before the nesting starts.</p>" + "<div>".repeat(400_000));

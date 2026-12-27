@@ -15,3 +15,6 @@ export type Headline = {
 
 /** A page the writer has read. `site` is the website's name without "www.". */
 export type Source = { url: string; site: string; title: string; text: string };
+
+/** `links` are the addresses the article itself links to, as written on the page. */
+export type Page = Source & { links: string[] };
