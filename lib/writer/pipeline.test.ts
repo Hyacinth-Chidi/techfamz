@@ -336,12 +336,12 @@ test("the AI is told which stories are easy to confirm", async () => {
 test("no story: skipped with a reason", async () => {
   for (const [script, headlines] of [[[], []], [["[]"], [headline("h1", STORY)]]] as [Script, Headline[]][]) {
     const run = await finish(newRun(), setup(script, { headlines }).deps);
-    assert.deepEqual([run.status, run.note], ["skipped", "No good new story"]);
+    assert.deepEqual([run.status, run.note], ["skipped", "No good new technology story"]);
   }
 });
 test("a story already covered is not offered again", async () => {
   const run = await finish(newRun(), setup([], { store: { coveredTitles: async () => ["MIT and Google sign quantum computer deal"] } }).deps);
-  assert.equal(run.note, "No good new story");
+  assert.equal(run.note, "No good new technology story");
 });
 test("9 waiting drafts: a scheduled run is skipped, Write now is not", async () => {
   const store = { waitingDrafts: async () => 9 };
@@ -510,4 +510,30 @@ test("a search that no chosen model can do is not counted as a request", async (
 test("one waiting draft is written about in the singular", async () => {
   const { deps } = setup([], { store: { waitingDrafts: async () => 1 }, deps: { maxWaiting: 1 } });
   assert.equal((await finish(newRun(), deps)).note, "1 draft is already waiting for you");
+});
+
+const POLITICS = "Governor warns president against blocking candidate";
+const fromPaper = (id: string, title: string): Headline => ({ ...headline(id, title), url: `https://www.channelstv.com/${id}` });
+
+test("a political story never reaches the AI, however many websites report it", async () => {
+  const { deps, prompts, drafts } = setup([PICK, article(), article(), NO_PROBLEMS], { headlines: [fromPaper("p1", POLITICS), fromPaper("p2", `${POLITICS} again`), headline("h1", STORY)] });
+  const run = await finish(newRun(), deps);
+  assert.ok(!prompts[0].user.includes("Governor"));
+  assert.match(prompts[0].system, /about technology/);
+  assert.doesNotMatch(prompts[0].system, /world news/);
+  assert.deepEqual([run.status, drafts.length, run.state.report?.headlines], ["saved", 1, 1]);
+});
+
+test("a session with only politics is skipped without asking the AI", async () => {
+  const { deps } = setup([], { headlines: [fromPaper("p1", POLITICS)] });
+  const run = await finish(newRun(), deps);
+  assert.deepEqual([run.status, run.requests, run.note], ["skipped", 0, "No good new technology story"]);
+});
+
+test("a general website can still confirm a technology story", async () => {
+  const other = { ...fromPaper("p1", "Google and MIT sign deal for quantum computer"), publishedAt: hoursAgo(2) };
+  const pages = { "https://lab.test/h1": page("https://lab.test/h1", STORY), [other.url]: page(other.url, other.title) };
+  const { deps, drafts } = setup([PICK, article(), article(), NO_PROBLEMS], { headlines: [headline("h1", STORY), other], pages });
+  await finish(newRun(), deps);
+  assert.match(drafts[0].html, /channelstv\.com/);
 });

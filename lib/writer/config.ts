@@ -51,6 +51,9 @@ export type DefaultTopic = {
 /** Websites where an organisation publishes its own news, so its announcement is the original source. An entry can name one part of a website. */
 export const OFFICIAL_SITES = ["openai.com", "blog.google", "deepmind.google", "research.google", "huggingface.co", "mistral.ai", "news.mit.edu", "nasa.gov", "un.org", "gov.uk/government/news", "gov.uk/government/speeches"];
 
+/** Websites that report on everything. Only their headlines about technology are offered to the AI (technology.ts). */
+export const GENERAL_NEWS_SITES = ["un.org", "globalvoices.org", "mongabay.com", "channelstv.com", "premiumtimesng.com", "nasa.gov", "gov.uk"];
+
 /** Never opened through a link in an article, because their rules or terms forbid it. The reasons are below. */
 export const BLOCKED_SITES = [
   "bbc.com", "bbc.co.uk", "aljazeera.com", "dw.com", "france24.com", "techcrunch.com", "theverge.com", "arstechnica.com", "nvidia.com", "amazon.com", "apple.com", "ycombinator.com",

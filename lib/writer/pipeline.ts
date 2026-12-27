@@ -9,6 +9,7 @@ import { LIMITS } from "./config.ts";
 import { confirms, isOfficial, mayFollow, originalLinks, relatedHeadlines, sameSite, siteOf, storyMatcher } from "./evidence.ts";
 import { AiFailError, AiWaitError, type Ai } from "./openrouter.ts";
 import { factCheckPrompt, fixPrompt, humanizePrompt, pickPrompt, readDraft, readJsonArray, readPassages, rewordPrompt, writePrompt, type Draft } from "./prompts.ts";
+import { fitsTheBlog } from "./technology.ts";
 import type { Headline, Page, Source, Topic, Voice } from "./types.ts";
 
 export type { Draft } from "./prompts.ts";
@@ -73,7 +74,7 @@ const skip = (run: Run, note: string) => {
 /** Why a session ends without a story, once there are no more to try. */
 function skipWithoutStory(run: Run) {
   const checked = run.state.report?.tried.length ?? 0;
-  if (checked === 0) return skip(run, "No good new story");
+  if (checked === 0) return skip(run, "No good new technology story");
   skip(run, checked === 1 ? "The one story it checked could not be confirmed by a second website" : `None of the ${checked} stories it checked could be confirmed by a second website`);
 }
 
@@ -103,7 +104,7 @@ async function pick(run: Run, deps: Deps, ai: Ai) {
   const unused = recent.filter((h) => !used.some((title) => title === h.title || sameStory(title, h.title)));
   const groups = topics
     .map((topic) => {
-      const all = unused.filter((h) => h.topicId === topic.id).sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
+      const all = unused.filter((h) => h.topicId === topic.id && fitsTheBlog(h, topic)).sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
       const fresh = all.filter((h) => !lastSession || h.publishedAt >= lastSession);
       return { topic, headlines: (fresh.length >= LIMITS.quietTopicHeadlines ? fresh : all).slice(0, LIMITS.headlinesPerTopic) };
     })

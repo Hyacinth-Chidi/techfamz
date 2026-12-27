@@ -16,7 +16,7 @@ The owner says the existing posts also feel AI-generated. That is the reason for
 ## Goals
 
 - Morning, afternoon and evening sessions, each producing one full article on the strongest new story.
-- Topics to start: AI, tech updates, global news. The owner can add topics and sources in the admin, with no code change.
+- Topics to start: AI, tech updates, global news (since 28 December 2026 only global news about technology). The owner can add topics and sources in the admin, with no code change.
 - Any OpenRouter model, free or paid, chosen in the admin.
 - Articles that sound like Techfamz and contain only facts found in their sources.
 - Light enough for a small VPS: no browser, no second server program, nothing running between jobs.
@@ -63,6 +63,7 @@ The same hourly call starts a session when its time has come. Each step is saved
 **Links go to websites nobody has checked by hand.** The writer opens one only when its robots.txt allows it and shuts out no AI robots. Websites whose written terms are known to forbid it (`BLOCKED_SITES`) and pages that anyone can write, such as social networks, are never used. The terms of the other websites are not read.
 
 1. **Pick.** The AI puts up to 15 of the headlines that arrived since the last session in order, best first. It sees which ones another website reports too, and which are an organisation's own announcement. It skips stories covered in the last 60 days and prefers a topic not yet written about that day. If a topic is quiet, it may look back 48 hours.
+   - **Technology only (28 December 2026).** The first automatic session wrote about Nigerian party politics, and the owner did not want that: "the news it wrote was not tech related its even politics". Of the 69 headlines in 30 hours, 62 came from the general news websites. Their headlines now reach the AI only when the title names technology (`technology.ts`, a fixed list of words), and the AI is told that every story must be about technology. A general website can still confirm a technology story. Replayed on 23 to 27 December without Global news, all 15 sessions had a confirmed story, 13 of them when each session simply takes the first one not used yet.
 2. **Research.** The stories are checked for free, one by one, until one can be confirmed. (Changed on 27 December 2026, see below.)
    - A second source is another feed's report of the same event, also under another headline, or a page the article itself links to, such as a company's statement, a court paper or the research. A page counts only when it tells much of the same news. At most 6 pages are opened for one story.
    - A story needs 2 readable sources from different owners. An organisation's own announcement (`OFFICIAL_SITES`) of 300 words or more may stand alone. Only then is one paid search made for another report, and the draft says so when there is none.
