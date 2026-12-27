@@ -11,7 +11,7 @@ Stack: Next.js 16 (App Router), React 19, TypeScript (strict), Prisma 7 on Neon 
 ## Ground rules (from the project owner)
 
 1. **Keep the SEO setup exactly as it is.** No change, including UI redesigns, may remove or alter it without explicit approval. See "SEO setup" below for what that covers.
-2. **Use clean, normal design that never hurts SEO.** No animation or UI-effects libraries, and no generic or templated "AI slop" UI. See "UI design rules" below.
+2. **Use clean design that never hurts SEO.** No animation or UI-effects libraries, and no generic or templated "AI slop" UI. The look is "The Cut"; see "UI design rules" below.
 3. **Commit only as the owner.** Use the owner's own git profile (`Hyacinth-Chidi`, already set on this PC) as author and committer. Never add Claude or any other AI as co-author, and no `Co-Authored-By` or "Generated with Claude Code" lines in commits or pull requests.
 
 ## Commands
@@ -26,13 +26,15 @@ npx tsc --noEmit     # type-check (no npm script for this)
 npx prisma generate  # regenerate the client into generated/client (also runs on postinstall)
 ```
 
-The tests cover `lib/writer/`, `lib/dashboard.ts` and `lib/indexnow.ts`. Node runs the TypeScript files directly, so files they load import each other with relative paths that end in `.ts`, not with `@/`. Everything else has no tests: type-check, lint, and run the app. `npm run lint` reports 4 errors and 3 warnings in older code; a change should add none.
+The tests cover `lib/writer/`, `lib/dashboard.ts`, `lib/indexnow.ts`, `lib/tid/` and `lib/checks/`. Node runs the TypeScript files directly, so files they load import each other with relative paths that end in `.ts`, not with `@/`. Everything else has no tests: type-check, lint, and run the app. `npm run lint` reports 4 errors and 3 warnings in older code; a change should add none.
 
 Scripts in `scripts/`:
 
 ```bash
 node scripts/check-packages.mjs                 # every installed package against OSV (malware and security holes)
 node scripts/compare-seo.mjs <baseA> <baseB>    # SEO tags of every sitemap page on two servers; run it after UI or package changes
+node scripts/compare-text.mjs <baseA> <baseB>   # the text visitors can read, on the same pages of two servers; run it after a redesign
+node scripts/make-brand-images.mjs              # icons, logo.png and the email logo, from lib/brand/logo.ts
 node scripts/check-sources.mts [feed ...]       # the AI writer's websites: do they answer, are they new, what do their rules say
 node scripts/require-test-db.mjs <command>      # runs a database command, and refuses when it would reach the live database
 ```
@@ -51,7 +53,7 @@ Environment variables (`.env`; `.env.example` lists most of them): `DATABASE_URL
 
 ### Routing
 
-- `app/(site)/`: public pages. Its `layout.tsx` adds Navbar, Footer, the WhatsApp popup, and `ScrollRevealInit`, which adds an `in-view` class to `.reveal`, `.stagger-item`, and `.divider` elements as they scroll into view.
+- `app/(site)/`: public pages. Its `layout.tsx` adds Navbar, Footer and the WhatsApp popup.
 - `app/admin/login`: the login page, with no admin shell.
 - `app/admin/(shell)/`: the authenticated admin app. Its `layout.tsx` calls `getServerSession` and redirects to the login page when there is no session.
 - `app/api/`: route handlers (described below).
@@ -105,25 +107,25 @@ Tables come from `TableKit` (`@tiptap/extension-table`) in the post editor only;
 1. `app/(site)/identity/claim` (client form) sends `POST /api/tid`.
 2. The route validates the input (roles must be in `VALID_ROLES`, skills are limited to 5), applies a per-IP rate limit held in memory, and generates an ID with `lib/tid.ts`: `TF` plus 7 characters from a charset with no ambiguous characters, retrying if the ID is already taken.
 3. It creates the `Developer` record and sends `components/emails/TIDWelcomeEmail.tsx` through Resend without waiting for the result.
-4. The browser is redirected to `/tid/[tid]?new=true`. That page shows `TIDCard` with a QR code, a PNG download via html2canvas, and share buttons.
+4. The browser is redirected to `/tid/[tid]?new=true`. That page shows `TIDCard` with a QR code, a PNG download (`lib/tid/card-image.ts`), and share buttons.
 
 Admins can also create developers with `createDeveloperAdmin`, which repeats the ID-generation and email logic.
 
 ### Theming
 
-- Tailwind v4 is configured in CSS, not JS: `app/globals.css` holds `@theme` blocks and colour tokens for light (`:root`) and dark (`.dark`) modes. Examples are `--bg-primary`, `--text-primary`, `--accent-blue-light`, `--border-glass`, `--gradient-hero`, and `--surface-glass`, which surface as utilities such as `bg-bg-primary` and `text-text-secondary`.
-- `next-themes` uses the `class` attribute, and dark mode is the default.
-- shadcn primitives live in `components/ui`. Landing-page sections live in `components/sections`.
+- Tailwind v4 is configured in CSS, not JS: `app/globals.css` holds `@theme` blocks and colour tokens for light (`:root`) and dark (`.dark`) modes. Examples are `--bg-primary`, `--text-primary`, `--link` and `--border-glass`, which surface as utilities such as `bg-bg-primary` and `text-text-secondary`. Some names ("glass") are older than the look.
+- `next-themes` uses the `class` attribute, and light mode is the default.
+- shadcn primitives live in `components/ui`, restyled for The Cut. Front-page sections live in `components/sections`.
 
 ## SEO setup (do not change without approval)
 
-- **Root metadata** (`app/layout.tsx`): `metadataBase`, the title template `%s | Techfamz`, description, keywords, Open Graph and Twitter cards (`/og-image.png`), robots and googleBot directives, the Google Search Console `verification.google` token, the Organization JSON-LD, the GA4 `gtag` scripts (`NEXT_PUBLIC_GA_ID`), and the `theme-color` and icon links.
+- **Root metadata** (`app/layout.tsx`): `metadataBase`, the title template `%s | Techfamz`, description, keywords, Open Graph and Twitter cards (`/og-image.png`), robots and googleBot directives, the Google Search Console `verification.google` token, the Organization JSON-LD (with the logo), the GA4 `gtag` scripts (`NEXT_PUBLIC_GA_ID`), and the `theme-color` and icon links.
 - **Per-page metadata**: the `metadata` exports and `generateMetadata` functions in `app/(site)/**` pages and layouts, including `alternates.canonical`. Blog posts and job listings build their titles, descriptions, Open Graph/Twitter tags, and canonical URLs from database fields. `/tid/[tid]` builds profile metadata.
 - **Structured data**: `BlogPosting` JSON-LD in `blog/[slug]` and `JobPosting` JSON-LD in `jobs/[slug]`.
 - **Generated files**: `app/sitemap.ts` (static routes plus published posts and jobs, read from the database), `app/robots.ts` (disallows `/admin`), `app/manifest.ts`, and `app/not-found.tsx` (`noindex`).
   - The sitemap uses `dynamic = "force-dynamic"`. Without it, Next.js renders it once at deploy time and new posts never appear (that happened until October 2026).
   - `lastModified` must be accurate, because Google and Bing ignore lastmod they can't trust. The static routes have none; `/blog` and `/jobs` take their newest published item's `updatedAt`; each post or job uses its own `updatedAt`.
-- **Static files** in `public/`: `og-image.png`, `logo.png`, `favicon.ico`, `app-ads.txt`, and the IndexNow key file `7ce0815f36dae623ac7ec3b02c43e1d3.txt`.
+- **Static files** in `public/`: `og-image.png`, `logo.png`, `apple-touch-icon.png` (the browser icon is `app/favicon.ico`), `app-ads.txt`, and the IndexNow key file `7ce0815f36dae623ac7ec3b02c43e1d3.txt`.
 - **IndexNow** (`lib/indexnow.ts`) tells Bing, Yandex and the other IndexNow engines when a public post or job page is added, changed or removed. Google doesn't use it.
   - The post and job actions in `app/admin/actions.ts` (save, publish toggle, delete) call `notifySearchEngines(changedPaths(...))`, which submits through `after()` so saving isn't slowed. Any new action that changes a public post or job page must do the same.
   - It only sends from the live site: on Vercel the production deployment, elsewhere (the VPS) a production server whose `NEXTAUTH_URL` is `https://www.techfamz.com`. Local runs, previews and test addresses submit nothing. Submissions show up in Bing Webmaster Tools under IndexNow.
@@ -137,71 +139,71 @@ When you change UI:
 - Keep the breadcrumb `<nav aria-label="Breadcrumb">`, `<time dateTime>`, image `alt` text, and the use of `next/image`.
 - Don't convert a page that exports `metadata` into a `"use client"` component. Move the interactive parts into child components instead.
 
-## UI design rules (SEO first)
+## UI design rules: "The Cut"
 
-The owner's direction: **clean, normal, content-first design, where nothing may hurt SEO.** On the public site, do not use any animation or UI-effects library (Animata and React Bits Pro were evaluated and rejected there). Animata components are allowed in the admin only; see "Admin conventions". The site should look distinctive because of its typography, spacing, consistent Techfamz colours, and real content, not because of effects. Avoid generic template patterns and decoration that has no purpose.
+The look since December 2026, approved by the owner. Design: `docs/superpowers/specs/2026-12-27-rebrand-the-cut-design.md`. It is made of black, white and one blue, plus one shape: the slanted edge of the logo. The owner's direction still stands: **clean, content-first design, where nothing may hurt SEO.**
+
+### Rules that protect SEO and speed
 
 - **All text is server-rendered.** Headings, body copy, and links must be in the initial HTML. Never generate visible text with client-side JavaScript.
-- **Nothing above the fold animates in.** Content in the first screen is visible on first paint, with no fade-in or slide-in and no `opacity-0` start state. The old entrance animations (`fadeInUp`, `slideUp`, glow and pulse keyframes) have been removed from `globals.css`.
+- **Nothing moves by itself.** Content is visible on first paint: no fade-in, no slide-in, no `opacity-0` start state. Motion only answers hover and focus, with short CSS transitions on `transform`, `opacity` and colours. The global `prefers-reduced-motion` rule in `app/globals.css` must keep turning motion off.
 - **No pop-up may open by itself.** The WhatsApp pop-up opens only when the visitor clicks its button, because Google treats a self-opening overlay on mobile as an intrusive interstitial.
-- **Motion only on hover and focus.** Use short CSS transitions on `transform`, `opacity`, `color`, and `box-shadow` only, never properties that change layout. Every interactive element needs a visible `:focus-visible` style. The global `prefers-reduced-motion` rule in `app/globals.css` must keep turning motion off.
-- **Add no new dependencies for visual effects.** Use Tailwind, the existing shadcn primitives in `components/ui`, `lucide-react`, and CSS. Brand icons (GitHub, LinkedIn, X and others) come from `components/shared/BrandIcons.tsx`, because lucide-react 1.x has none.
-- **Images go through `next/image`** with `alt` text and either explicit dimensions or `fill` plus `sizes`. Use `priority` only on the single image that is the Largest Contentful Paint element. Nothing should shift the layout while loading.
-- **Use the design tokens.** Take colours, surfaces, and gradients from the tokens in `app/globals.css` (`bg-bg-primary`, `text-text-secondary`, `accent-blue`, `cta-yellow`, `--gradient-*`), not one-off hex values. Every change must work in both light and dark mode.
-- **Keep the page structure that SEO depends on.** Follow the SEO setup section above: same URLs, one `<h1>` with the same wording per page, the same metadata and JSON-LD, and pages that stay server components.
-- `components/ui/button.tsx` has a custom `cta` variant that the site depends on, so keep it when restyling.
-- The TID card PNG download runs html2canvas on `#tid-card`. html2canvas cannot parse the `lab()`, `oklab()`, or `color-mix()` colours that Tailwind v4 generates for opacity modifiers (`text-white/50`), `/` colour shades, and gradients. That is why `components/tid/TIDCard.tsx` uses only plain hex and `rgba()` values. Keep it that way, and confirm the download still produces a PNG after any change to the card.
+- **No animation or UI-effects library, and no new dependency for visual effects.** Use Tailwind, the primitives in `components/ui`, `lucide-react`, and CSS. Brand icons (GitHub, LinkedIn, X and others) come from `components/shared/BrandIcons.tsx`, because lucide-react 1.x has none.
+- **Images go through `next/image`** with `alt` text and either explicit dimensions or `fill` plus `sizes`. Use `priority` only on the single image that is the Largest Contentful Paint element.
+- **Fonts** are three small cuts of Archivo, declared in `app/fonts.ts`: `font-sans` for text, `font-wide` for large headings (`.display` has it), `font-mid` for headings of articles and lists. The wide and mid files exist only in weight 800. Don't go back to one file with the `wdth` axis: it weighed more, and headings moved when it arrived.
+- **After a change to a public page**, run `scripts/compare-seo.mjs`, and `scripts/compare-text.mjs` when text may have moved.
 
-### The design system (public site, October 2026)
+### Colours
 
-- **Colours:**
-  - **Page and surfaces.** Dark mode (the default): page `#0b0f17`, alternate sections `#10141d` (`bg-bg-secondary`), cards `#131824` (`bg-bg-card`), body text `#d1d5db`, headings `#f9fafb`, small text `#9ca3af`. Light mode: page white, body text `#374151`, headings `#111827`.
-  - **Brand bands.** `bg-bg-brand` is logo navy `#0f1a31` in dark mode and `#eff5ff` in light mode. Use it only for page hero bands, the homepage CTA band, and the TID card.
-  - **Accents.** Blue (`accent-blue`, with `text-accent-blue-light` for text) is for links, highlighted heading words, and focus. Primary buttons use "bulb gold" `#f0b429` (`bg-cta-yellow`) with logo-navy text (`text-on-cta`). These values are sampled from `public/logo.png`.
-- **Patterns:**
-  - **Section labels:** `<span className="eyebrow">`, not pill badges.
-  - **Highlighted words in headings:** a `<span className="text-accent-blue-light">`, never gradient text.
-  - **Content width:** `max-w-[1140px] mx-auto px-5 md:px-8`, with the padding on the inner container so all sections line up.
-  - **Feature lists:** grids of items with a top border (`border-t border-border-glass pt-6`) rather than floating cards.
-  - **Hover:** cards and rows change only border or background colour.
-- **Article style:**
-  - `className="prose article"`, defined in `globals.css`, is used by blog posts, job descriptions, the admin editors, and the editor preview. Never add `dark:prose-invert`, because the article colours already follow the theme tokens.
-  - Blog articles sit in a 720px column. Their reading time is calculated from the content.
-- **Loading skeletons** (`components/blog/PostCardSkeleton.tsx`, `components/jobs/JobCardSkeleton.tsx`) mirror the real layouts so content doesn't jump when it streams in. Update them whenever a layout changes.
-- **Admin dashboard:** it has no SEO impact, so the owner allows any components or libraries there. It uses the same tokens, with a denser application layout. The shell (`app/admin/(shell)/layout.tsx`) provides the sidebar, a mobile `Sheet` menu, `ConfirmProvider`, and the sonner `Toaster`, and wraps pages in a padded `<main>` (`max-w-[1200px]`). Pages must not add their own outer padding or background.
+- Take them from the tokens in `app/globals.css`, never as one-off hex values. Everything must work in light and dark. **Light is the default.**
+- `bg-brand` `#015afe` is the blue of the logo, with white text on it. `text-accent-blue-light` is the blue for links and small text; it gets lighter on dark.
+- `text-text-primary`, `-secondary` and `-muted` for text, `bg-bg-primary` and `bg-bg-secondary` (the soft ground) for areas, `border-border-glass` for lines, `text-warn` and `text-danger` for states, `bg-chart` for data.
+- `band-black` and `band-blue` make a coloured area and set the tokens again inside it, so its content follows without extra classes. A `<p>` inside a coloured block that is not a band needs `text-inherit`.
+- In the admin, blue means "this is the main action" or "this needs you". A chosen tool or a switch that is on is black (white in dark), not blue.
+
+### The cut
+
+- The slanted edge goes 48 across for every 59 down. Always use the classes, so the angle stays right: `arm` for a bar with its right end cut (buttons, tags, steps, the selected menu item; it needs a fixed height through `--arm-h`), `arm-next` for the bar that follows in a row, `cut` for a block without its lower right corner, `cut-media` for pictures.
+- Never use the cut on data. Bars in charts are square.
+- One blue arm per section: the main button. Other actions are `outline` buttons, which are underlined text. Text buttons have no icons.
+- Corners are square and nothing has a shadow, gradient, glow or blur: the radius and shadow tokens are 0, so `rounded-*` and `shadow-*` do nothing.
+
+### Layout and type
+
+- `wrap` is the content width, with the padding inside, so all sections line up.
+- Large headings: `display` with `display-1`, `display-2` or `display-3`. The sentence below: `lede`.
+- No small labels above headings, no single coloured words in headings, no numbers in front of things that are not steps, no icons above titles, no dots between facts (use space).
+- Lists are `rows` with lines between them, not cards.
+- `title-link` underlines a title when its `group` link is hovered, `under` is an underlined link, `tab` a filter.
+- Every interactive element needs a visible focus. The global style draws it; inside an `arm` or `cut` an outline would be cut off, so those draw it inside.
+
+### Parts
+
+- **Logo:** `components/brand/Logo.tsx`. The shapes are in `lib/brand/logo.ts`, traced from the owner's pictures. After a change there, run `node scripts/make-brand-images.mjs`, which makes the icons, `public/logo.png` and the email logo. `public/og-image.png` was made separately.
+- **Articles:** `className="prose article"` is used by blog posts, job descriptions, the admin editors, and the editor preview. Never add `dark:prose-invert`, because the colours already follow the tokens. Articles sit in a 760px column.
+- **Loading skeletons** (`components/blog/PostCardSkeleton.tsx`, `components/jobs/JobCardSkeleton.tsx`) mirror the real layouts, so content doesn't jump when it streams in. Update them whenever a layout changes.
+- **TID card:** `components/tid/CardFace.tsx` draws every card. The PNG download is `lib/tid/card-image.ts`: it copies the background, the inline SVGs and the words from the page to a canvas. A new kind of decoration on the card (a border, a photo) has to be added there too. After a change to the card, download one and compare it with the page.
+- **Emails** share `components/emails/EmailFrame.tsx`. Mail programs know no CSS variables, so those colours are written out.
 
 ### Admin conventions
 
 - **Server actions return results, never throw.** Mutations in `app/admin/actions.ts` return `ActionResult<T>` (`{ ok: true, data } | { ok: false, error }`), because production builds hide the messages of errors thrown in server actions. In the client, call them through `runAction(promise, "Saved")` (`components/admin/run-action.ts`): it shows a toast and returns `{ data }`, or `null` on failure. Roll back optimistic updates when it returns `null`. Read actions (`getPosts`, `getJob`, …) still throw `Unauthorized`.
-- **Shared kit:**
-  - `components/admin/AdminUI.tsx` provides `PageHeader`, `StatCard`, `Panel`, `StatusBadge`, `EmptyState`, `Segmented`, `adminInputClass`, `adminLabelClass`, and `adminTable`.
-  - `useConfirm()` from `components/admin/ConfirmProvider.tsx` replaces `window.confirm`.
-  - Use `Button` sizes `xs` and `icon-xs` for dense UI.
-- **Navigation** is defined once, in `components/admin/AdminNav.tsx`, and used by both the desktop sidebar and the mobile menu.
-- **Dashboard** (`app/admin/(shell)/page.tsx`): the day band (`components/admin/dashboard/DayBand.tsx`) shows today's writing sessions on a curve from midnight to midnight, in the writer's time zone, with the logo's bulb at the current time. `YearBoard.tsx` compares four numbers over 12 months. What the band says is decided and tested in `lib/dashboard.ts`.
+- **The shell** (`app/admin/(shell)/layout.tsx`) provides the black menu, the phone menu, `ConfirmProvider`, and the sonner `Toaster`, and wraps pages in a padded `<main>`. Pages must not add their own outer padding or background. Navigation is defined once, in `components/admin/AdminNav.tsx`.
+- **Shared kit:** `components/admin/AdminUI.tsx` has the page header, panels, numbers, status, filters, empty states, form errors, field notes and the input and table classes. `useConfirm()` from `components/admin/ConfirmProvider.tsx` replaces `window.confirm`. Both editors use `components/admin/editor/`. Rows of arms (the dashboard's day, the writer's progress) use `components/admin/ArmLane.tsx`.
+- **Dashboard** (`app/admin/(shell)/page.tsx`): the headline says what waits for the owner, `TodayBand.tsx` shows today's writing sessions, `Totals.tsx` the numbers. What they say is decided and tested in `lib/dashboard.ts`.
 - **List pages** are server components that fetch their data and pass it to a `*Client.tsx` component, so no data loads in the browser after the page appears.
-- **Animata (admin only)**
-  - Adapted copies live in `components/animata/` under the MIT notice in `components/animata/LICENSE.md`:
-    - `graphs/bar-chart.tsx`: columns with tooltips and an sr-only table.
-    - `graphs/donut-chart.tsx`: a single-ratio meter.
-    - `text/counter.tsx`: animated stat values, which honour reduced motion.
-    - `tabs/fluid-tabs.tsx`: the period switcher.
-  - They need the `motion` package.
-  - Don't install Animata items with `shadcn add`: its registry pins an old `lucide-react` and writes `@/animata/*` imports. Copy the source from `https://animata.design/r/<category>/<name>.json` instead, then add `"use client"`, theme tokens, and reduced-motion handling.
-  - Never import these components into public pages.
-- **Analytics** (`/admin/analytics`, `lib/analytics.ts`, `components/admin/BarList.tsx`)
-  - Built from existing data only. One period filter scopes every number on the page, and month grouping is done in UTC so server and browser labels match.
-  - Charts use a single series in blue: `#2a78d6` in light mode and `#3987e5` in dark mode, validated against the card surfaces. Text uses text tokens, never the series colour.
-  - Post views are lifetime totals, because no daily history is stored. Real traffic-over-time needs either a page-view table (a database change, so ask first) or the GA4 Data API.
+- **Analytics** (`/admin/analytics`, `lib/analytics.ts`, `components/admin/BarList.tsx`) is built from existing data only. One period filter scopes every number on the page, and month grouping is done in UTC so server and browser labels match. Charts use one series in `bg-chart`; text uses text tokens, never the series colour. Post views are lifetime totals, because no daily history is stored. Real traffic-over-time needs either a page-view table (a database change, so ask first) or the GA4 Data API.
+- `components/animata/graphs/` holds two adapted charts from Animata under the MIT notice in `components/animata/LICENSE.md`. They are for the admin only.
 
 ## Known gotchas
 
 - In production builds, Next.js replaces the message of an `Error` thrown inside a server action with a generic one. That is why admin mutations return `ActionResult` (see "Admin conventions"). Never show `err.message` from a thrown server-action error to the user.
-- API routes that serve admin data or spend paid quota check the admin session with `getToken`: `GET /api/comments?admin=1`, `POST /api/generate-summary`, and `POST /api/upload`. Any new route of that kind needs the same check, because `proxy.ts` does not cover `/api/*`.- Public URLs in `/tid/[tid]` and in the welcome email are built from `NEXTAUTH_URL`.
+- API routes that serve admin data or spend paid quota check the admin session with `getToken`: `GET /api/comments?admin=1`, `POST /api/generate-summary`, and `POST /api/upload`. Any new route of that kind needs the same check, because `proxy.ts` does not cover `/api/*`.
+- Public URLs in `/tid/[tid]` and in the welcome email are built from `NEXTAUTH_URL`.
 - The Turbopack dev server can keep serving an old compiled `globals.css` after the file changes, even across restarts. If a CSS change doesn't show up in `npm run dev`, stop the server and delete `.next/dev`.
 - `next dev` creates an `AGENTS.md` in the project. Don't commit it.
-- `generated/` is listed in `.gitignore` but its files are already committed. `lint_output*.txt` files are stale output from an old lint run. The README describes an older folder layout.
+- `generated/` is listed in `.gitignore` but its files are already committed. `lint_output*.txt` files are stale output from an old lint run.
 - Lists that are duplicated in several files and must be kept in sync: post categories (`app/admin/actions.ts` and the post editor) and TID roles (`app/api/tid/route.ts` and the claim page).
-- `components/sections/{TIDSection,PartnersSection,LegalSection,VisionSection}.tsx` are not imported anywhere, and they still use effect classes that have since been removed.
+- In `npm run dev`, a class that appears only in a **new** file can be missing from the styles until `app/globals.css` changes. The production build is not affected.
 - `POST /api/views` increments `Post.views` with raw SQL on purpose: `prisma.post.update()` would bump `updatedAt`, which feeds `dateModified` in the JSON-LD and `lastmod` in the sitemap. Keep it that way. When testing in a browser against the real database, still block `/api/views` so test visits are not counted.
 - Copy must describe what the system actually does. TIDs are random IDs, not hashes; nothing is encrypted or "cryptographically" verified; skills are self-reported. What is true: the public `/tid/[tid]` page and its QR code let anyone confirm that a TID exists.

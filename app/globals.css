@@ -169,7 +169,7 @@
   }
 
   /* Visible keyboard focus everywhere; cut shapes draw their own inside the shape */
-  :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  :where(*):focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 3px;
   }

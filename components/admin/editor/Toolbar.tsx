@@ -4,9 +4,10 @@ import { cn } from "@/lib/utils";
 /*
  * The formatting tools above a text: one quiet strip, with ink for the tool that is on.
  * On a phone the strip scrolls sideways and stays under the bar of the admin (66px high).
+ * It gets a line in the focus colour while the text right below it is being written.
  */
 export const toolbarClass =
-  "sticky top-[66px] z-20 flex items-center gap-x-3.5 gap-y-0.5 overflow-x-auto bg-bg-secondary p-2 [scrollbar-width:none] md:top-0 md:flex-wrap md:overflow-visible";
+  "sticky top-[66px] z-20 flex items-center gap-x-3.5 gap-y-0.5 overflow-x-auto bg-bg-secondary p-2 [scrollbar-width:none] md:top-0 md:flex-wrap md:overflow-visible [&:has(+_div_.ProseMirror:focus)]:shadow-[inset_0_-3px_0_var(--focus)]";
 
 type ToolButtonProps = ComponentProps<"button"> & {
   label: string;

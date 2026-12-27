@@ -581,7 +581,7 @@ function DeveloperRow({
   return (
     <tr className={cn(adminTable.tr, deleting && "opacity-50")} aria-busy={deleting || undefined}>
       {/* Name and email */}
-      <td className={cn(adminTable.td, "max-w-0 min-w-40 md:w-[26%]")}>
+      <td className={cn(adminTable.td, "max-w-0 min-w-24 min-[360px]:min-w-28 sm:min-w-40 md:w-[26%]")}>
         <div className="flex min-w-0 items-center gap-1.5">
           <span className="truncate font-[650] text-text-primary">{dev.fullName}</span>
           {dev.githubUrl && (

@@ -28,7 +28,8 @@ const buttonVariants = cva(
         default: "text-[0.96875rem] [--arm-h:46px]",
         xs: "text-sm [--arm-h:36px]",
         sm: "text-[0.90625rem] [--arm-h:40px]",
-        lg: "text-base [--arm-h:52px]",
+        // Slimmer on the narrowest phones, where the longest button would not fit
+        lg: "text-base [--arm-h:52px] max-[350px]:text-[0.90625rem] max-[350px]:[--arm-h:46px]",
         icon: "size-11 px-0 [--arm-h:44px]",
         "icon-sm": "size-10 px-0 [--arm-h:40px]",
         "icon-xs": "size-8 px-0 [--arm-h:32px]",

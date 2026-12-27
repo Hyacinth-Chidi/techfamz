@@ -20,7 +20,8 @@ export const adminLabelClass = "mb-2 block font-[650] text-text-primary";
 
 /** Table cell classes, so every admin table looks the same. */
 export const adminTable = {
-  wrapper: "overflow-x-auto",
+  // "relative" keeps hidden labels inside: without it they make the whole page wider than a phone
+  wrapper: "relative overflow-x-auto",
   table: "w-full border-collapse text-left",
   th: "pr-4 pb-2.5 text-sm font-semibold whitespace-nowrap text-text-muted last:pr-0",
   tr: "border-t border-border-glass transition-colors last:border-b hover:bg-bg-secondary",

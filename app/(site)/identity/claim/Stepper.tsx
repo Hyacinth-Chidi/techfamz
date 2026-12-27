@@ -32,6 +32,7 @@ export function Stepper({
                 active && "bg-brand text-white max-sm:flex-none",
                 done && "bg-text-primary text-bg-primary",
                 !active && !done && "bg-bg-secondary text-text-muted",
+                !active && "max-sm:px-0!",
                 open && "has-[:focus-visible]:shadow-[inset_0_0_0_3px_var(--focus)] has-[:hover]:underline"
               )}
             >
