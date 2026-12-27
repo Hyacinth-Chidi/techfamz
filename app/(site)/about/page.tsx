@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { FactRows } from "@/components/shared/FactRows";
 
 export const metadata: Metadata = {
   title: "About Techfamz — Vision, Mission & Legal Foundation",
@@ -23,128 +24,80 @@ export const metadata: Metadata = {
 };
 
 const pillars = [
-  { title: "Credibility", desc: "Established trust through proper governance and accountability." },
-  { title: "Transparency", desc: "Open operations ensuring stakeholder confidence." },
-  { title: "Sustainability", desc: "Long-term strategies for enduring impact." },
-  { title: "Recognition", desc: "Institutional acknowledgement and formal partnerships." },
+  { title: "Credibility", description: "Established trust through proper governance and accountability." },
+  { title: "Transparency", description: "Open operations ensuring stakeholder confidence." },
+  { title: "Sustainability", description: "Long-term strategies for enduring impact." },
+  { title: "Recognition", description: "Institutional acknowledgement and formal partnerships." },
 ];
 
+/** The bars get longer with the years. */
 const timeline = [
-  { year: "2024", event: "Techfamz founded as a developer community" },
-  { year: "2024", event: "Community grows to 500+ active members" },
-  { year: "2025", event: "Transition from community to structured ecosystem" },
-  { year: "2025", event: "TID (Techfamz Identity) system announced" },
-  { year: "2026", event: "Legal incorporation & partnership platform launch" },
+  { year: "2024", width: "lg:w-[66%]", events: ["Techfamz founded as a developer community", "Community grows to 500+ active members"] },
+  { year: "2025", width: "lg:w-[83%]", events: ["Transition from community to structured ecosystem", "TID (Techfamz Identity) system announced"] },
+  { year: "2026", width: "", events: ["Legal incorporation & partnership platform launch"] },
 ];
 
 export default function AboutPage() {
   return (
     <main>
-      {/* ═══ Hero ═══ */}
-      <section className="bg-bg-brand border-b border-border-glass">
-        <div className="max-w-[1140px] mx-auto px-5 md:px-8 pt-36 pb-20 md:pt-44 md:pb-24">
-          <div className="max-w-[800px]">
-            <span className="eyebrow">
-              About Techfamz
-            </span>
-            <h1 className="mb-6 text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.08] tracking-[-0.03em] font-extrabold">
-              Building the Infrastructure
-              <br />
-              <span className="text-accent-blue-light">
-                for African Tech Talent
-              </span>
-            </h1>
-            <p className="max-w-[600px] text-text-secondary text-[1.1rem] leading-relaxed">
-              From community roots to technology infrastructure — here is the story, the vision, and
-              the foundation behind Techfamz.
-            </p>
-          </div>
+      <section className="band-black pt-11 pb-16 lg:pt-16 lg:pb-24">
+        <div className="wrap">
+          <h1 className="display display-1 max-w-[61rem]">Building the Infrastructure for African Tech Talent</h1>
+          <p className="lede mt-6">
+            From community roots to technology infrastructure — here is the story, the vision, and
+            the foundation behind Techfamz.
+          </p>
         </div>
       </section>
 
-      {/* ═══ Vision Section ═══ */}
-      <section className="bg-bg-primary border-b border-border-glass">
-        <div className="py-20 px-5 md:py-28 md:px-8 max-w-[1140px] mx-auto grid gap-10 md:grid-cols-2 md:gap-16">
-          <div>
-            <span className="eyebrow">
-              The Vision
-            </span>
-            <h2 className="mb-6 max-w-[520px] tracking-[-0.03em]">
-              A Unified Technology Network for Africa
-            </h2>
-          </div>
-
-          <div>
-            <p className="text-[1.1rem] mb-6">
+      <section className="py-[68px] lg:py-[110px]">
+        <div className="wrap grid gap-7 lg:grid-cols-2 lg:gap-[60px]">
+          <h2 className="display display-2">A Unified Technology Network for Africa</h2>
+          <div className="grid content-start gap-5">
+            <p className="lede">
               Africa holds extraordinary technical potential. Techfamz exists to help organize it.
             </p>
-            <p className="mb-8">
+            <p className="lede">
               Our long-term vision is to become a recognized digital infrastructure layer where talent,
               innovation, and opportunity intersect seamlessly — locally and globally.
             </p>
-
-            <div className="border-l-2 border-accent-blue pl-5">
-              <p className="text-[1.1rem] text-text-primary font-medium m-0 leading-relaxed">
-                This is not just a platform.
-                <br />
-                <span className="text-accent-blue-light">
-                  It is the beginning of a technology movement.
-                </span>
-              </p>
-            </div>
+            <p className="lede font-[750] text-text-primary">
+              This is not just a platform. <br />
+              It is the beginning of a technology movement.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* ═══ Timeline Section ═══ */}
-      <section className="bg-bg-secondary border-b border-border-glass">
-        <div className="py-20 px-5 md:py-28 md:px-8 max-w-[1140px] mx-auto grid gap-10 md:grid-cols-2 md:gap-16">
-          <div>
-            <span className="eyebrow">
-              Our Journey
-            </span>
-            <h2 className="mb-4 tracking-[-0.03em]">The Road So Far</h2>
-          </div>
-
-          <ol className="relative pl-8 border-l border-border-glass">
-            {timeline.map((item, i) => (
-              <li key={i} className="mb-10 last:mb-0 relative">
-                {/* Dot */}
-                <div className="absolute -left-[calc(2rem+5px)] top-1.5 w-2.5 h-2.5 rounded-full bg-accent-blue" aria-hidden="true" />
-                <span className="text-[0.75rem] font-semibold uppercase tracking-[0.1em] text-accent-blue-light">
-                  {item.year}
-                </span>
-                <p className="text-text-secondary mt-1 m-0">{item.event}</p>
+      <section className="band-blue py-[68px] lg:py-[110px]">
+        <div className="wrap">
+          <h2 className="display display-2 mb-9 lg:mb-11">The Road So Far</h2>
+          <ol className="grid gap-2.5">
+            {timeline.map((item) => (
+              <li
+                key={item.year}
+                className={`band-black cut grid content-center gap-x-5 gap-y-2 py-5 pr-20 pl-5 [--c:60px] lg:min-h-32 lg:grid-cols-[190px_1fr] lg:items-center lg:pr-32 lg:pl-7 lg:[--c:104px] ${item.width}`}
+              >
+                <span className="display display-2">{item.year}</span>
+                <div className="grid gap-1">
+                  {item.events.map((event) => (
+                    <p key={event}>{event}</p>
+                  ))}
+                </div>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* ═══ Legal Foundation ═══ */}
-      <section className="bg-bg-primary">
-        <div className="py-20 px-5 md:py-28 md:px-8 max-w-[1140px] mx-auto">
-          <div className="max-w-[760px] mb-12">
-            <span className="eyebrow">
-              Legal & Structural Foundation
-            </span>
-            <h2 className="mb-6 tracking-[-0.03em]">Built With Legitimacy. Built to Scale.</h2>
-            <p className="max-w-[680px] text-lg text-text-secondary">
-              Techfamz Limited is undergoing structured legal and organizational development to ensure
-              durability, not temporary growth.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
-            {pillars.map((p, i) => (
-              <div key={i} className="border-t border-border-glass pt-6">
-                <div className="text-[1.05rem] font-semibold text-text-primary mb-2">
-                  {p.title}
-                </div>
-                <p className="text-[0.95rem] m-0">{p.desc}</p>
-              </div>
-            ))}
-          </div>
+      <section className="py-[68px] lg:py-[110px]">
+        <div className="wrap">
+          <h2 className="display display-2 max-w-[54rem]">Built With Legitimacy. Built to Scale.</h2>
+          <p className="lede mt-5 mb-11 max-w-[42rem]">
+            Techfamz Limited is undergoing structured legal and organizational development to ensure
+            durability, not temporary growth.
+          </p>
+          <FactRows items={pillars} />
         </div>
       </section>
     </main>

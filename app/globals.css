@@ -171,6 +171,14 @@
   }
 }
 
+/* An arm in a row: its left end takes the cut of the one before it, with a small gap between them.
+   A utility, so it can start at a screen size: "lg:arm-next". */
+@utility arm-next {
+  margin-left: calc(6px - var(--arm-cut));
+  padding-left: calc(var(--arm-cut) + 1.1rem);
+  clip-path: polygon(var(--arm-cut) 0, 100% 0, calc(100% - var(--arm-cut)) 100%, 0 100%);
+}
+
 /* ─── The language of the cut ───
    The edge of the logo moves 48 across for every 59 down. Every slanted edge uses that angle:
    its height is its width times 1.229. Never use it on data. */
@@ -208,10 +216,6 @@
     padding-left: calc(var(--arm-h, 46px) * 0.43);
     padding-right: calc(var(--arm-cut) + var(--arm-h, 46px) * 0.36);
     clip-path: polygon(0 0, 100% 0, calc(100% - var(--arm-cut)) 100%, 0 100%);
-  }
-  /* The same bar in a row: its left end takes the cut of the one before it */
-  .arm-next {
-    clip-path: polygon(var(--arm-cut) 0, 100% 0, calc(100% - var(--arm-cut)) 100%, 0 100%);
   }
   .arm:focus-visible {
     outline: 0;

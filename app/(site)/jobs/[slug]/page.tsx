@@ -2,7 +2,6 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { format } from "date-fns";
-import { ArrowLeft, MapPin, Briefcase, Banknote, Clock } from "lucide-react";
 import sanitizeHtml from "sanitize-html";
 import type { Metadata, ResolvingMetadata } from "next";
 import { ApplyButtons } from "@/components/jobs/ApplyButtons";
@@ -74,6 +73,13 @@ async function JobDetail({ slug }: { slug: string }) {
     applyHref = `https://${rawUrl}`;
   }
 
+  const facts = [
+    { label: "Location", value: job.location },
+    { label: "Type", value: job.type },
+    { label: "Salary", value: job.salary },
+    { label: "Posted", value: format(job.createdAt, "MMMM d, yyyy") },
+  ].filter((fact) => fact.value);
+
   // JSON-LD Structured Data for Google Jobs
   const jsonLd = {
     "@context": "https://schema.org",
@@ -108,114 +114,61 @@ async function JobDetail({ slug }: { slug: string }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="max-w-[820px] mx-auto px-5 md:px-8">
-        <Link
-          href="/jobs"
-          className="inline-flex items-center gap-2 text-sm font-medium text-text-muted hover:text-text-primary transition-colors mb-8 group"
-        >
-          <ArrowLeft size={16} className="transform transition-transform group-hover:-translate-x-1" />
+      <div className="mx-auto max-w-[760px] px-5 pt-9 pb-20 md:px-6 md:pt-[54px]">
+        <Link href="/jobs" className="text-[0.90625rem] font-semibold text-accent-blue-light hover:underline hover:underline-offset-4">
           Back to Tech Jobs
         </Link>
 
-        {/* Job Header Card */}
-        <div className="bg-bg-card border border-border-glass rounded-xl p-6 md:p-10 mb-10">
-          <div className="flex flex-col sm:flex-row gap-6 items-start">
-            {/* Company Badge */}
-            <div className="shrink-0 w-14 h-14 rounded-lg bg-bg-primary border border-border-glass flex items-center justify-center">
-              <span className="text-xl font-bold text-accent-blue-light">
-                {job.company.charAt(0).toUpperCase()}
-              </span>
+        <h1 className="mt-5 mb-4 text-[clamp(2.0625rem,4vw,3.25rem)] leading-[1.08] font-extrabold tracking-[-0.024em] text-balance break-words [font-stretch:112%]">
+          {job.title}
+        </h1>
+        <p className="text-[1.3125rem] leading-snug">{job.company}</p>
+
+        <dl className="my-8 flex flex-wrap gap-x-12 gap-y-5 border-y border-border-glass py-[22px]">
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <dt className="text-sm text-text-muted">{fact.label}</dt>
+              <dd className="font-[650] text-text-primary">{fact.value}</dd>
             </div>
+          ))}
+        </dl>
 
-            <div className="flex-1">
-              <h1 className="text-[clamp(1.75rem,4vw,2.5rem)] font-extrabold leading-[1.15] tracking-[-0.025em] text-text-primary mb-2">
-                {job.title}
-              </h1>
-              <p className="text-lg font-medium text-text-secondary mb-5">{job.company}</p>
-
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-text-secondary">
-                {job.location && (
-                  <span className="flex items-center gap-2">
-                    <MapPin size={16} className="text-text-muted" />
-                    {job.location}
-                  </span>
-                )}
-                <span className="flex items-center gap-2">
-                  <Briefcase size={16} className="text-text-muted" />
-                  {job.type}
-                </span>
-                {job.salary && (
-                  <span className="flex items-center gap-2">
-                    <Banknote size={16} className="text-text-muted" />
-                    {job.salary}
-                  </span>
-                )}
-                <span className="flex items-center gap-2">
-                  <Clock size={16} className="text-text-muted" />
-                  Posted {format(job.createdAt, "MMMM d, yyyy")}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Apply Button & Share */}
-          <div className="mt-8 pt-6 border-t border-border-glass flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-            <ApplyButtons 
-              applyUrl={job.applyUrl} 
-              isEmail={isEmail} 
-              applyHref={applyHref} 
-              size="large" 
-            />
-            <SharePost 
-              title={`${job.title} at ${job.company}`} 
-              path={`/jobs/${job.slug}`} 
-              className="border-none py-0 mt-0 shrink-0" 
-            />
-          </div>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+          <ApplyButtons applyUrl={job.applyUrl} isEmail={isEmail} applyHref={applyHref} size="large" />
+          <SharePost title={`${job.title} at ${job.company}`} path={`/jobs/${job.slug}`} className="border-none py-0" />
         </div>
 
-        {/* Job Description */}
-        <div className="px-1">
-          <h2 className="text-2xl font-bold text-text-primary mb-6">About This Role</h2>
-          <div
-            className="prose article"
-            dangerouslySetInnerHTML={{
-              __html: sanitizeHtml(job.description, {
-                transformTags: { h1: "h2" },
-                allowedTags: [
-                  "h1","h2","h3","h4","h5","h6",
-                  "p","br","strong","em","u","s","del","mark","code","pre","blockquote","hr",
-                  "ul","ol","li",
-                  "a","img",
-                  "table","thead","tbody","tr","th","td",
-                  "div","span",
-                ],
-                allowedAttributes: {
-                  a: ["href", "target", "rel", "class"],
-                  img: ["src", "alt", "class", "width", "height"],
-                  "*": ["class", "style"],
+        <h2 className="display display-3 mt-12 mb-6">About This Role</h2>
+        <div
+          className="prose article"
+          dangerouslySetInnerHTML={{
+            __html: sanitizeHtml(job.description, {
+              transformTags: { h1: "h2" },
+              allowedTags: [
+                "h1","h2","h3","h4","h5","h6",
+                "p","br","strong","em","u","s","del","mark","code","pre","blockquote","hr",
+                "ul","ol","li",
+                "a","img",
+                "table","thead","tbody","tr","th","td",
+                "div","span",
+              ],
+              allowedAttributes: {
+                a: ["href", "target", "rel", "class"],
+                img: ["src", "alt", "class", "width", "height"],
+                "*": ["class", "style"],
+              },
+              allowedStyles: {
+                "*": {
+                  "text-align": [/^(left|right|center|justify)$/],
                 },
-                allowedStyles: {
-                  "*": {
-                    "text-align": [/^(left|right|center|justify)$/],
-                  },
-                },
-              }),
-            }}
-          />
+              },
+            }),
+          }}
+        />
 
-          {/* Bottom Apply CTA */}
-          <div className="mt-12 p-6 rounded-xl bg-bg-card border border-border-glass flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-text-primary font-medium">Interested in this role?</p>
-            <div className="shrink-0">
-              <ApplyButtons 
-                applyUrl={job.applyUrl} 
-                isEmail={isEmail} 
-                applyHref={applyHref} 
-                size="normal" 
-              />
-            </div>
-          </div>
+        <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border-glass pt-8">
+          <p className="text-xl font-[750] text-text-primary">Interested in this role?</p>
+          <ApplyButtons applyUrl={job.applyUrl} isEmail={isEmail} applyHref={applyHref} size="normal" />
         </div>
       </div>
     </>
@@ -225,10 +178,8 @@ async function JobDetail({ slug }: { slug: string }) {
 export default async function JobDetailPage({ params }: Props) {
   const resolvedParams = await params;
 
-  // We only wrap the content area in suspense. 
-  // Note: the background gradient still renders immediately while the user waits
   return (
-    <main className="min-h-screen pt-28 pb-24 bg-bg-primary">
+    <main className="min-h-screen">
       <Suspense fallback={<JobDetailSkeleton />}>
         <JobDetail slug={resolvedParams.slug} />
       </Suspense>
