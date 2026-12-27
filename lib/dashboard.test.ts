@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clock, headline, hourOfDay, todaysSessions, writerLine, type TodayRun } from "./dashboard.ts";
+import { clock, headline, hourOfDay, sessionTone, todaysSessions, writerLine, type SessionState, type TodayRun } from "./dashboard.ts";
 
 const LAGOS = "Africa/Lagos"; // one hour ahead of UTC
 const at = (time: string) => new Date(`2026-12-23T${time}Z`);
@@ -77,4 +77,32 @@ test("one line says what the writer is doing, or what it needs", () => {
   assert.deepEqual(writerLine({ ...base, enabled: false }), { text: "The AI writer is switched off.", needsYou: false });
   assert.deepEqual(writerLine({ ...base, enabled: false, hasKey: false }), { text: "The AI writer still needs an OpenRouter key.", needsYou: true });
   assert.deepEqual(writerLine({ ...base, enabled: false, hasModel: false }), { text: "The AI writer still needs a model.", needsYou: true });
+});
+
+const tones = (...states: SessionState[]) =>
+  sessionTone(states.map((state, i) => ({ id: String(i), label: "Morning", hour: i, state, title: null, postId: null, note: null })));
+
+test("the next session is blue, and later ones are quiet", () => {
+  assert.deepEqual(tones("upcoming", "upcoming", "upcoming"), ["now", "soft", "soft"]);
+  assert.deepEqual(tones("draft", "due", "upcoming"), ["done", "now", "soft"]);
+});
+
+test("while an article is being written, only that one is blue", () => {
+  assert.deepEqual(tones("due", "working", "upcoming"), ["soft", "now", "soft"]);
+});
+
+test("an article that waits to go on is blue before the ones that have not started", () => {
+  assert.deepEqual(tones("waiting", "upcoming"), ["now", "soft"]);
+});
+
+test("a day with every article written has nothing blue", () => {
+  assert.deepEqual(tones("published", "draft", "deleted"), ["done", "done", "done"]);
+});
+
+test("sessions that gave no article stay quiet, so their reason can be read", () => {
+  assert.deepEqual(tones("missed", "skipped", "failed"), ["soft", "soft", "soft"]);
+});
+
+test("a day without sessions has no tones", () => {
+  assert.deepEqual(tones(), []);
 });

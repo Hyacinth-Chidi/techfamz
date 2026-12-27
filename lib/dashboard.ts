@@ -70,6 +70,21 @@ export function todaysSessions(o: { now: Date; timeZone: string; hours: number[]
   return [...slots, ...manual].sort((a, b) => a.hour - b.hour);
 }
 
+export type SessionTone = "done" | "now" | "soft";
+
+const NEXT: SessionState[] = ["working", "waiting", "due", "upcoming"];
+const WRITTEN: SessionState[] = ["draft", "published", "deleted"];
+
+/**
+ * How each of today's sessions looks: ink when its article is written, blue for the one at work or due next, and quiet
+ * for the rest. A session that gave no article stays quiet, because its reason stands there in the warning colour.
+ */
+export function sessionTone(sessions: DaySession[]): SessionTone[] {
+  const state = NEXT.find((wanted) => sessions.some((s) => s.state === wanted));
+  const now = sessions.findIndex((s) => s.state === state);
+  return sessions.map((s, i) => (i === now ? "now" : WRITTEN.includes(s.state) ? "done" : "soft"));
+}
+
 export function headline(drafts: number): string {
   if (drafts === 0) return "Nothing is waiting for you";
   return drafts === 1 ? "1 draft is waiting for you" : `${drafts} drafts are waiting for you`;
