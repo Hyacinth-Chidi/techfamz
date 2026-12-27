@@ -1,7 +1,7 @@
 # Techfamz rebrand, "The Cut": design
 
 Date: 27 December 2026
-Status: waiting for the owner's approval. Nothing on the site has been built or changed.
+Status: on 27 December 2026 the owner answered "everything look good except the left side of this login". The login page waits for their choice. Nothing on the site has been built or changed.
 
 Items marked **(my call)** were not decided by the owner. They are proposals to check.
 
@@ -156,7 +156,7 @@ The password reset and TID welcome emails get the new colours and a small PNG of
 - **Analytics:** the same periods, numbers and charts, in one blue. Charts keep square, honest bars. The cut is never used on data.
 - **AI Writer:** the same five tabs. Progress is a row of arms.
 - **Post and job editors:** the same tools and panels. The toolbar is one quiet strip with ink for the active tool.
-- **Settings, login, forgot and reset password:** new look. The login page has the giant mark on black beside the form.
+- **Settings, login, forgot and reset password:** new look. The owner rejected the giant cropped mark beside the login form. Three replacements are in the preview: the three footer lines ("Empowering minds. Engineering solutions. Shaping the continent.") on a blue block with a cut corner, the whole logo at a normal size on black, or no left side at all. The first is my proposal. The forgot and reset password pages follow the same choice.
 
 ## Search engines
 
