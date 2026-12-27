@@ -33,19 +33,19 @@ export default function HumanizerTab({ guide }: { guide: WriterDetails["guide"] 
 
   return (
     <Panel title="Humanizer guide" description="The AI rewrites every draft with these instructions. The Humanize button in the post editor uses them too.">
-      <div className="space-y-3 p-4">
+      <div className="space-y-5">
         <label htmlFor="humanizer-guide" className="sr-only">
           Humanizer guide
         </label>
-        <textarea id="humanizer-guide" rows={26} spellCheck className={cn(adminTextareaClass, "leading-relaxed")} value={text} onChange={(e) => setText(e.target.value)} />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="xs" disabled={saving || text === guide.text} onClick={() => save(text, "Guide saved")}>
+        <textarea id="humanizer-guide" rows={26} spellCheck className={cn(adminTextareaClass, "px-5 py-4 leading-relaxed")} value={text} onChange={(e) => setText(e.target.value)} />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button disabled={saving || text === guide.text} onClick={() => save(text, "Guide saved")}>
             Save guide
           </Button>
-          <Button variant="outline" size="xs" disabled={saving || guide.isDefault} onClick={restore}>
+          <Button variant="outline" disabled={saving || guide.isDefault} onClick={restore}>
             Restore the default
           </Button>
-          <span className="text-xs text-text-muted">{text !== guide.text ? "Not saved yet" : guide.isDefault ? "This is the default guide" : "This is your own version"}</span>
+          <span className={cn("text-[0.9375rem]", text !== guide.text ? "font-[650] text-warn" : "text-text-muted")}>{text !== guide.text ? "Not saved yet" : guide.isDefault ? "This is the default guide" : "This is your own version"}</span>
         </div>
       </div>
     </Panel>

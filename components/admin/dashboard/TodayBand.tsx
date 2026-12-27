@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { FOUR, LaneArm, UP_TO_THREE, type LaneLook } from "@/components/admin/ArmLane";
 import { Button } from "@/components/ui/button";
 import {
   clock,
@@ -32,12 +33,6 @@ const WORDS: Record<SessionState, string> = {
   upcoming: "Still to come",
 };
 
-const TONES: Record<SessionTone, string> = {
-  done: "bg-text-primary text-bg-primary",
-  now: "bg-brand text-white",
-  soft: "bg-bg-secondary text-text-secondary",
-};
-
 /** What happened, in words: the title, or why there is none. */
 function whatHappened(s: DaySession) {
   if (s.title && (s.state === "draft" || s.state === "published")) return `${WORDS[s.state]}: ${s.title}`;
@@ -47,30 +42,18 @@ function whatHappened(s: DaySession) {
 
 const NO_ARTICLE: SessionState[] = ["skipped", "failed", "missed"];
 
-function Session({ session, tone, wide }: { session: DaySession; tone: SessionTone; wide: string }) {
+function Session({ session, tone, look, first }: { session: DaySession; tone: SessionTone; look: LaneLook; first: boolean }) {
   const words = whatHappened(session);
   return (
-    <li
-      className={cn(
-        "arm relative min-w-0 pt-3.5 pr-[84px]! pl-[18px]! text-sm leading-snug [--arm-h:98px] has-[:focus-visible]:shadow-[inset_0_0_0_3px_var(--focus)]",
-        wide,
-        TONES[tone]
+    <LaneArm tone={tone} look={look} first={first} title={session.label} aside={clock(session.hour)} problem={tone === "soft" && NO_ARTICLE.includes(session.state)}>
+      {session.postId ? (
+        <Link href={`/admin/editor/${session.postId}`} title={session.title ?? undefined} className="outline-none after:absolute after:inset-0 hover:underline hover:underline-offset-4">
+          {words}
+        </Link>
+      ) : (
+        words
       )}
-    >
-      <p className="flex items-baseline gap-2.5 whitespace-nowrap text-inherit">
-        <span className={cn("text-xl leading-tight font-extrabold [font-stretch:120%] @3xl:text-[1.4375rem]", tone === "soft" && "text-text-primary")}>{session.label}</span>
-        <span className="tabular-nums">{clock(session.hour)}</span>
-      </p>
-      <p className={cn("mt-1 line-clamp-2 text-inherit", tone === "soft" && NO_ARTICLE.includes(session.state) && "font-[650] text-warn")}>
-        {session.postId ? (
-          <Link href={`/admin/editor/${session.postId}`} title={session.title ?? undefined} className="outline-none after:absolute after:inset-0 hover:underline hover:underline-offset-4">
-            {words}
-          </Link>
-        ) : (
-          words
-        )}
-      </p>
-    </li>
+    </LaneArm>
   );
 }
 
@@ -79,30 +62,15 @@ function inRows(count: number) {
   return count > 4 ? Math.ceil(count / Math.ceil(count / 4)) : count;
 }
 
-type RowLook = { grid: string; first: string; next: string };
-
-// Whole class names, because Tailwind only finds what is written out
-const UP_TO_THREE: RowLook = {
-  grid: "@3xl:grid-cols-3 @3xl:gap-x-0",
-  first: "@3xl:pt-[18px] @3xl:pr-[70px]! @3xl:pl-5! @3xl:[--arm-h:118px]",
-  next: "@3xl:arm-next @3xl:pt-[18px] @3xl:pr-[70px]! @3xl:pl-[92px]! @3xl:[--arm-h:118px]",
-};
-/** Four need more room, or their times are cut off. */
-const FOUR: RowLook = {
-  grid: "@5xl:grid-cols-4 @5xl:gap-x-0",
-  first: "@5xl:pt-[18px] @5xl:pr-[70px]! @5xl:pl-5! @5xl:[--arm-h:118px]",
-  next: "@5xl:arm-next @5xl:pt-[18px] @5xl:pr-[70px]! @5xl:pl-[92px]! @5xl:[--arm-h:118px]",
-};
-
 function Sessions({ sessions }: { sessions: DaySession[] }) {
   const tones = sessionTone(sessions);
   const perRow = inRows(sessions.length);
   const look = perRow === 4 ? FOUR : UP_TO_THREE;
   return (
     <div className="@container mb-11">
-      <ol className={cn("grid gap-1.5", look.grid, perRow < 3 && "@3xl:grid-cols-2")} aria-label="Today's articles">
+      <ol className={cn(look.grid, perRow < 3 && "@3xl:grid-cols-2")} aria-label="Today's articles">
         {sessions.map((s, i) => (
-          <Session key={s.id} session={s} tone={tones[i]} wide={i % perRow === 0 ? look.first : look.next} />
+          <Session key={s.id} session={s} tone={tones[i]} look={look} first={i % perRow === 0} />
         ))}
       </ol>
     </div>

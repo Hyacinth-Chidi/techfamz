@@ -7,7 +7,6 @@ import { setWriterEnabled, startWriterRun, type getWriterDetails, type getWriter
 import { PageHeader } from "@/components/admin/AdminUI";
 import { runAction } from "@/components/admin/run-action";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { formatCost, formatHour } from "./format";
 import HistoryTab from "./HistoryTab";
 import HumanizerTab from "./HumanizerTab";
@@ -78,11 +77,11 @@ export default function WriterClient({ overview, details }: { overview: WriterOv
     <div>
       <PageHeader
         title="AI Writer"
-        description={`${schedule} · This month: ${formatCost(overview.monthCostUsd)}`}
+        description={`${schedule}. This month: ${formatCost(overview.monthCostUsd)}.`}
         actions={
           <>
-            <OnOff on={enabled} label="Write articles on schedule" disabled={busy !== null} onClick={togglePower} />
-            <Button size="xs" onClick={writeNow} disabled={busy !== null || runId !== null}>
+            <OnOff on={enabled} label="Daily articles" showLabel disabled={busy !== null} onClick={togglePower} />
+            <Button onClick={writeNow} disabled={busy !== null || runId !== null}>
               {busy === "write" ? "Starting…" : "Write now"}
             </Button>
           </>
@@ -91,7 +90,7 @@ export default function WriterClient({ overview, details }: { overview: WriterOv
 
       {runId && <RunProgress key={runId} id={runId} initial={overview.run?.id === runId ? overview.run : null} onEnd={onEnd} onClose={() => setRunId(null)} />}
 
-      <div role="tablist" aria-label="AI Writer" className="mb-6 flex gap-5 overflow-x-auto border-b border-border-glass">
+      <div role="tablist" aria-label="AI Writer" className="mb-9 flex gap-x-[22px] overflow-x-auto border-b border-border-glass [scrollbar-width:none]">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -101,10 +100,7 @@ export default function WriterClient({ overview, details }: { overview: WriterOv
             aria-selected={tab === t.id}
             aria-controls={`writer-panel-${t.id}`}
             onClick={() => openTab(t.id)}
-            className={cn(
-              "-mb-px h-9 shrink-0 border-b-2 text-sm transition-colors outline-none focus-visible:text-accent-blue-light",
-              tab === t.id ? "border-accent-blue font-medium text-text-primary" : "border-transparent text-text-muted hover:text-text-primary"
-            )}
+            className="tab -mb-px shrink-0 cursor-pointer focus-visible:outline-offset-[-3px]"
           >
             {t.label}
           </button>

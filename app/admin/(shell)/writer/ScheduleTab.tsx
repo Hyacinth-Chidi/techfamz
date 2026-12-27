@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { saveWriterSchedule } from "@/app/admin/writer-actions";
-import { Panel, adminInputClass, adminLabelClass } from "@/components/admin/AdminUI";
+import { FieldNote, Panel, adminInputClass, adminLabelClass } from "@/components/admin/AdminUI";
 import { runAction } from "@/components/admin/run-action";
 import { Button } from "@/components/ui/button";
 import { sessionLabel, type SessionLabel } from "@/lib/writer/schedule";
@@ -30,8 +30,8 @@ export default function ScheduleTab({ schedule }: { schedule: WriterDetails["sch
 
   return (
     <Panel title="Schedule" description="One article per session. A session starts within the hour you choose.">
-      <form onSubmit={submit} className="max-w-xl space-y-5 p-4">
-        <div className="grid gap-4 sm:grid-cols-3">
+      <form onSubmit={submit} className="max-w-2xl space-y-7">
+        <div className="grid gap-x-5 gap-y-6 sm:grid-cols-3">
           {PARTS.map((part, i) => (
             <div key={part}>
               <label htmlFor={`session-${part}`} className={adminLabelClass}>
@@ -64,16 +64,16 @@ export default function ScheduleTab({ schedule }: { schedule: WriterDetails["sch
               </option>
             ))}
           </select>
-          {schedule.isNew && <p className="mt-1 text-xs text-text-muted">Taken from this browser.</p>}
+          {schedule.isNew && <FieldNote>Taken from this browser.</FieldNote>}
         </div>
         <div>
           <label htmlFor="writer-waiting" className={adminLabelClass}>
             Pause when this many drafts are waiting for you
           </label>
           <input id="writer-waiting" type="number" min={1} max={50} step={1} required className={adminInputClass} value={maxWaiting} onChange={(e) => setMaxWaiting(e.target.value)} />
-          <p className="mt-1 text-xs text-text-muted">Publish or delete some, and the next session writes again. Write now always works.</p>
+          <FieldNote>Publish or delete some, and the next session writes again. Write now always works.</FieldNote>
         </div>
-        <Button type="submit" size="xs" disabled={saving}>
+        <Button type="submit" disabled={saving}>
           {saving ? "Saving…" : "Save schedule"}
         </Button>
       </form>

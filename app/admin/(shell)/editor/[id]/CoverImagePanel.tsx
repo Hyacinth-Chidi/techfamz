@@ -1,11 +1,10 @@
 "use client";
 
 import { useRef, useState, type DragEvent } from "react";
-import Image from "next/image";
 import { toast } from "sonner";
-import { ImagePlus, LoaderCircle, Replace, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/admin/AdminUI";
+import { Cover } from "@/components/brand/Cover";
 import { cn } from "@/lib/utils";
 import { isImageFile, uploadImage } from "./editor-utils";
 
@@ -46,11 +45,7 @@ export function CoverImagePanel({ value, onChange }: { value: string; onChange: 
   }
 
   return (
-    <Panel
-      title="Cover image"
-      description="Shown at the top of the post and when it's shared. Use 16:9, at least 1200px wide."
-      bodyClassName="p-4"
-    >
+    <Panel title="Cover picture" description="Shown at the top of the post and when it's shared. Use 16:9, at least 1200px wide.">
       <input
         ref={inputRef}
         type="file"
@@ -61,37 +56,20 @@ export function CoverImagePanel({ value, onChange }: { value: string; onChange: 
 
       {value ? (
         <>
-          <div className="relative aspect-video overflow-hidden rounded-lg border border-border-glass bg-bg-secondary">
-            <Image src={value} alt="Cover image preview" fill sizes="(min-width: 1024px) 320px, 100vw" className="object-cover" />
-            {uploading && (
-              <div className="absolute inset-0 flex items-center justify-center gap-2 bg-bg-primary/80 text-sm text-text-secondary">
-                <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
-                Uploading…
-              </div>
+          <Cover src={value} alt="The cover picture of this post" cut={44} sizes="(min-width: 1024px) 340px, 92vw" className={cn(uploading && "opacity-50")} />
+          <div className="mt-2 flex items-center gap-x-6" role="status">
+            {uploading ? (
+              <span className="py-2 text-text-muted">Uploading…</span>
+            ) : (
+              <>
+                <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
+                  Change picture
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={remove}>
+                  Remove
+                </Button>
+              </>
             )}
-          </div>
-          <div className="mt-3 flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              disabled={uploading}
-              onClick={() => inputRef.current?.click()}
-            >
-              <Replace size={14} />
-              Replace
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              disabled={uploading}
-              onClick={remove}
-              className="text-text-muted hover:text-red-600 dark:hover:text-red-400"
-            >
-              <Trash2 size={14} />
-              Remove
-            </Button>
           </div>
         </>
       ) : (
@@ -106,20 +84,13 @@ export function CoverImagePanel({ value, onChange }: { value: string; onChange: 
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
           className={cn(
-            "flex aspect-video w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border-glass-hover px-4 text-center transition-colors",
-            "hover:border-accent-blue hover:bg-accent-blue-glow-soft disabled:pointer-events-none",
-            dragging && "border-accent-blue bg-accent-blue-glow-soft"
+            "cut flex aspect-video w-full cursor-pointer flex-col items-start justify-center gap-1 bg-bg-secondary px-6 text-left transition-colors [--c:44px]",
+            "hover:bg-accent-blue-glow-soft focus-visible:outline-offset-[-3px] disabled:pointer-events-none",
+            dragging && "bg-accent-blue-glow-soft"
           )}
         >
-          {uploading ? (
-            <LoaderCircle size={18} className="animate-spin text-text-muted" aria-hidden="true" />
-          ) : (
-            <ImagePlus size={18} className="text-text-muted" aria-hidden="true" />
-          )}
-          <span className="text-sm font-medium text-text-primary">
-            {uploading ? "Uploading…" : "Upload cover image"}
-          </span>
-          {!uploading && <span className="text-xs text-text-muted">Click to choose, or drop an image here</span>}
+          <span className="text-lg font-[750] text-text-primary">{uploading ? "Uploading…" : "Add a picture"}</span>
+          {!uploading && <span className="pr-8 text-[0.9375rem] text-text-muted">Click to choose one, or drop it here.</span>}
         </button>
       )}
     </Panel>

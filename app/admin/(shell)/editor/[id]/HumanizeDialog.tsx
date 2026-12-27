@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertCircle, LoaderCircle, WandSparkles } from "lucide-react";
 import { getHumanized } from "@/app/admin/writer-actions";
 import { Segmented } from "@/components/admin/AdminUI";
 import { Button } from "@/components/ui/button";
@@ -72,46 +71,37 @@ export function HumanizeDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        className={cn("flex max-h-[90vh] flex-col gap-0 overflow-hidden border border-border-glass bg-bg-primary p-0 ring-0", ready ? "h-[90vh] sm:max-w-6xl" : "sm:max-w-md")}
+        className={cn("flex max-h-[90vh] flex-col gap-0 overflow-hidden bg-bg-primary p-0", ready ? "h-[90vh] sm:max-w-6xl" : "sm:max-w-md")}
         // A click beside the window must not throw away a finished rewrite
         onInteractOutside={(event) => event.preventDefault()}
       >
-        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border-glass pl-4 pr-14">
-          <WandSparkles size={14} className="text-text-muted" aria-hidden="true" />
-          <DialogTitle className="text-sm font-semibold text-text-primary">Humanize</DialogTitle>
-        </div>
+        <DialogTitle className="shrink-0 pt-6 pr-14 pl-6">
+          {ready ? "Your post, rewritten" : job.status === "failed" ? "No new version this time" : "Rewriting your post…"}
+        </DialogTitle>
 
         {!ready && (
-          <div className="flex gap-3 px-4 py-6" role="status">
-            {job.status === "failed" ? (
-              <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-500" aria-hidden="true" />
-            ) : (
-              <LoaderCircle size={18} className="mt-0.5 shrink-0 animate-spin text-accent-blue-light" aria-hidden="true" />
-            )}
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-text-primary">{job.status === "failed" ? "No new version this time" : "Rewriting your post…"}</p>
-              <DialogDescription className="mt-1 text-sm text-text-muted">
-                {job.status === "failed" ? job.error : "This can take a few minutes. Your post stays as it is until you choose the new version."}
-              </DialogDescription>
-            </div>
+          <div className="px-6 pt-3 pb-7" role="status">
+            <DialogDescription className={cn(job.status === "failed" && "text-warn")}>
+              {job.status === "failed" ? job.error : "This can take a few minutes. Your post stays as it is until you choose the new version."}
+            </DialogDescription>
           </div>
         )}
 
         {ready && (
           <>
-            <div className="shrink-0 space-y-1.5 border-b border-border-glass px-4 py-3 md:px-6">
-              <DialogDescription className="text-sm text-text-secondary">
+            <div className="shrink-0 space-y-2 border-b border-border-glass px-6 pt-2 pb-4">
+              <DialogDescription>
                 Read the new version before you use it. Images, tables, links and code are the same in both.
               </DialogDescription>
-              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs tabular-nums text-text-muted">
+              <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-text-muted tabular-nums">
                 {habitChanges(ready.before, ready.after).map((change) => (
                   <li key={change}>{change}</li>
                 ))}
               </ul>
               {ready.missing.length > 0 && (
-                <p className="text-xs text-amber-600 dark:text-amber-400">Numbers that are not in the new version: {ready.missing.join(", ")}</p>
+                <p className="text-[0.9375rem] font-[650] text-warn">Numbers that are not in the new version: {ready.missing.join(", ")}</p>
               )}
-              <div className="pt-1 md:hidden">
+              <div className="-mb-4 pt-1 md:hidden">
                 <Segmented
                   value={side}
                   onChange={setSide}
@@ -124,16 +114,16 @@ export function HumanizeDialog({
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <div className="grid md:grid-cols-2 md:divide-x md:divide-border-glass">
+              <div className="grid min-h-full md:grid-cols-2 md:divide-x md:divide-border-glass">
                 {(
                   [
                     ["old", "Now", oldHtml],
                     ["new", "New version", ready.html],
                   ] as const
                 ).map(([key, label, html]) => (
-                  <section key={key} aria-label={label} className={cn("min-w-0 px-4 py-5 md:block md:px-6", side !== key && "hidden")}>
-                    <h3 className="mb-3 hidden text-xs font-semibold text-text-muted md:block">{label}</h3>
-                    <div className="prose article text-[0.9375rem]" dangerouslySetInnerHTML={{ __html: html }} />
+                  <section key={key} aria-label={label} className={cn("min-w-0 px-6 py-6 md:block", side !== key && "hidden")}>
+                    <h3 className="mb-4 hidden text-xl [font-stretch:110%] md:block">{label}</h3>
+                    <div className="prose article text-base" dangerouslySetInnerHTML={{ __html: html }} />
                   </section>
                 ))}
               </div>
@@ -141,26 +131,20 @@ export function HumanizeDialog({
           </>
         )}
 
-        <div className="flex shrink-0 justify-end gap-2 border-t border-border-glass bg-bg-secondary px-4 py-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-t border-border-glass px-6 py-4">
           {ready ? (
             <>
-              <Button variant="outline" size="xs" onClick={onClose}>
+              <Button onClick={() => onUse(ready.html)}>Use this version</Button>
+              <Button variant="outline" onClick={onClose}>
                 Keep the old one
-              </Button>
-              <Button size="xs" onClick={() => onUse(ready.html)}>
-                Use this version
               </Button>
             </>
           ) : (
             <>
-              <Button variant="outline" size="xs" onClick={onClose}>
+              {job.status === "failed" && <Button onClick={onRetry}>Try again</Button>}
+              <Button variant="outline" onClick={onClose}>
                 {job.status === "failed" ? "Close" : "Stop waiting"}
               </Button>
-              {job.status === "failed" && (
-                <Button size="xs" onClick={onRetry}>
-                  Try again
-                </Button>
-              )}
             </>
           )}
         </div>

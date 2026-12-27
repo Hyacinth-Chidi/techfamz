@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
 import { getWriterModels } from "@/app/admin/writer-actions";
-import { Segmented, adminInputClass } from "@/components/admin/AdminUI";
+import { SearchField, Segmented } from "@/components/admin/AdminUI";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
 import type { ModelInfo } from "@/lib/writer/openrouter";
 
 const SHOWN = 60;
@@ -61,14 +59,13 @@ function ModelList({ exclude, onChoose }: Pick<Props, "exclude" | "onChoose">) {
     };
   }, [attempt]);
 
-  if (models === null) return <p className="py-10 text-center text-sm text-text-muted">Loading models…</p>;
+  if (models === null) return <p className="py-8 text-text-muted">Loading models…</p>;
   if (models.length === 0) {
     return (
-      <div className="space-y-3 py-10 text-center text-sm text-text-muted">
+      <div className="space-y-2 py-6">
         <p>OpenRouter&apos;s list could not be loaded.</p>
         <Button
           variant="outline"
-          size="xs"
           onClick={() => {
             setModels(null);
             setAttempt((n) => n + 1);
@@ -86,12 +83,9 @@ function ModelList({ exclude, onChoose }: Pick<Props, "exclude" | "onChoose">) {
   );
 
   return (
-    <div className="min-w-0 space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1 basis-48">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true" />
-          <input type="search" aria-label="Search models" placeholder="Search by name" className={cn(adminInputClass, "pl-9")} value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+    <div className="min-w-0 space-y-4">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <SearchField label="Search models" placeholder="Search by name" value={search} onChange={setSearch} />
         <Segmented
           value={cost}
           onChange={setCost}
@@ -102,26 +96,26 @@ function ModelList({ exclude, onChoose }: Pick<Props, "exclude" | "onChoose">) {
           ]}
         />
       </div>
-      <ul className="max-h-[50vh] divide-y divide-border-glass overflow-y-auto rounded-md border border-border-glass">
+      <ul className="rows max-h-[46vh] overflow-y-auto">
         {matches.slice(0, SHOWN).map((m) => (
           <li key={m.id}>
             <button
               type="button"
               onClick={() => onChoose(m)}
-              className="block w-full px-3 py-2.5 text-left outline-none transition-colors hover:bg-text-primary/[0.04] focus-visible:bg-text-primary/[0.06]"
+              className="group block w-full cursor-pointer px-1 py-3 text-left transition-colors hover:bg-bg-secondary focus-visible:outline-offset-[-3px]"
             >
-              <span className="block text-sm font-medium text-text-primary">{m.name}</span>
-              <span className="mt-0.5 block text-xs text-text-muted">
-                {price(m)}
-                {!m.canSearch && <span className="text-amber-600 dark:text-amber-400"> · cannot search the web</span>}
+              <span className="block font-[650] text-text-primary">{m.name}</span>
+              <span className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-text-muted">
+                <span>{price(m)}</span>
+                {!m.canSearch && <span className="text-warn">Cannot search the web</span>}
               </span>
             </button>
           </li>
         ))}
-        {matches.length === 0 && <li className="px-3 py-8 text-center text-sm text-text-muted">No model matches your search.</li>}
+        {matches.length === 0 && <li className="px-1 py-6 text-text-muted">No model matches your search.</li>}
       </ul>
       {matches.length > SHOWN && (
-        <p className="text-xs text-text-muted">
+        <p className="text-sm text-text-muted">
           Showing {SHOWN} of {matches.length}. Type part of a name to find the others.
         </p>
       )}

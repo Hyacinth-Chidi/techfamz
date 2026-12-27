@@ -12,16 +12,4 @@ export function newsAge(hours: number): string {
   return `news is ${hours < 48 ? plural(hours, "hour") : plural(Math.round(hours / 24), "day")} old`;
 }
 
-const STEPS = ["collect", "pick", "research", "write", "humanize", "check", "save"];
-const STEP_WORDS: Record<string, string> = {
-  collect: "Collecting headlines",
-  pick: "Choosing a story",
-  research: "Reading sources",
-  write: "Writing the article",
-  humanize: "Making it sound human",
-  check: "Checking the facts",
-  save: "Saving the draft",
-};
-
-export const stepWords = (step: string) => STEP_WORDS[step] ?? step;
-export const stepNumber = (step: string) => `Step ${STEPS.indexOf(step) + 1} of ${STEPS.length}`;
+export { stepNumber, stepWords, stepsAround } from "@/lib/writer/steps";

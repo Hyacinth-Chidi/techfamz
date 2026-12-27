@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type ComponentProps, type ComponentType, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useEditorState, type Editor } from "@tiptap/react";
 import { Popover } from "radix-ui";
 import { toast } from "sonner";
@@ -48,7 +48,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { adminInputClass, adminLabelClass } from "@/components/admin/AdminUI";
+import { FieldNote, adminInputClass, adminLabelClass } from "@/components/admin/AdminUI";
+import { ToolButton, ToolGroup, toolbarClass } from "@/components/admin/editor/Toolbar";
 import { cn } from "@/lib/utils";
 import { isImageFile, normalizeUrl, uploadImage } from "./editor-utils";
 
@@ -65,7 +66,7 @@ const ALIGNMENTS: { value: Align; label: string; icon: LucideIcon }[] = [
   { value: "justify", label: "Justify", icon: AlignJustify },
 ];
 
-export function EditorToolbar({ editor, className }: { editor: Editor; className?: string }) {
+export function EditorToolbar({ editor }: { editor: Editor }) {
   // Re-render the toolbar only when one of these values changes (selection moves, marks toggle…).
   const state = useEditorState({
     editor,
@@ -93,102 +94,75 @@ export function EditorToolbar({ editor, className }: { editor: Editor; className
   const chain = () => editor.chain().focus();
 
   return (
-    <div role="toolbar" aria-label="Formatting" className={cn("flex items-center gap-0.5", className)}>
-      <ToolButton label="Undo" shortcut={`${MOD}Z`} icon={Undo2} disabled={!state.canUndo} onClick={() => chain().undo().run()} />
-      <ToolButton label="Redo" shortcut={`${MOD}Y`} icon={Redo2} disabled={!state.canRedo} onClick={() => chain().redo().run()} />
-      <Divider />
+    <div role="toolbar" aria-label="Formatting" className={toolbarClass}>
+      <ToolGroup>
+        <ToolButton label="Undo" shortcut={`${MOD}Z`} icon={Undo2} disabled={!state.canUndo} onClick={() => chain().undo().run()} />
+        <ToolButton label="Redo" shortcut={`${MOD}Y`} icon={Redo2} disabled={!state.canRedo} onClick={() => chain().redo().run()} />
+      </ToolGroup>
 
-      <ToolButton
-        label="Heading 1"
-        title="Heading 1 (shown as Heading 2 on the blog, where the post title is the H1)"
-        icon={Heading1}
-        pressed={state.h1}
-        onClick={() => chain().toggleHeading({ level: 1 }).run()}
-      />
-      <ToolButton label="Heading 2" icon={Heading2} pressed={state.h2} onClick={() => chain().toggleHeading({ level: 2 }).run()} />
-      <ToolButton label="Heading 3" icon={Heading3} pressed={state.h3} onClick={() => chain().toggleHeading({ level: 3 }).run()} />
-      <Divider />
+      <ToolGroup>
+        <ToolButton
+          label="Heading 1"
+          title="Heading 1 (shown as Heading 2 on the blog, where the post title is the H1)"
+          icon={Heading1}
+          pressed={state.h1}
+          onClick={() => chain().toggleHeading({ level: 1 }).run()}
+        />
+        <ToolButton label="Heading 2" icon={Heading2} pressed={state.h2} onClick={() => chain().toggleHeading({ level: 2 }).run()} />
+        <ToolButton label="Heading 3" icon={Heading3} pressed={state.h3} onClick={() => chain().toggleHeading({ level: 3 }).run()} />
+      </ToolGroup>
 
-      <ToolButton label="Bold" shortcut={`${MOD}B`} icon={Bold} pressed={state.bold} onClick={() => chain().toggleBold().run()} />
-      <ToolButton label="Italic" shortcut={`${MOD}I`} icon={Italic} pressed={state.italic} onClick={() => chain().toggleItalic().run()} />
-      <ToolButton
-        label="Underline"
-        shortcut={`${MOD}U`}
-        icon={UnderlineIcon}
-        pressed={state.underline}
-        onClick={() => chain().toggleUnderline().run()}
-      />
-      <ToolButton label="Strikethrough" icon={Strikethrough} pressed={state.strike} onClick={() => chain().toggleStrike().run()} />
-      <ColorControl editor={editor} color={state.color} />
-      <Divider />
+      <ToolGroup>
+        <ToolButton label="Bold" shortcut={`${MOD}B`} icon={Bold} pressed={state.bold} onClick={() => chain().toggleBold().run()} />
+        <ToolButton label="Italic" shortcut={`${MOD}I`} icon={Italic} pressed={state.italic} onClick={() => chain().toggleItalic().run()} />
+        <ToolButton
+          label="Underline"
+          shortcut={`${MOD}U`}
+          icon={UnderlineIcon}
+          pressed={state.underline}
+          onClick={() => chain().toggleUnderline().run()}
+        />
+        <ToolButton label="Strikethrough" icon={Strikethrough} pressed={state.strike} onClick={() => chain().toggleStrike().run()} />
+        <ColorControl editor={editor} color={state.color} />
+      </ToolGroup>
 
-      <AlignControl editor={editor} align={state.align} />
-      <Divider />
+      <ToolGroup>
+        <AlignControl editor={editor} align={state.align} />
+      </ToolGroup>
 
-      <LinkControl editor={editor} active={state.link} />
-      <ToolButton
-        label="Remove link"
-        icon={Unlink}
-        disabled={!state.link}
-        onClick={() => chain().extendMarkRange("link").unsetLink().run()}
-      />
-      <Divider />
+      <ToolGroup>
+        <LinkControl editor={editor} active={state.link} />
+        <ToolButton
+          label="Remove link"
+          icon={Unlink}
+          disabled={!state.link}
+          onClick={() => chain().extendMarkRange("link").unsetLink().run()}
+        />
+      </ToolGroup>
 
-      <ToolButton label="Bullet list" icon={List} pressed={state.bulletList} onClick={() => chain().toggleBulletList().run()} />
-      <ToolButton
-        label="Numbered list"
-        icon={ListOrdered}
-        pressed={state.orderedList}
-        onClick={() => chain().toggleOrderedList().run()}
-      />
-      <ToolButton label="Quote" icon={Quote} pressed={state.blockquote} onClick={() => chain().toggleBlockquote().run()} />
-      <ToolButton label="Code block" icon={SquareCode} pressed={state.codeBlock} onClick={() => chain().toggleCodeBlock().run()} />
-      <TableControl editor={editor} inTable={state.table} />
-      <Divider />
+      <ToolGroup>
+        <ToolButton label="Bullet list" icon={List} pressed={state.bulletList} onClick={() => chain().toggleBulletList().run()} />
+        <ToolButton
+          label="Numbered list"
+          icon={ListOrdered}
+          pressed={state.orderedList}
+          onClick={() => chain().toggleOrderedList().run()}
+        />
+        <ToolButton label="Quote" icon={Quote} pressed={state.blockquote} onClick={() => chain().toggleBlockquote().run()} />
+        <ToolButton label="Code block" icon={SquareCode} pressed={state.codeBlock} onClick={() => chain().toggleCodeBlock().run()} />
+        <TableControl editor={editor} inTable={state.table} />
+      </ToolGroup>
 
-      <ImageControl editor={editor} />
-      <YoutubeControl editor={editor} />
-      <ButtonControl editor={editor} />
+      <ToolGroup>
+        <ImageControl editor={editor} />
+        <YoutubeControl editor={editor} />
+        <ButtonControl editor={editor} />
+      </ToolGroup>
     </div>
   );
 }
 
 /* ─── Building blocks ─── */
-
-type ToolButtonProps = ComponentProps<"button"> & {
-  label: string;
-  icon?: ComponentType<{ size?: number | string; className?: string }>;
-  shortcut?: string;
-  /** Toggle state (bold, lists…): highlights the button and sets aria-pressed. */
-  pressed?: boolean;
-  /** Highlight only, for buttons that are not toggles (e.g. a colour is applied). */
-  active?: boolean;
-};
-
-function ToolButton({ label, icon: Icon, shortcut, pressed, active, className, children, ...props }: ToolButtonProps) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={shortcut ? `${label} (${shortcut})` : label}
-      aria-pressed={pressed}
-      className={cn(
-        "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors",
-        "hover:bg-text-primary/5 hover:text-text-primary disabled:pointer-events-none disabled:opacity-40",
-        "data-[state=open]:bg-text-primary/[0.07] data-[state=open]:text-text-primary",
-        (pressed || active) && "bg-text-primary/[0.07] text-text-primary",
-        className
-      )}
-      {...props}
-    >
-      {children ?? (Icon && <Icon size={16} aria-hidden="true" />)}
-    </button>
-  );
-}
-
-function Divider() {
-  return <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-border-glass" />;
-}
 
 /**
  * Small anchored panel for the link, colour, YouTube and button forms.
@@ -228,7 +202,7 @@ function ToolPopover({
             interactedOutside.current = false;
           }}
           className={cn(
-            "z-50 w-72 rounded-lg border border-border-glass bg-bg-card p-3 text-sm text-text-primary shadow-md outline-none",
+            "z-50 w-80 max-w-[calc(100vw-24px)] border border-border-glass-hover bg-bg-card p-5 text-[0.9375rem] text-text-primary outline-none",
             className
           )}
         >
@@ -239,6 +213,19 @@ function ToolPopover({
   );
 }
 
+function PopoverActions({ submit, disabled, onCancel }: { submit: string; disabled?: boolean; onCancel: () => void }) {
+  return (
+    <div className="mt-5 flex items-center gap-6">
+      <Button type="submit" size="sm" disabled={disabled}>
+        {submit}
+      </Button>
+      <Button type="button" variant="outline" size="sm" onClick={onCancel}>
+        Cancel
+      </Button>
+    </div>
+  );
+}
+
 function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   const id = useId();
   return (
@@ -246,15 +233,15 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
       <label htmlFor={id} className={adminLabelClass}>
         {label}
       </label>
-      <div className="flex h-9 items-center gap-2 rounded-md border border-border-glass bg-bg-primary px-1.5 transition-colors hover:border-border-glass-hover focus-within:border-accent-blue focus-within:ring-2 focus-within:ring-accent-blue/20">
+      <div className="flex h-11 items-center gap-2.5 border-[1.5px] border-border-glass-hover bg-bg-card px-2 transition-colors hover:border-text-secondary has-[:focus-visible]:border-brand has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-(--focus)">
         <input
           id={id}
           type="color"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-6 w-6 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0 outline-none [&::-moz-color-swatch]:rounded [&::-moz-color-swatch]:border-border-glass [&::-webkit-color-swatch]:rounded [&::-webkit-color-swatch]:border-border-glass [&::-webkit-color-swatch-wrapper]:p-0"
+          className="size-7 shrink-0 cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-none [&::-moz-color-swatch]:border-border-glass [&::-webkit-color-swatch]:border-border-glass [&::-webkit-color-swatch-wrapper]:p-0"
         />
-        <span className="font-mono text-xs uppercase text-text-secondary">{value}</span>
+        <span className="uppercase tabular-nums">{value}</span>
       </div>
     </div>
   );
@@ -270,7 +257,6 @@ function ColorControl({ editor, color }: { editor: Editor; color: string }) {
       editor={editor}
       open={open}
       onOpenChange={setOpen}
-      className="w-60"
       trigger={
         <ToolButton label="Text color" active={Boolean(color)}>
           <Baseline size={16} aria-hidden="true" style={color ? { color } : undefined} />
@@ -280,15 +266,15 @@ function ColorControl({ editor, color }: { editor: Editor; color: string }) {
       {/* No focus() here: moving focus to the editor would close the popover mid-pick. */}
       <ColorField
         label="Text color"
-        value={color || "#3b82f6"}
+        value={color || "#015afe"}
         onChange={(value) => editor.chain().setColor(value).run()}
       />
-      <p className="mt-2 text-xs text-text-muted">Applies to the selected text.</p>
-      <div className="mt-3 flex justify-end">
+      <FieldNote>Applies to the selected text.</FieldNote>
+      <div className="mt-3">
         <Button
           type="button"
-          variant="ghost"
-          size="xs"
+          variant="outline"
+          size="sm"
           disabled={!color}
           onClick={() => {
             editor.chain().focus().unsetColor().run();
@@ -311,7 +297,7 @@ function AlignControl({ editor, align }: { editor: Editor; align: Align }) {
         <ToolButton label="Text alignment" icon={current.icon} active={align !== "left"} />
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        className="w-40"
+        className="w-48"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           editor.commands.focus();
@@ -352,7 +338,7 @@ function TableControl({ editor, inTable }: { editor: Editor; inTable: boolean })
         <ToolButton label="Table" icon={TableIcon} active={inTable} />
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        className="w-48"
+        className="w-56"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           editor.commands.focus();
@@ -440,21 +426,14 @@ function LinkControl({ editor, active }: { editor: Editor; active: boolean }) {
           spellCheck={false}
           className={adminInputClass}
         />
-        <p className="mt-1.5 text-xs text-text-muted">
+        <FieldNote>
           {active
             ? "Clear the field to remove the link."
             : selectionEmpty
               ? "Nothing is selected, so the URL is inserted as the link text."
               : "Links the selected text."}
-        </p>
-        <div className="mt-3 flex items-center justify-end gap-2">
-          <Button type="button" variant="ghost" size="xs" onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
-          <Button type="submit" size="xs">
-            {active ? "Update link" : "Add link"}
-          </Button>
-        </div>
+        </FieldNote>
+        <PopoverActions submit={active ? "Update link" : "Add link"} onCancel={() => setOpen(false)} />
       </form>
     </ToolPopover>
   );
@@ -512,18 +491,11 @@ function YoutubeControl({ editor }: { editor: Editor }) {
           className={adminInputClass}
         />
         {error && (
-          <p id={`${id}-error`} className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+          <FieldNote id={`${id}-error`} tone="danger">
             {error}
-          </p>
+          </FieldNote>
         )}
-        <div className="mt-3 flex items-center justify-end gap-2">
-          <Button type="button" variant="ghost" size="xs" onClick={() => handleOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button type="submit" size="xs" disabled={!url.trim()}>
-            Embed video
-          </Button>
-        </div>
+        <PopoverActions submit="Embed video" disabled={!url.trim()} onCancel={() => handleOpenChange(false)} />
       </form>
     </ToolPopover>
   );
@@ -543,9 +515,9 @@ function ButtonControl({ editor }: { editor: Editor }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("Click Me");
   const [url, setUrl] = useState("");
-  const [bgColor, setBgColor] = useState("#3b82f6");
+  const [bgColor, setBgColor] = useState("#015afe");
   const [textColor, setTextColor] = useState("#ffffff");
-  const [radius, setRadius] = useState("8");
+  const [radius, setRadius] = useState("0");
   const [size, setSize] = useState<ButtonSize>("md");
 
   function insert(event: FormEvent) {
@@ -565,10 +537,10 @@ function ButtonControl({ editor }: { editor: Editor }) {
       editor={editor}
       open={open}
       onOpenChange={setOpen}
-      className="w-80"
+      className="w-88"
       trigger={<ToolButton label="Insert button" icon={MousePointerClick} />}
     >
-      <form onSubmit={insert} className="space-y-3">
+      <form onSubmit={insert} className="space-y-4">
         <div>
           <label htmlFor={`${id}-text`} className={adminLabelClass}>
             Button text
@@ -636,7 +608,7 @@ function ButtonControl({ editor }: { editor: Editor }) {
         </div>
         <div>
           <p className={adminLabelClass}>Preview</p>
-          <div className="flex min-h-14 items-center justify-center rounded-md border border-dashed border-border-glass bg-bg-primary p-3">
+          <div className="flex min-h-16 items-center justify-center bg-bg-secondary p-3">
             <span
               style={{
                 display: "inline-block",
@@ -653,14 +625,7 @@ function ButtonControl({ editor }: { editor: Editor }) {
             </span>
           </div>
         </div>
-        <div className="flex items-center justify-end gap-2">
-          <Button type="button" variant="ghost" size="xs" onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
-          <Button type="submit" size="xs">
-            Insert button
-          </Button>
-        </div>
+        <PopoverActions submit="Insert button" onCancel={() => setOpen(false)} />
       </form>
     </ToolPopover>
   );

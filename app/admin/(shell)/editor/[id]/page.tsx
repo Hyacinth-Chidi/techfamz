@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { use, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEditor, useEditorState, EditorContent } from "@tiptap/react";
@@ -16,14 +16,14 @@ import { TableKit } from "@tiptap/extension-table";
 import slugify from "slugify";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
-import { ArrowLeft, Check, ExternalLink, Eye, LoaderCircle, Plus, Save, Send, Sparkles, WandSparkles, X } from "lucide-react";
 import { CustomButtonExtension } from "@/components/editor/CustomButtonExtension";
 import { getPost, getPostCategories, savePost } from "@/app/admin/actions";
 import { startHumanize } from "@/app/admin/writer-actions";
 import { Button } from "@/components/ui/button";
 import {
   EmptyState,
-  PageHeader,
+  FieldNote,
+  FormError,
   Panel,
   StatusBadge,
   adminInputClass,
@@ -31,6 +31,7 @@ import {
   adminTextareaClass,
 } from "@/components/admin/AdminUI";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
+import { EditorHeader, TitleField, editorColumns, unsavedClass } from "@/components/admin/editor/EditorFrame";
 import { runAction } from "@/components/admin/run-action";
 import { cn } from "@/lib/utils";
 import { EditorToolbar } from "./EditorToolbar";
@@ -56,6 +57,8 @@ type LoadState = "loading" | "ready" | "not-found" | "error";
 type SavedPost = { published: boolean; slug: string; updatedAt: Date };
 type Humanizing = { attempt: number; html: string; jobId: string | null };
 
+const sideLinkClass = "shrink-0 cursor-pointer text-[0.9375rem] font-[650] text-accent-blue-light hover:underline hover:underline-offset-4 disabled:pointer-events-none disabled:opacity-50";
+
 const toSlug = (value: string) => slugify(value, { lower: true, strict: true });
 
 export default function EditorPage({ params }: { params: Promise<{ id: string }> }) {
@@ -63,7 +66,6 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
   const isNew = id === "new";
   const router = useRouter();
   const confirm = useConfirm();
-  const titleRef = useRef<HTMLTextAreaElement>(null);
   const humanizeAttempts = useRef(0);
 
   const [loadState, setLoadState] = useState<LoadState>(isNew ? "ready" : "loading");
@@ -124,7 +126,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class: "prose article min-h-[420px] px-5 py-6 focus:outline-none md:px-8 md:py-8",
+        class: "prose article min-h-[420px] py-7 focus:outline-none",
         "aria-label": "Post content",
       },
     },
@@ -190,14 +192,6 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
     };
   }, [editor, id, isNew]);
 
-  // The title is a textarea so long titles wrap; grow it to fit its content.
-  useLayoutEffect(() => {
-    const el = titleRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  }, [title, loadState, editor]);
-
   const isPublished = saved?.published ?? false;
   const autoSlug = toSlug(title);
   const finalSlug = slug ? toSlug(slug) : autoSlug;
@@ -210,7 +204,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
 
     if (!title.trim()) {
       setSaveError("Add a title before saving.");
-      titleRef.current?.focus();
+      document.getElementById("post-title")?.focus();
       return;
     }
 
@@ -345,258 +339,184 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
   }
 
   const backLink = (
-    <Link
-      href="/admin/posts"
-      className="mb-3 inline-flex items-center gap-1 rounded text-xs font-medium text-text-muted transition-colors hover:text-text-primary"
-    >
-      <ArrowLeft size={14} aria-hidden="true" />
-      All posts
+    <Link href="/admin/posts" className="under">
+      Back to posts
     </Link>
   );
 
   if (loadState === "not-found" || loadState === "error") {
     return (
       <div>
-        {backLink}
-        <PageHeader title="Edit post" />
-        <Panel>
-          <EmptyState
-            title={loadState === "not-found" ? "Post not found" : "Couldn't load this post"}
-            description={
-              loadState === "not-found"
-                ? "It may have been deleted. Go back to the list to pick another post."
-                : "Check your connection and reload the page. If your session expired, sign in again."
-            }
-            action={
-              loadState === "error" ? (
-                <Button variant="outline" size="xs" onClick={() => window.location.reload()}>
-                  Reload
-                </Button>
-              ) : (
-                <Button asChild variant="outline" size="xs">
-                  <Link href="/admin/posts">Back to posts</Link>
-                </Button>
-              )
-            }
-          />
-        </Panel>
+        <EditorHeader heading="Edit post" back={backLink} />
+        <EmptyState
+          title={loadState === "not-found" ? "Post not found" : "Couldn't load this post"}
+          description={
+            loadState === "not-found"
+              ? "It may have been deleted. Go back to the list to pick another post."
+              : "Check your connection and reload the page. If your session expired, sign in again."
+          }
+          action={
+            loadState === "error" && (
+              <Button variant="outline" onClick={() => window.location.reload()}>
+                Reload
+              </Button>
+            )
+          }
+        />
       </div>
     );
   }
 
   if (loadState === "loading" || !editor) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-text-muted" role="status">
-        <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
-        Loading editor…
+      <div>
+        <EditorHeader heading={isNew ? "New post" : "Edit post"} back={backLink} />
+        <p className="text-text-muted" role="status">
+          Loading the editor…
+        </p>
       </div>
     );
   }
 
   return (
     <div>
-      {backLink}
-      <PageHeader
-        title={isNew ? "New post" : "Edit post"}
-        description={
-          saved ? (
-            <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
-              <StatusBadge status={isPublished ? "published" : "draft"} />
-              {isPublished && (
-                <a
-                  href={`/blog/${saved.slug}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-text-muted transition-colors hover:text-text-primary"
-                >
-                  View on blog
-                  <ExternalLink size={12} aria-hidden="true" />
-                </a>
-              )}
-            </span>
-          ) : (
-            "Drafts stay private until you publish them."
-          )
+      <EditorHeader
+        heading={isNew ? "New post" : "Edit post"}
+        back={backLink}
+        state={
+          <>
+            {saved && <StatusBadge status={isPublished ? "published" : "draft"} />}
+            {isPublished && saved && (
+              <a href={`/blog/${saved.slug}`} target="_blank" rel="noopener noreferrer" className="font-[650] text-accent-blue-light hover:underline hover:underline-offset-4">
+                View on blog
+              </a>
+            )}
+            {isDirty && <span className={unsavedClass}>Unsaved changes</span>}
+          </>
         }
         actions={
           <>
-            <Button type="button" variant="ghost" size="xs" onClick={humanize} disabled={editorIsEmpty || humanizing !== null} title="Rewrite this post so it sounds human">
-              <WandSparkles size={14} />
-              Humanize
-            </Button>
-            <Button type="button" variant="ghost" size="xs" onClick={openPreview}>
-              <Eye size={14} />
+            <Button type="button" variant="outline" onClick={openPreview}>
               Preview
+            </Button>
+            <Button type="button" variant="outline" onClick={humanize} disabled={editorIsEmpty || humanizing !== null} title="Rewrite this post so it sounds human">
+              Humanize
             </Button>
             <Button
               type="button"
               variant="outline"
-              size="xs"
               disabled={saving !== null}
               onClick={() => handleSave(false)}
               title={isPublished ? "Save your changes and take the post off the blog" : undefined}
             >
-              {saving === "draft" ? <LoaderCircle size={14} className="animate-spin" /> : <Save size={14} />}
-              {isPublished ? "Unpublish" : "Save draft"}
+              {saving === "draft" ? "Saving…" : isPublished ? "Unpublish" : "Save draft"}
             </Button>
-            <Button type="button" size="xs" disabled={saving !== null} onClick={() => handleSave(true)}>
-              {saving === "publish" ? <LoaderCircle size={14} className="animate-spin" /> : <Send size={14} />}
-              {isPublished ? "Update" : "Publish"}
+            <Button type="button" disabled={saving !== null} onClick={() => handleSave(true)}>
+              {saving === "publish" ? "Saving…" : isPublished ? "Update" : "Publish"}
             </Button>
           </>
         }
       />
 
       {saveError && (
-        <div
-          role="alert"
-          className="-mt-4 mb-6 flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/6 px-3 py-2.5 text-sm text-red-700 dark:text-red-300"
-        >
-          <span className="min-w-0 flex-1">{saveError}</span>
-          <button
-            type="button"
-            onClick={() => setSaveError("")}
-            aria-label="Dismiss message"
-            title="Dismiss"
-            className="shrink-0 rounded p-0.5 opacity-70 transition-opacity hover:opacity-100"
-          >
-            <X size={14} aria-hidden="true" />
-          </button>
-        </div>
+        <FormError onDismiss={() => setSaveError("")} className="mb-8">
+          {saveError}
+        </FormError>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className={editorColumns}>
         {/* ─── Main column: title + content ─── */}
-        <div className="min-w-0 rounded-xl border border-border-glass bg-bg-primary">
-          <div className="px-5 pt-6 pb-3 md:px-8 md:pt-8">
-            <label htmlFor="post-title" className="sr-only">
-              Title
-            </label>
-            <textarea
-              id="post-title"
-              ref={titleRef}
-              rows={1}
-              value={title}
-              onChange={(e) => {
-                setTitle(e.target.value.replace(/\s*\n+\s*/g, " "));
-                setIsDirty(true);
-              }}
-              onKeyDown={(e) => {
-                // Enter moves on to the content instead of adding a line break
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  editor.commands.focus("start");
-                }
-              }}
-              placeholder="Post title"
-              className="-mx-2 block w-[calc(100%+1rem)] resize-none overflow-hidden rounded-md bg-transparent px-2 text-[1.75rem] font-bold leading-tight tracking-tight text-text-primary outline-none placeholder:text-text-muted/60 focus-visible:ring-2 focus-visible:ring-accent-blue/20 md:text-[2rem]"
-            />
-          </div>
-
-          <EditorToolbar
-            editor={editor}
-            className="sticky top-14 z-20 overflow-x-auto border-y border-border-glass bg-bg-secondary px-2 py-1 [scrollbar-width:none] md:top-0 md:flex-wrap md:overflow-visible"
+        <div className="min-w-0">
+          <TitleField
+            id="post-title"
+            label="Title"
+            placeholder="Post title"
+            value={title}
+            onChange={(value) => {
+              setTitle(value);
+              setIsDirty(true);
+            }}
+            onEnter={() => editor.commands.focus("start")}
+            className="mb-6"
           />
+
+          <EditorToolbar editor={editor} />
 
           <div className="relative">
             {editorIsEmpty && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute left-5 top-6 text-[1.0625rem] leading-[1.75] text-text-muted md:left-8 md:top-8 md:text-[1.125rem]"
-              >
+              <div aria-hidden="true" className="pointer-events-none absolute top-7 left-0 text-[1.0625rem] leading-[1.72] text-text-muted md:text-[1.15625rem]">
                 Start writing your post…
               </div>
             )}
             <EditorContent editor={editor} />
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-t border-border-glass px-5 py-2.5 text-xs text-text-muted md:px-8">
-            <span className="tabular-nums">
-              {wordCount.toLocaleString()} {wordCount === 1 ? "word" : "words"} · {minutes} min read
+          <p className="flex flex-wrap gap-x-5 border-t border-border-glass pt-3 text-sm text-text-muted tabular-nums">
+            <span>
+              {wordCount.toLocaleString("en-US")} {wordCount === 1 ? "word" : "words"}
             </span>
-            {isDirty && (
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-cta-yellow" aria-hidden="true" />
-                Unsaved changes
-              </span>
-            )}
-          </div>
+            <span>{minutes} min read</span>
+          </p>
         </div>
 
         {/* ─── Side column: settings ─── */}
-        <div className="space-y-6">
+        <div className="grid min-w-0 gap-y-11">
           {writerNotes && !isPublished && <WriterNotesPanel notes={writerNotes.notes} now={writerNotes.now} />}
 
-          <Panel title="Post settings" bodyClassName="space-y-5 p-4">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-text-secondary">Status</span>
-                <StatusBadge
-                  status={isPublished ? "published" : "draft"}
-                  label={saved ? undefined : "Draft, not saved yet"}
-                />
-              </div>
-              <p className="mt-1 text-xs text-text-muted">
-                {isPublished ? "Visible on the blog." : "Only admins can see drafts."}
-                {saved && ` Updated ${formatDistanceToNow(saved.updatedAt, { addSuffix: true })}.`}
-              </p>
-            </div>
+          <CoverImagePanel
+            value={coverImage}
+            onChange={(url) => {
+              setCoverImage(url);
+              setIsDirty(true);
+            }}
+          />
 
-            <div>
-              <label htmlFor="post-slug" className={adminLabelClass}>
-                URL slug
+          <Panel title="Summary" description="Shown under the title, in search results and when the post is shared.">
+            <div className="flex items-baseline justify-between gap-3">
+              <label htmlFor="post-excerpt" className={adminLabelClass}>
+                Excerpt
               </label>
-              <div className="flex h-9 items-center rounded-md border border-border-glass bg-bg-primary transition-colors hover:border-border-glass-hover focus-within:border-accent-blue focus-within:ring-2 focus-within:ring-accent-blue/20">
-                <span className="select-none pl-3 text-sm text-text-muted">/blog/</span>
-                <input
-                  id="post-slug"
-                  value={slug}
-                  onChange={(e) => {
-                    setSlug(e.target.value);
-                    setIsDirty(true);
-                  }}
-                  placeholder={autoSlug || "post-url"}
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  aria-describedby="post-slug-hint"
-                  className="h-full min-w-0 flex-1 bg-transparent pr-3 font-mono text-[13px] text-text-primary outline-none placeholder:text-text-muted"
-                />
-              </div>
-              <p id="post-slug-hint" className="mt-1.5 text-xs text-text-muted">
-                {slug ? (
-                  <>
-                    Saved as <span className="font-mono text-text-secondary">/blog/{finalSlug || "…"}</span>
-                  </>
-                ) : (
-                  "Leave empty to build it from the title."
-                )}
-              </p>
-              {slugChangesLiveUrl && (
-                <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
-                  This post is live. Changing the slug changes its URL, and existing links to it will stop working.
-                </p>
-              )}
+              <button type="button" onClick={generateSummary} disabled={generatingSummary} className={sideLinkClass}>
+                {generatingSummary ? "Writing it…" : "Write it with AI"}
+              </button>
             </div>
+            <textarea
+              id="post-excerpt"
+              value={excerpt}
+              onChange={(e) => {
+                setExcerpt(e.target.value);
+                setIsDirty(true);
+              }}
+              rows={5}
+              placeholder="One or two sentences that tell readers what they will learn."
+              aria-describedby="post-excerpt-hint"
+              className={cn(adminTextareaClass, "min-h-32 resize-y")}
+            />
+            <FieldNote id="post-excerpt-hint" tone={excerptLength > EXCERPT_MAX ? "warn" : undefined} className="tabular-nums">
+              {excerptLength === 0
+                ? `Aim for ${EXCERPT_MIN}–${EXCERPT_MAX} characters.`
+                : excerptLength < EXCERPT_MIN
+                  ? `${excerptLength} characters. A little short; aim for ${EXCERPT_MIN}–${EXCERPT_MAX}.`
+                  : excerptLength <= EXCERPT_MAX
+                    ? `${excerptLength} characters. Good length.`
+                    : `${excerptLength} characters. Search results may cut it off after ${EXCERPT_MAX}.`}
+            </FieldNote>
+          </Panel>
 
+          <Panel title="Post settings" bodyClassName="space-y-6">
             <div>
-              <div className="mb-1.5 flex items-center justify-between gap-2">
-                <label htmlFor={addingCategory ? "post-new-category" : "post-category"} className="text-xs font-medium text-text-secondary">
+              <div className="flex items-baseline justify-between gap-3">
+                <label htmlFor={addingCategory ? "post-new-category" : "post-category"} className={adminLabelClass}>
                   {addingCategory ? "New category" : "Category"}
                 </label>
                 {!addingCategory && (
-                  <button
-                    type="button"
-                    onClick={() => setAddingCategory(true)}
-                    className="inline-flex items-center gap-1 rounded text-xs font-medium text-accent-blue-light hover:underline"
-                  >
-                    <Plus size={12} aria-hidden="true" />
+                  <button type="button" onClick={() => setAddingCategory(true)} className={sideLinkClass}>
                     New category
                   </button>
                 )}
               </div>
               {addingCategory ? (
-                <form onSubmit={addCategory} className="flex items-center gap-1.5">
+                <form onSubmit={addCategory}>
                   <input
                     id="post-new-category"
                     value={newCategory}
@@ -609,25 +529,14 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                     autoComplete="off"
                     className={adminInputClass}
                   />
-                  <Button
-                    type="submit"
-                    size="icon-xs"
-                    disabled={!newCategory.trim()}
-                    aria-label="Add category"
-                    title="Add category"
-                  >
-                    <Check size={14} />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    onClick={cancelAddCategory}
-                    aria-label="Cancel"
-                    title="Cancel"
-                  >
-                    <X size={14} />
-                  </Button>
+                  <div className="mt-2 flex gap-x-6">
+                    <Button type="submit" variant="outline" size="sm" disabled={!newCategory.trim()}>
+                      Add category
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={cancelAddCategory}>
+                      Cancel
+                    </Button>
+                  </div>
                 </form>
               ) : (
                 <select
@@ -648,66 +557,41 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                 </select>
               )}
             </div>
-          </Panel>
 
-          <Panel
-            title="Summary"
-            description="Shown under the title, in search results and when the post is shared."
-            bodyClassName="p-4"
-          >
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <label htmlFor="post-excerpt" className="text-xs font-medium text-text-secondary">
-                Excerpt
+            <div>
+              <label htmlFor="post-slug" className={adminLabelClass}>
+                URL slug
               </label>
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                onClick={generateSummary}
-                disabled={generatingSummary}
-                className="-mr-2 h-7 px-2 text-text-secondary"
-              >
-                {generatingSummary ? <LoaderCircle size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                {generatingSummary ? "Generating…" : "Generate with AI"}
-              </Button>
-            </div>
-            <textarea
-              id="post-excerpt"
-              value={excerpt}
-              onChange={(e) => {
-                setExcerpt(e.target.value);
-                setIsDirty(true);
-              }}
-              rows={4}
-              placeholder="One or two sentences that tell readers what they will learn."
-              aria-describedby="post-excerpt-hint"
-              className={cn(adminTextareaClass, "min-h-28 resize-y")}
-            />
-            <p id="post-excerpt-hint" className="mt-1.5 text-xs tabular-nums text-text-muted">
-              {excerptLength === 0 ? (
-                `Aim for ${EXCERPT_MIN}–${EXCERPT_MAX} characters.`
-              ) : excerptLength < EXCERPT_MIN ? (
-                `${excerptLength} characters. A little short; aim for ${EXCERPT_MIN}–${EXCERPT_MAX}.`
-              ) : excerptLength <= EXCERPT_MAX ? (
-                <span className="inline-flex items-center gap-1 text-text-secondary">
-                  <Check size={12} aria-hidden="true" />
-                  {excerptLength} characters. Good length.
-                </span>
-              ) : (
-                <span className="text-amber-600 dark:text-amber-400">
-                  {excerptLength} characters. Search results may cut it off after {EXCERPT_MAX}.
-                </span>
+              <div className="flex h-11 items-center border-[1.5px] border-border-glass-hover bg-bg-card transition-colors hover:border-text-secondary has-[:focus-visible]:border-brand has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-(--focus)">
+                <span className="pl-3.5 text-text-muted select-none">/blog/</span>
+                <input
+                  id="post-slug"
+                  value={slug}
+                  onChange={(e) => {
+                    setSlug(e.target.value);
+                    setIsDirty(true);
+                  }}
+                  placeholder={autoSlug || "post-url"}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  aria-describedby="post-slug-hint"
+                  className="h-full min-w-0 flex-1 bg-transparent pr-3.5 text-base text-text-primary placeholder:text-text-muted focus-visible:outline-none"
+                />
+              </div>
+              <FieldNote id="post-slug-hint">
+                {slug ? <span className="wrap-break-word">Saved as /blog/{finalSlug || "…"}</span> : "Leave empty to build it from the title."}
+              </FieldNote>
+              {slugChangesLiveUrl && (
+                <FieldNote tone="warn">This post is live. Changing the slug changes its URL, and existing links to it will stop working.</FieldNote>
               )}
+            </div>
+
+            <p className="text-sm text-text-muted">
+              {isPublished ? "This post is on the blog." : "Only admins can see drafts."}
+              {saved && ` Last saved ${formatDistanceToNow(saved.updatedAt, { addSuffix: true })}.`}
             </p>
           </Panel>
-
-          <CoverImagePanel
-            value={coverImage}
-            onChange={(url) => {
-              setCoverImage(url);
-              setIsDirty(true);
-            }}
-          />
         </div>
       </div>
 

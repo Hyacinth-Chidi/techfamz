@@ -13,7 +13,7 @@ import {
   type KeyView,
   type ModelView,
 } from "@/app/admin/writer-actions";
-import { EmptyState, Panel, adminInputClass, adminLabelClass } from "@/components/admin/AdminUI";
+import { EmptyState, FieldNote, Panel, adminInputClass, adminLabelClass } from "@/components/admin/AdminUI";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
 import { runAction } from "@/components/admin/run-action";
 import { Button } from "@/components/ui/button";
@@ -25,15 +25,16 @@ import ModelPicker from "./ModelPicker";
 import OnOff from "./OnOff";
 import type { WriterOverview } from "./WriterClient";
 
-const rowClass = "flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3";
-const warnClass = "text-xs text-amber-600 dark:text-amber-400";
+const rowClass = "flex flex-wrap items-center gap-x-5 gap-y-1 py-3.5";
 
 export default function OverviewTab({ overview }: { overview: WriterOverview }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-14">
       <Drafts drafts={overview.drafts} ready={overview.keys.length > 0 && overview.mainModel !== null} />
-      <Keys keys={overview.keys} />
-      <Models overview={overview} />
+      <div className="grid items-start gap-x-14 gap-y-14 xl:grid-cols-2">
+        <Models overview={overview} />
+        <Keys keys={overview.keys} />
+      </div>
     </div>
   );
 }
@@ -49,17 +50,17 @@ function Drafts({ drafts, ready }: { drafts: WriterOverview["drafts"]; ready: bo
           description={ready ? "Press Write now for an article, or switch the writer on." : "Add an OpenRouter key and choose a main model below to start."}
         />
       ) : (
-        <ul className="divide-y divide-border-glass">
+        <ul className="rows">
           {drafts.map((d) => (
             <li key={d.postId} className={rowClass}>
-              <div className="min-w-0 flex-1 basis-56">
-                <p className="text-sm font-medium text-text-primary">{d.title}</p>
-                <p className="mt-0.5 text-xs text-text-muted">
-                  {[d.topic, d.session, d.newsAgeHours !== null && newsAge(d.newsAgeHours), plural(d.sources, "source")].filter(Boolean).join(" · ")}
-                  {d.warnings > 0 && <span className={warnClass}> · {plural(d.warnings, "thing")} to check</span>}
+              <div className="min-w-0 flex-1 basis-64">
+                <p className="text-lg leading-snug font-[650] text-text-primary">{d.title}</p>
+                <p className="mt-1 text-[0.9375rem] text-text-muted">
+                  {[d.topic, d.session, d.newsAgeHours !== null && newsAge(d.newsAgeHours), plural(d.sources, "source")].filter(Boolean).join(", ")}
+                  {d.warnings > 0 && <span className="font-[650] whitespace-nowrap text-warn">. {plural(d.warnings, "thing")} to check</span>}
                 </p>
               </div>
-              <Button asChild variant="outline" size="xs">
+              <Button asChild variant="outline">
                 <Link href={`/admin/editor/${d.postId}`} aria-label={`Review ${d.title}`}>
                   Review
                 </Link>
@@ -74,13 +75,13 @@ function Drafts({ drafts, ready }: { drafts: WriterOverview["drafts"]; ready: bo
 
 /* ─── Keys ─── */
 
-const KEY_STATES: Record<KeyView["state"], { dot: string; text: string }> = {
-  "in-use": { dot: "bg-emerald-500", text: "In use now" },
-  ready: { dot: "bg-text-muted", text: "Ready" },
-  "no-credit": { dot: "bg-red-500", text: "Out of credit, skipped" },
-  "limit-reached": { dot: "bg-red-500", text: "Reached its limit, skipped" },
-  invalid: { dot: "bg-red-500", text: "Not accepted, skipped" },
-  unreadable: { dot: "bg-red-500", text: "Enter this key again" },
+const KEY_STATES: Record<KeyView["state"], { text: string; problem?: boolean }> = {
+  "in-use": { text: "In use now" },
+  ready: { text: "Ready" },
+  "no-credit": { text: "Out of credit, skipped", problem: true },
+  "limit-reached": { text: "Reached its limit, skipped", problem: true },
+  invalid: { text: "Not accepted, skipped", problem: true },
+  unreadable: { text: "Enter this key again", problem: true },
 };
 
 function Keys({ keys }: { keys: KeyView[] }) {
@@ -105,46 +106,42 @@ function Keys({ keys }: { keys: KeyView[] }) {
   }
 
   return (
-    <Panel title="OpenRouter keys: used from top to bottom" description="When one runs out of credit, the next one takes over.">
-      <ul className="divide-y divide-border-glass">
+    <Panel title="OpenRouter keys" description="Used from top to bottom. When one runs out of credit, the next one takes over.">
+      <ul className="rows">
         {keys.map((key, i) => {
           const state = KEY_STATES[key.state];
           const skipped = key.state === "no-credit" || key.state === "limit-reached" || key.state === "invalid";
           return (
             <li key={key.id} className={rowClass}>
-              <span className="w-4 text-xs tabular-nums text-text-muted">{i + 1}</span>
-              <p className="min-w-0 flex-1 basis-40 truncate text-sm text-text-muted">
-                <span className="font-medium text-text-primary">{key.label}</span> ends in {key.last4}
-              </p>
+              <div className="min-w-0 flex-1 basis-48">
+                <p className="truncate font-[650] text-text-primary">{key.label}</p>
+                <p className="text-[0.9375rem] text-text-muted">
+                  Ends in {key.last4}. <span className={cn(state.problem && "font-[650] text-warn")}>{state.text}</span>
+                </p>
+              </div>
               <div className="ml-auto flex items-center">
-                <span className="mr-2 inline-flex items-center gap-1.5 text-xs text-text-secondary">
-                  <span className={cn("h-1.5 w-1.5 rounded-full", state.dot)} aria-hidden="true" />
-                  {state.text}
-                </span>
                 {skipped && (
                   <Button variant="ghost" size="icon-xs" disabled={busy} onClick={() => act(retryWriterKey(key.id), "The key will be tried again")} aria-label={`Try ${key.label} again`} title="Try again">
-                    <RotateCw size={14} />
+                    <RotateCw size={16} />
                   </Button>
                 )}
                 <Button variant="ghost" size="icon-xs" disabled={busy || i === 0} onClick={() => act(moveWriterKey(key.id, "up"))} aria-label={`Move ${key.label} up`} title="Move up">
-                  <ArrowUp size={14} />
+                  <ArrowUp size={16} />
                 </Button>
                 <Button variant="ghost" size="icon-xs" disabled={busy || i === keys.length - 1} onClick={() => act(moveWriterKey(key.id, "down"))} aria-label={`Move ${key.label} down`} title="Move down">
-                  <ArrowDown size={14} />
+                  <ArrowDown size={16} />
                 </Button>
                 <Button variant="ghost" size="icon-xs" disabled={busy} onClick={() => remove(key)} aria-label={`Remove ${key.label}`} title="Remove">
-                  <Trash2 size={14} />
+                  <Trash2 size={16} />
                 </Button>
               </div>
             </li>
           );
         })}
-        <li className={rowClass}>
-          <Button variant="outline" size="xs" onClick={() => setAdding(true)}>
-            Add a key
-          </Button>
-        </li>
       </ul>
+      <Button className="mt-5" variant={keys.length === 0 ? "default" : "outline"} onClick={() => setAdding(true)}>
+        Add a key
+      </Button>
       <AddKeyDialog open={adding} onOpenChange={setAdding} suggestion={keys.length === 0 ? "Main key" : `Key ${keys.length + 1}`} />
     </Panel>
   );
@@ -181,7 +178,7 @@ function AddKeyForm({ suggestion, onDone }: { suggestion: string; onDone: () => 
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-5">
       <div>
         <label htmlFor="writer-key-label" className={adminLabelClass}>
           Name
@@ -195,10 +192,10 @@ function AddKeyForm({ suggestion, onDone }: { suggestion: string; onDone: () => 
         <input id="writer-key-secret" type="password" autoComplete="off" spellCheck={false} placeholder="sk-or-…" className={adminInputClass} value={secret} onChange={(e) => setSecret(e.target.value)} required />
       </div>
       <DialogFooter>
-        <Button type="button" variant="outline" size="xs" onClick={onDone}>
+        <Button type="button" variant="outline" onClick={onDone}>
           Cancel
         </Button>
-        <Button type="submit" size="xs" disabled={saving}>
+        <Button type="submit" disabled={saving}>
           {saving ? "Checking the key…" : "Add key"}
         </Button>
       </DialogFooter>
@@ -246,16 +243,15 @@ function Models({ overview }: { overview: WriterOverview }) {
   const row = (model: ModelView | null, index: number) => (
     <li key={index} className={rowClass}>
       <div className="min-w-0 flex-1 basis-48">
-        <p className="text-sm text-text-muted">
-          <span className="font-medium text-text-primary">{index === 0 ? "Main" : backupModels.length > 1 ? `Backup ${index}` : "Backup"}</span>{" "}
-          {model ? (model.info?.name ?? model.id) : "Not chosen yet"}
+        <p className="font-[650] text-text-primary">{index === 0 ? "Main" : backupModels.length > 1 ? `Backup ${index}` : "Backup"}</p>
+        <p className="text-[0.9375rem] wrap-break-word text-text-muted">
+          {model ? `${model.info?.name ?? model.id}${model.info && !/\((free|paid)\)/i.test(model.info.name) ? ` (${model.info.free ? "free" : "paid"})` : ""}` : "Not chosen yet"}
         </p>
-        {model && !model.info && modelsKnown && <p className={warnClass}>This model is no longer on OpenRouter. Choose another.</p>}
-        {index > 0 && isPaidBackup(model?.info ?? null) && <p className={warnClass}>This backup is paid. OpenRouter will charge you when the free model is busy.</p>}
+        {model && !model.info && modelsKnown && <FieldNote tone="warn">This model is no longer on OpenRouter. Choose another.</FieldNote>}
+        {index > 0 && isPaidBackup(model?.info ?? null) && <FieldNote tone="warn">This backup is paid. OpenRouter will charge you when the free model is busy.</FieldNote>}
       </div>
-      <div className="ml-auto flex items-center gap-2">
-        {model?.info && <span className="mr-1 text-xs text-text-muted">{model.info.free ? "Free" : "Paid"}</span>}
-        <Button variant="outline" size="xs" disabled={busy} onClick={() => setPicking(index)} aria-label={`${model ? "Change" : "Choose"} ${index === 0 ? "the main model" : `backup model ${index}`}`}>
+      <div className="ml-auto flex items-center gap-3">
+        <Button variant="outline" disabled={busy} onClick={() => setPicking(index)} aria-label={`${model ? "Change" : "Choose"} ${index === 0 ? "the main model" : `backup model ${index}`}`}>
           {model ? "Change" : "Choose"}
         </Button>
         {index > 0 && (
@@ -267,7 +263,7 @@ function Models({ overview }: { overview: WriterOverview }) {
             aria-label={`Remove backup model ${index}`}
             title="Remove"
           >
-            <Trash2 size={14} />
+            <Trash2 size={16} />
           </Button>
         )}
       </div>
@@ -276,23 +272,23 @@ function Models({ overview }: { overview: WriterOverview }) {
 
   return (
     <Panel title="Models" description="A backup is used when the main model is busy or gone.">
-      <ul className="divide-y divide-border-glass">
+      <ul className="rows">
         {row(mainModel, 0)}
         {backupModels.map((m, i) => row(m, i + 1))}
         {mainModel && backupModels.length < MAX_BACKUPS && (
           <li className={rowClass}>
-            <Button variant="outline" size="xs" disabled={busy} onClick={() => setPicking(chosen.length)}>
+            <Button variant="outline" disabled={busy} onClick={() => setPicking(chosen.length)}>
               Add a backup
             </Button>
           </li>
         )}
         <li className={rowClass}>
           <div className="min-w-0 flex-1 basis-48">
-            <p className="text-sm font-medium text-text-primary">Web search</p>
-            <p className="mt-0.5 text-xs text-text-muted">
+            <p className="font-[650] text-text-primary">Web search</p>
+            <p className="text-[0.9375rem] text-text-muted">
               Finds more sources for each story. OpenRouter charges about $0.007 per search, also with a free model. Without it, more sessions are skipped.
             </p>
-            {searchEnabled && cannotSearch && <p className={warnClass}>None of your models can search the web, so sources come from your feeds only.</p>}
+            {searchEnabled && cannotSearch && <FieldNote tone="warn">None of your models can search the web, so sources come from your feeds only.</FieldNote>}
           </div>
           <OnOff
             on={searchEnabled}

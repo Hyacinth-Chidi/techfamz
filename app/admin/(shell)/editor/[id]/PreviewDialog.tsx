@@ -1,12 +1,11 @@
 "use client";
 
-import Image from "next/image";
-import { Eye } from "lucide-react";
+import { Cover } from "@/components/brand/Cover";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 /**
  * Shows the post laid out like the public article page (app/(site)/blog/[slug]):
- * category label, title, excerpt, reading time, cover image and the "prose article" body.
+ * category, title, excerpt, reading time, cover picture and the "prose article" body.
  */
 export function PreviewDialog({
   open,
@@ -29,39 +28,30 @@ export function PreviewDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden border border-border-glass bg-bg-primary p-0 ring-0 sm:max-w-3xl">
-        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border-glass pl-4 pr-14 text-xs text-text-muted">
-          <Eye size={14} aria-hidden="true" />
-          Preview: how readers will see this post
-        </div>
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden bg-bg-primary p-0 sm:max-w-[840px]">
+        <p className="flex h-14 shrink-0 items-center border-b border-border-glass pr-14 pl-5 text-[0.9375rem] font-[650] md:pl-10">Preview: how readers will see this post</p>
 
         <div className="overflow-y-auto px-5 py-8 md:px-10 md:py-10">
-          <article className="mx-auto max-w-180">
+          <article className="mx-auto max-w-[712px]">
             <header className="mb-8">
-              {category && <span className="eyebrow">{category}</span>}
-              <DialogTitle className="mb-5 text-[clamp(1.75rem,4vw,2.5rem)] font-extrabold leading-[1.15] tracking-[-0.025em] text-text-primary">
+              {category && <p className="mb-5 text-[0.90625rem] font-semibold text-accent-blue-light">{category}</p>}
+              <DialogTitle className="mb-5 text-[clamp(1.875rem,4vw,2.875rem)] leading-[1.08] tracking-[-0.024em] wrap-break-word [font-stretch:112%]">
                 {title.trim() || "Untitled post"}
               </DialogTitle>
               {excerpt.trim() ? (
-                <DialogDescription className="mb-6 text-lg leading-relaxed text-text-secondary">
-                  {excerpt}
-                </DialogDescription>
+                <DialogDescription className="mb-4 text-lg leading-normal text-text-muted md:text-[1.3125rem]">{excerpt}</DialogDescription>
               ) : (
                 <DialogDescription className="sr-only">Preview of the post as readers will see it.</DialogDescription>
               )}
-              <p className="text-sm text-text-muted">{minutes} min read</p>
+              <p className="text-[0.9375rem] text-text-muted">{minutes} min read</p>
             </header>
 
-            {coverImage && (
-              <div className="relative mb-10 aspect-video w-full overflow-hidden rounded-xl border border-border-glass bg-bg-secondary">
-                <Image src={coverImage} alt={title || "Cover image"} fill sizes="(min-width: 768px) 720px, 100vw" className="object-cover" />
-              </div>
-            )}
+            {coverImage && <Cover src={coverImage} alt={title || "Cover picture"} cut={80} sizes="(min-width: 768px) 712px, 92vw" className="mb-10" />}
 
             {html ? (
               <div className="prose article" dangerouslySetInnerHTML={{ __html: html }} />
             ) : (
-              <p className="text-sm text-text-muted">Nothing written yet.</p>
+              <p className="text-text-muted">Nothing written yet.</p>
             )}
           </article>
         </div>

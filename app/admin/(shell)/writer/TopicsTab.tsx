@@ -11,7 +11,7 @@ import {
   setWriterSourceEnabled,
   setWriterTopicEnabled,
 } from "@/app/admin/writer-actions";
-import { EmptyState, Panel, adminInputClass, adminLabelClass, adminTextareaClass } from "@/components/admin/AdminUI";
+import { EmptyState, FieldNote, adminInputClass, adminLabelClass, adminTextareaClass } from "@/components/admin/AdminUI";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
 import { runAction } from "@/components/admin/run-action";
 import { Button } from "@/components/ui/button";
@@ -28,11 +28,11 @@ type Source = Topic["sources"][number];
 const BROKEN_AFTER = 3;
 const siteName = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
-function sourceState(s: Source): { dot: string; text: string; detail?: string } {
-  if (!s.enabled) return { dot: "bg-text-muted", text: "Off" };
-  if (s.failures >= BROKEN_AFTER) return { dot: "bg-red-500", text: `Failed ${s.failures} times in a row`, detail: s.lastError ?? undefined };
-  if (s.failures > 0) return { dot: "bg-amber-500", text: "Last try failed", detail: s.lastError ?? undefined };
-  return s.read ? { dot: "bg-emerald-500", text: "Working" } : { dot: "bg-text-muted", text: "Not read yet" };
+function sourceState(s: Source): { text: string; problem?: boolean; detail?: string } {
+  if (!s.enabled) return { text: "Switched off" };
+  if (s.failures >= BROKEN_AFTER) return { text: `Failed ${s.failures} times in a row`, problem: true, detail: s.lastError ?? undefined };
+  if (s.failures > 0) return { text: "Last try failed", problem: true, detail: s.lastError ?? undefined };
+  return { text: s.read ? "Working" : "Not read yet" };
 }
 
 export default function TopicsTab({ topics, categories }: { topics: Topic[]; categories: string[] }) {
@@ -63,72 +63,65 @@ export default function TopicsTab({ topics, categories }: { topics: Topic[]; cat
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-sm text-text-muted">
+    <div className="space-y-14">
+      <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4">
+        <p className="max-w-[65ch] text-text-muted">
           The writer picks stories from these feeds, then looks for more reports on the search sites. It only opens pages that the website allows.
         </p>
-        <Button variant="outline" size="xs" onClick={() => setEditing("new")}>
+        <Button variant="outline" onClick={() => setEditing("new")}>
           Add a topic
         </Button>
       </div>
 
       {topics.length === 0 && (
-        <Panel>
-          <EmptyState title="No topics" description="Add a topic and its feeds, so the writer has news to choose from." />
-        </Panel>
+        <EmptyState title="No topics" description="Add a topic and its feeds, so the writer has news to choose from." />
       )}
 
       {topics.map((topic) => (
-        <Panel key={topic.id}>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border-glass px-4 py-3">
-            <div className="min-w-0 flex-1 basis-48">
-              <h2 className="text-sm font-semibold text-text-primary">{topic.name}</h2>
-              <p className="mt-0.5 text-xs text-text-muted">
-                Posts to {topic.postCategory} · {topic.searchSites.length > 0 ? `searches ${plural(topic.searchSites.length, "site")}` : "searches the whole web"}
+        <section key={topic.id} aria-label={topic.name}>
+          <div className="mb-3.5 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="min-w-0 flex-1 basis-64">
+              <h2 className="text-xl [font-stretch:110%]">{topic.name}</h2>
+              <p className="mt-0.5 text-[0.9375rem] text-text-muted">
+                Posts to {topic.postCategory}, {topic.searchSites.length > 0 ? `searches ${plural(topic.searchSites.length, "site")}` : "searches the whole web"}
               </p>
             </div>
-            <div className="ml-auto flex items-center gap-1">
+            <div className="flex items-center gap-1">
               <OnOff on={topic.enabled} label={`Write about ${topic.name}`} disabled={busy} onClick={() => act(setWriterTopicEnabled(topic.id, !topic.enabled))} />
-              <Button variant="ghost" size="icon-xs" onClick={() => setEditing(topic)} aria-label={`Edit ${topic.name}`} title="Edit">
-                <Pencil size={14} />
+              <Button variant="ghost" size="icon-xs" className="ml-3" onClick={() => setEditing(topic)} aria-label={`Edit ${topic.name}`} title="Edit">
+                <Pencil size={16} />
               </Button>
               <Button variant="ghost" size="icon-xs" disabled={busy} onClick={() => removeTopic(topic)} aria-label={`Delete ${topic.name}`} title="Delete">
-                <Trash2 size={14} />
+                <Trash2 size={16} />
               </Button>
             </div>
           </div>
-          <ul className={cn("divide-y divide-border-glass", !topic.enabled && "opacity-60")}>
+          <ul className="rows">
             {topic.sources.map((source) => {
               const state = sourceState(source);
               return (
-                <li key={source.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
-                  <div className="min-w-0 flex-1 basis-48">
-                    <p className="truncate text-sm text-text-muted">
-                      <span className="font-medium text-text-primary">{source.name}</span> {siteName(source.feedUrl)}
+                <li key={source.id} className="flex flex-wrap items-center gap-x-6 gap-y-1 py-2.5">
+                  <div className="min-w-0 flex-1 basis-56">
+                    <p className="truncate text-text-muted">
+                      <span className="mr-2 font-[650] text-text-primary">{source.name}</span> {siteName(source.feedUrl)}
                     </p>
-                    {state.detail && <p className="mt-0.5 text-xs wrap-break-word text-text-muted">{state.detail}</p>}
+                    {state.detail && <p className="text-sm wrap-break-word text-text-muted">{state.detail}</p>}
                   </div>
-                  <div className="ml-auto flex items-center gap-1">
-                    <span className="mr-2 inline-flex items-center gap-1.5 text-xs text-text-secondary">
-                      <span className={cn("h-1.5 w-1.5 rounded-full", state.dot)} aria-hidden="true" />
-                      {state.text}
-                    </span>
+                  <span className={cn("text-[0.9375rem]", state.problem ? "font-[650] text-warn" : "text-text-muted")}>{state.text}</span>
+                  <div className="flex items-center gap-1">
                     <OnOff on={source.enabled} label={`Read ${source.name}`} disabled={busy} onClick={() => act(setWriterSourceEnabled(source.id, !source.enabled))} />
-                    <Button variant="ghost" size="icon-xs" disabled={busy} onClick={() => removeSource(source)} aria-label={`Remove ${source.name}`} title="Remove">
-                      <Trash2 size={14} />
+                    <Button variant="ghost" size="icon-xs" className="ml-3" disabled={busy} onClick={() => removeSource(source)} aria-label={`Remove ${source.name}`} title="Remove">
+                      <Trash2 size={16} />
                     </Button>
                   </div>
                 </li>
               );
             })}
-            <li className="px-4 py-3">
-              <Button variant="outline" size="xs" onClick={() => setAddingTo(topic)} aria-label={`Add a feed to ${topic.name}`}>
-                Add a feed
-              </Button>
-            </li>
           </ul>
-        </Panel>
+          <Button variant="outline" className="mt-3" onClick={() => setAddingTo(topic)} aria-label={`Add a feed to ${topic.name}`}>
+            Add a feed
+          </Button>
+        </section>
       ))}
 
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
@@ -157,14 +150,14 @@ export default function TopicsTab({ topics, categories }: { topics: Topic[]; cat
 /** What a website says against AI or scraping, in its own words. */
 function SiteRules({ rules }: { rules: { site: string; lines: string[] }[] }) {
   return (
-    <div role="alert" className="max-h-64 space-y-3 overflow-y-auto rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-xs text-text-secondary">
-      <p className="text-sm font-medium text-amber-600 dark:text-amber-400">This website has rules against AI use</p>
+    <div role="alert" className="max-h-64 space-y-3 overflow-y-auto border-[1.5px] border-warn px-4 py-3 text-sm">
+      <p className="text-base font-[650] text-warn">This website has rules against AI use</p>
       {rules.map(({ site, lines }) => (
         <div key={site}>
-          <p className="font-medium text-text-primary">{site}</p>
+          <p className="font-[650] text-text-primary">{site}</p>
           <ul className="mt-1 space-y-1">
             {lines.map((line) => (
-              <li key={line} className="border-l-2 border-border-glass pl-2 wrap-break-word">
+              <li key={line} className="wrap-break-word">
                 {line}
               </li>
             ))}
@@ -194,7 +187,7 @@ function TopicForm({ topic, categories, onDone }: { topic: Topic | null; categor
   }
 
   return (
-    <form onSubmit={submit} className="min-w-0 space-y-4">
+    <form onSubmit={submit} className="min-w-0 space-y-5">
       <div>
         <label htmlFor="topic-name" className={adminLabelClass}>
           Name
@@ -227,14 +220,14 @@ function TopicForm({ topic, categories, onDone }: { topic: Topic | null; categor
             setRules([]);
           }}
         />
-        <p className="mt-1 text-xs text-text-muted">Web search stays on these sites. Leave it empty to search the whole web.</p>
+        <FieldNote>Web search stays on these sites. Leave it empty to search the whole web.</FieldNote>
       </div>
       {rules.length > 0 && <SiteRules rules={rules} />}
       <DialogFooter>
-        <Button type="button" variant="outline" size="xs" onClick={onDone}>
+        <Button type="button" variant="outline" onClick={onDone}>
           Cancel
         </Button>
-        <Button type="submit" size="xs" disabled={saving}>
+        <Button type="submit" disabled={saving}>
           {saving ? "Checking the sites…" : rules.length > 0 ? "Save anyway" : "Save"}
         </Button>
       </DialogFooter>
@@ -261,7 +254,7 @@ function SourceForm({ topicId, onDone }: { topicId: string; onDone: () => void }
   }
 
   return (
-    <form onSubmit={submit} className="min-w-0 space-y-4">
+    <form onSubmit={submit} className="min-w-0 space-y-5">
       <div>
         <label htmlFor="feed-url" className={adminLabelClass}>
           Feed address
@@ -285,17 +278,17 @@ function SourceForm({ topicId, onDone }: { topicId: string; onDone: () => void }
         <input id="feed-name" className={adminInputClass} placeholder="TechCabal" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
       </div>
       {checked && (
-        <p role="status" className="text-sm text-text-secondary">
+        <p role="status">
           The feed works. It had {checked.lastDay === 1 ? "1 story" : `${checked.lastDay} stories`} in the last 24 hours.
-          {checked.newest && <span className="mt-0.5 block text-xs text-text-muted">Newest: {checked.newest}</span>}
+          {checked.newest && <span className="mt-0.5 block text-sm text-text-muted">Newest: {checked.newest}</span>}
         </p>
       )}
       {checked && checked.rules.length > 0 && <SiteRules rules={[{ site: feedUrl, lines: checked.rules }]} />}
       <DialogFooter>
-        <Button type="button" variant="outline" size="xs" onClick={onDone}>
+        <Button type="button" variant="outline" onClick={onDone}>
           Cancel
         </Button>
-        <Button type="submit" size="xs" disabled={busy}>
+        <Button type="submit" disabled={busy}>
           {!checked ? (busy ? "Testing the feed…" : "Test the feed") : checked.rules.length > 0 ? "Add anyway" : "Add feed"}
         </Button>
       </DialogFooter>

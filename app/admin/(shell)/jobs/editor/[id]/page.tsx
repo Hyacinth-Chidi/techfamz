@@ -7,28 +7,7 @@ import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/r
 import StarterKit from "@tiptap/starter-kit";
 import slugify from "slugify";
 import { toast } from "sonner";
-import {
-  AlertCircle,
-  ArrowLeft,
-  Bold,
-  Check,
-  ExternalLink,
-  Eye,
-  EyeOff,
-  Heading2,
-  Heading3,
-  Italic,
-  Link as LinkIcon,
-  List,
-  ListOrdered,
-  Loader2,
-  Quote,
-  Save,
-  Send,
-  Underline as UnderlineIcon,
-  Unlink,
-  X,
-} from "lucide-react";
+import { Bold, Heading2, Heading3, Italic, Link as LinkIcon, List, ListOrdered, Quote, Underline as UnderlineIcon, Unlink } from "lucide-react";
 import { getJob, saveJob } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,18 +15,20 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
   EmptyState,
-  PageHeader,
+  FieldNote,
+  FormError,
   Panel,
   StatusBadge,
   adminInputClass,
   adminLabelClass,
 } from "@/components/admin/AdminUI";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
+import { EditorHeader, TitleField, editorColumns, unsavedClass } from "@/components/admin/editor/EditorFrame";
+import { ToolButton, ToolGroup, toolbarClass } from "@/components/admin/editor/Toolbar";
 import { cn } from "@/lib/utils";
 
 // Keep JOB_TYPES in sync with ../../JobsClient.tsx
@@ -94,9 +75,6 @@ const REQUIRED_FIELDS: { key: FieldKey; label: string }[] = [
 
 const toSlug = (value: string) => slugify(value, { lower: true, strict: true });
 const fieldId = (key: FieldKey) => `job-${key}`;
-
-const invalidInputClass =
-  "border-red-500/60 hover:border-red-500/60 focus-visible:border-red-500 focus-visible:ring-red-500/20";
 
 function validate(form: JobForm): FieldErrors {
   const errors: FieldErrors = {};
@@ -149,7 +127,7 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
     onUpdate: () => markDirty(),
     editorProps: {
       attributes: {
-        class: "prose article min-h-[360px] px-5 py-4 focus:outline-none",
+        class: "prose article min-h-[360px] py-7 focus:outline-none",
         "aria-labelledby": "job-description-label",
         "aria-multiline": "true",
         role: "textbox",
@@ -300,9 +278,7 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
   const ready = loadState === "ready";
   const busy = saving !== null || !editor;
 
-  const inputClass = (key: FieldKey, extra?: string) =>
-    cn(adminInputClass, extra, fieldErrors[key] && invalidInputClass);
-  const a11y = (key: FieldKey, hasHint = false) => ({
+    const a11y = (key: FieldKey, hasHint = false) => ({
     id: fieldId(key),
     "aria-invalid": fieldErrors[key] ? true : undefined,
     "aria-describedby": fieldErrors[key]
@@ -320,180 +296,102 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
       ? [form.category, ...JOB_CATEGORIES]
       : JOB_CATEGORIES;
 
-  const headerDescription = (
-    <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span>
-        {isNew
-          ? "Save it as a draft, or publish it to the job board."
-          : published
-            ? "This job is live on the job board."
-            : "This draft isn't visible on the job board yet."}
-      </span>
-      {isDirty && <StatusBadge status="hidden" label="Unsaved changes" />}
-    </span>
-  );
-
-  const headerActions = ready ? (
+  const headerActions = ready && (
     <>
-      <Button type="button" variant="ghost" size="xs" onClick={openPreview} disabled={!editor}>
-        <Eye size={14} />
+      <Button type="button" variant="outline" onClick={openPreview} disabled={!editor}>
         Preview
       </Button>
-      <Button
-        type="button"
-        variant="outline"
-        size="xs"
-        onClick={() => handleSave(false)}
-        disabled={busy}
-      >
-        {saving === "draft" ? (
-          <Loader2 size={14} className="animate-spin" />
-        ) : published ? (
-          <EyeOff size={14} />
-        ) : (
-          <Save size={14} />
-        )}
-        {published ? "Unpublish" : "Save draft"}
+      <Button type="button" variant="outline" onClick={() => handleSave(false)} disabled={busy}>
+        {saving === "draft" ? "Saving…" : published ? "Unpublish" : "Save draft"}
       </Button>
-      <Button type="button" size="xs" onClick={() => handleSave(true)} disabled={busy}>
-        {saving === "publish" ? (
-          <Loader2 size={14} className="animate-spin" />
-        ) : published ? (
-          <Check size={14} />
-        ) : (
-          <Send size={14} />
-        )}
-        {published ? "Update" : "Publish"}
+      <Button type="button" onClick={() => handleSave(true)} disabled={busy}>
+        {saving === "publish" ? "Saving…" : published ? "Update" : "Publish"}
       </Button>
     </>
-  ) : undefined;
+  );
 
   return (
     <div>
-      <Link
-        href="/admin/jobs"
-        onClick={handleBack}
-        className="mb-3 inline-flex items-center gap-1 text-xs font-medium text-text-muted transition-colors hover:text-text-primary"
-      >
-        <ArrowLeft size={14} />
-        Back to jobs
-      </Link>
-
-      <PageHeader
-        title={isNew ? "New job" : "Edit job"}
-        description={ready ? headerDescription : undefined}
+      <EditorHeader
+        heading={isNew ? "New job" : "Edit job"}
+        back={
+          <Link href="/admin/jobs" onClick={handleBack} className="under">
+            Back to jobs
+          </Link>
+        }
+        state={
+          ready && (
+            <>
+              {!isNew && <StatusBadge status={published ? "published" : "draft"} />}
+              {published && savedSlug && (
+                <a href={`/jobs/${savedSlug}`} target="_blank" rel="noopener noreferrer" className="font-[650] text-accent-blue-light hover:underline hover:underline-offset-4">
+                  View on the job board
+                </a>
+              )}
+              {isDirty && <span className={unsavedClass}>Unsaved changes</span>}
+            </>
+          )
+        }
         actions={headerActions}
       />
 
       {loadState === "loading" && <EditorSkeleton />}
 
-      {loadState === "not-found" && (
-        <Panel>
-          <EmptyState
-            title="Job not found"
-            description="This listing doesn't exist any more. It may have been deleted."
-            action={
-              <Button asChild variant="outline" size="xs">
-                <Link href="/admin/jobs">
-                  <ArrowLeft size={14} />
-                  Back to jobs
-                </Link>
-              </Button>
-            }
-          />
-        </Panel>
-      )}
+      {loadState === "not-found" && <EmptyState title="Job not found" description="This listing doesn't exist any more. It may have been deleted." />}
 
       {loadState === "error" && (
-        <Panel>
-          <EmptyState
-            title="Couldn't load this job"
-            description="Check your connection and try again. If you were signed out, sign in again first."
-            action={
-              <Button type="button" variant="outline" size="xs" onClick={retryLoad}>
-                Try again
-              </Button>
-            }
-          />
-        </Panel>
+        <EmptyState
+          title="Couldn't load this job"
+          description="Check your connection and try again. If you were signed out, sign in again first."
+          action={
+            <Button type="button" variant="outline" onClick={retryLoad}>
+              Try again
+            </Button>
+          }
+        />
       )}
 
       {ready && (
         <>
           {saveError && (
-            <div
-              role="alert"
-              className="mb-6 flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/6 px-4 py-3 text-sm text-red-700 dark:text-red-400"
-            >
-              <AlertCircle size={16} className="mt-0.5 shrink-0" />
-              <div className="flex-1">
-                <div className="font-medium">The job wasn&apos;t saved</div>
-                <div className="mt-0.5">{saveError}</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSaveError("")}
-                aria-label="Dismiss error"
-                title="Dismiss"
-                className="inline-flex size-6 shrink-0 items-center justify-center rounded opacity-70 transition-opacity hover:opacity-100"
-              >
-                <X size={14} />
-              </button>
-            </div>
+            <FormError onDismiss={() => setSaveError("")} className="mb-8">
+              <p className="font-[650] text-inherit">The job wasn&apos;t saved</p>
+              {saveError}
+            </FormError>
           )}
 
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className={editorColumns}>
             {/* Main column */}
-            <div className="min-w-0 space-y-5">
-              <div>
-                <label htmlFor={fieldId("title")} className={adminLabelClass}>
-                  Job title <span className="text-text-muted">*</span>
-                </label>
-                <input
+            <div className="min-w-0">
+              <div className="mb-6">
+                <TitleField
                   {...a11y("title")}
-                  type="text"
+                  label="Job title"
+                  placeholder="Job title"
                   value={form.title}
-                  onChange={(e) => updateField("title", e.target.value)}
-                  placeholder="e.g. Senior React Developer"
-                  className={inputClass("title", "h-10 text-base font-medium")}
+                  onChange={(value) => updateField("title", value)}
+                  onEnter={() => editor?.commands.focus("start")}
+                  invalid={Boolean(fieldErrors.title)}
                 />
                 <FieldError id={fieldId("title")} error={fieldErrors.title} />
               </div>
 
-              <div>
-                <div id="job-description-label" className={adminLabelClass}>
-                  Description
-                </div>
-                <div className="rounded-xl border border-border-glass bg-bg-card transition-colors focus-within:border-border-glass-hover">
-                  <EditorToolbar editor={editor} />
-                  <EditorContent editor={editor} />
-                </div>
+              <div id="job-description-label" className="sr-only">
+                Description
+              </div>
+              <EditorToolbar editor={editor} />
+              <div className="relative">
+                {editor?.isEmpty && (
+                  <div aria-hidden="true" className="pointer-events-none absolute top-7 left-0 text-[1.0625rem] leading-[1.72] text-text-muted md:text-[1.15625rem]">
+                    Describe the job…
+                  </div>
+                )}
+                <EditorContent editor={editor} />
               </div>
             </div>
 
             {/* Side column */}
-            <Panel title="Details" bodyClassName="space-y-4 p-4">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-medium text-text-secondary">Status</span>
-                <div className="flex items-center gap-3">
-                  <StatusBadge
-                    status={published ? "published" : "draft"}
-                    label={isNew ? "Not saved yet" : undefined}
-                  />
-                  {published && savedSlug && (
-                    <a
-                      href={`/jobs/${savedSlug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-accent-blue-light hover:underline"
-                    >
-                      View live
-                      <ExternalLink size={12} />
-                    </a>
-                  )}
-                </div>
-              </div>
-
+            <Panel title="Details" bodyClassName="space-y-6">
               <div>
                 <label htmlFor={fieldId("company")} className={adminLabelClass}>
                   Company <span className="text-text-muted">*</span>
@@ -504,7 +402,7 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
                   value={form.company}
                   onChange={(e) => updateField("company", e.target.value)}
                   placeholder="e.g. Andela"
-                  className={inputClass("company")}
+                  className={adminInputClass}
                 />
                 <FieldError id={fieldId("company")} error={fieldErrors.company} />
               </div>
@@ -518,8 +416,8 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
                   type="text"
                   value={form.location}
                   onChange={(e) => updateField("location", e.target.value)}
-                  placeholder="e.g. Remote · Lagos, Nigeria"
-                  className={inputClass("location")}
+                  placeholder="e.g. Lagos, Nigeria or Remote"
+                  className={adminInputClass}
                 />
                 <FieldError id={fieldId("location")} error={fieldErrors.location} />
               </div>
@@ -533,7 +431,7 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
                     {...a11y("type")}
                     value={form.type}
                     onChange={(e) => updateField("type", e.target.value)}
-                    className={inputClass("type")}
+                    className={adminInputClass}
                   >
                     {typeOptions.map((t) => (
                       <option key={t} value={t}>
@@ -551,7 +449,7 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
                     {...a11y("category")}
                     value={form.category}
                     onChange={(e) => updateField("category", e.target.value)}
-                    className={inputClass("category")}
+                    className={adminInputClass}
                   >
                     <option value="">None</option>
                     {categoryOptions.map((c) => (
@@ -573,7 +471,7 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
                   value={form.salary}
                   onChange={(e) => updateField("salary", e.target.value)}
                   placeholder="e.g. $80k–$120k / ₦500k–₦800k"
-                  className={inputClass("salary")}
+                  className={adminInputClass}
                 />
                 <FieldHint id={fieldId("salary")}>Optional.</FieldHint>
               </div>
@@ -589,7 +487,7 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
                   value={form.applyUrl}
                   onChange={(e) => updateField("applyUrl", e.target.value)}
                   placeholder="https://… or hiring@company.com"
-                  className={inputClass("applyUrl")}
+                  className={adminInputClass}
                 />
                 {fieldErrors.applyUrl ? (
                   <FieldError id={fieldId("applyUrl")} error={fieldErrors.applyUrl} />
@@ -610,21 +508,19 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
                   value={form.slug}
                   onChange={(e) => updateField("slug", e.target.value)}
                   placeholder="Generated from the title"
-                  className={inputClass("slug", "font-mono text-xs")}
+                  className={adminInputClass}
                 />
                 {fieldErrors.slug ? (
                   <FieldError id={fieldId("slug")} error={fieldErrors.slug} />
                 ) : (
                   <FieldHint id={fieldId("slug")}>
-                    <span className="break-all font-mono">/jobs/{slugPreview || "…"}</span>
-                    {slugChangedOnLiveJob && (
-                      <span className="mt-1 block text-amber-600 dark:text-amber-400">
-                        This job is live. Changing the slug changes its public URL.
-                      </span>
-                    )}
+                    <span className="wrap-break-word">/jobs/{slugPreview || "…"}</span>
+                    {slugChangedOnLiveJob && <span className="mt-1 block text-warn">This job is live. Changing the slug changes its public URL.</span>}
                   </FieldHint>
                 )}
               </div>
+
+              <p className="text-sm text-text-muted">{published ? "This job is live on the job board." : "Only admins can see drafts."}</p>
             </Panel>
           </div>
         </>
@@ -632,29 +528,35 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
 
       {/* Preview */}
       <Dialog open={previewHtml !== null} onOpenChange={(open) => !open && setPreviewHtml(null)}>
-        <DialogContent className="max-h-[85vh] gap-5 overflow-y-auto p-6 sm:max-w-2xl">
-          <DialogHeader className="pr-8">
-            <div className="text-xs font-medium text-text-muted">Preview</div>
-            <DialogTitle className="text-xl font-bold leading-tight tracking-tight text-text-primary">
-              {form.title || "Untitled job"}
-            </DialogTitle>
-            <DialogDescription className="text-sm text-text-secondary">
-              {[form.company || "Company not set", form.location, form.type, form.salary, form.category]
-                .filter(Boolean)
-                .join(" · ")}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden bg-bg-primary p-0 sm:max-w-[840px]">
+          <p className="flex h-14 shrink-0 items-center border-b border-border-glass pr-14 pl-5 text-[0.9375rem] font-[650] md:pl-10">Preview: how people will see this job</p>
+          <div className="overflow-y-auto px-5 py-8 md:px-10 md:py-10">
+            <article className="mx-auto max-w-[712px]">
+              <DialogTitle className="mb-4 text-[clamp(1.875rem,4vw,2.875rem)] leading-[1.08] tracking-[-0.024em] wrap-break-word [font-stretch:112%]">
+                {form.title || "Untitled job"}
+              </DialogTitle>
+              <DialogDescription className="text-[1.3125rem] leading-snug">{form.company || "Company not set"}</DialogDescription>
 
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-border-glass bg-bg-secondary px-3 py-2 text-xs">
-            <span className="shrink-0 text-text-muted">Apply via</span>
-            <span className="truncate font-mono text-text-primary">{form.applyUrl || "Not set"}</span>
+              <dl className="my-8 flex flex-wrap gap-x-12 gap-y-5 border-y border-border-glass py-[22px]">
+                {[
+                  { label: "Location", value: form.location },
+                  { label: "Type", value: form.type },
+                  { label: "Salary", value: form.salary },
+                  { label: "Apply via", value: form.applyUrl || "Not set" },
+                ]
+                  .filter((fact) => fact.value)
+                  .map((fact) => (
+                    <div key={fact.label} className="min-w-0">
+                      <dt className="text-sm text-text-muted">{fact.label}</dt>
+                      <dd className="font-[650] wrap-break-word text-text-primary">{fact.value}</dd>
+                    </div>
+                  ))}
+              </dl>
+
+              <h3 className="display display-3 mb-6">About This Role</h3>
+              {previewHtml ? <div className="prose article" dangerouslySetInnerHTML={{ __html: previewHtml }} /> : <p className="text-text-muted">No description yet.</p>}
+            </article>
           </div>
-
-          {previewHtml ? (
-            <div className="prose article" dangerouslySetInnerHTML={{ __html: previewHtml }} />
-          ) : (
-            <div className="text-sm text-text-muted">No description yet.</div>
-          )}
         </DialogContent>
       </Dialog>
     </div>
@@ -664,80 +566,31 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
 function FieldError({ id, error }: { id: string; error?: string }) {
   if (!error) return null;
   return (
-    <div id={`${id}-error`} className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+    <FieldNote id={`${id}-error`} tone="danger">
       {error}
-    </div>
+    </FieldNote>
   );
 }
 
 function FieldHint({ id, children }: { id: string; children: React.ReactNode }) {
-  return (
-    <div id={`${id}-hint`} className="mt-1.5 text-xs text-text-muted">
-      {children}
-    </div>
-  );
+  return <FieldNote id={`${id}-hint`}>{children}</FieldNote>;
 }
 
 function EditorSkeleton() {
   return (
-    <div
-      role="status"
-      className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"
-    >
+    <div role="status" className={editorColumns}>
       <span className="sr-only">Loading job…</span>
-      <div className="space-y-5">
-        <div>
-          <Skeleton className="mb-2 h-3 w-16 bg-text-primary/6" />
-          <Skeleton className="h-10 w-full bg-text-primary/6" />
-        </div>
-        <div>
-          <Skeleton className="mb-2 h-3 w-20 bg-text-primary/6" />
-          <Skeleton className="h-105 w-full rounded-xl bg-text-primary/6" />
-        </div>
+      <div>
+        <Skeleton className="mb-6 h-14 w-full" />
+        <Skeleton className="mb-7 h-[52px] w-full" />
+        <Skeleton className="h-80 w-full" />
       </div>
-      <Skeleton className="h-120 w-full rounded-xl bg-text-primary/6" />
+      <Skeleton className="h-120 w-full" />
     </div>
   );
 }
 
 /* ─── Formatting toolbar ─── */
-
-function ToolbarButton({
-  label,
-  icon: Icon,
-  active,
-  disabled,
-  onClick,
-}: {
-  label: string;
-  icon: React.ComponentType<{ size?: number }>;
-  active?: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-xs"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      aria-pressed={active === undefined ? undefined : active}
-      className={cn(
-        "text-text-muted hover:text-text-primary",
-        active && "bg-text-primary/[0.07] text-text-primary"
-      )}
-    >
-      <Icon size={15} />
-    </Button>
-  );
-}
-
-function ToolbarDivider() {
-  return <div className="mx-1 h-5 w-px bg-border-glass" aria-hidden="true" />;
-}
 
 function EditorToolbar({ editor }: { editor: Editor | null }) {
   const [linkOpen, setLinkOpen] = useState(false);
@@ -782,125 +635,128 @@ function EditorToolbar({ editor }: { editor: Editor | null }) {
   };
 
   return (
-    <div
-      role="toolbar"
-      aria-label="Formatting"
-      className="sticky top-14 z-10 flex flex-wrap items-center gap-0.5 rounded-t-xl border-b border-border-glass bg-bg-card px-2 py-1.5 md:top-0"
-    >
-      <ToolbarButton
-        label="Bold"
-        icon={Bold}
-        active={active?.bold}
-        disabled={disabled}
-        onClick={() => editor?.chain().focus().toggleBold().run()}
-      />
-      <ToolbarButton
-        label="Italic"
-        icon={Italic}
-        active={active?.italic}
-        disabled={disabled}
-        onClick={() => editor?.chain().focus().toggleItalic().run()}
-      />
-      <ToolbarButton
-        label="Underline"
-        icon={UnderlineIcon}
-        active={active?.underline}
-        disabled={disabled}
-        onClick={() => editor?.chain().focus().toggleUnderline().run()}
-      />
+    <div role="toolbar" aria-label="Formatting" className={toolbarClass}>
+      <ToolGroup>
+        <ToolButton
+          label="Bold"
+          icon={Bold}
+          pressed={active?.bold}
+          disabled={disabled}
+          onClick={() => editor?.chain().focus().toggleBold().run()}
+        />
+        <ToolButton
+          label="Italic"
+          icon={Italic}
+          pressed={active?.italic}
+          disabled={disabled}
+          onClick={() => editor?.chain().focus().toggleItalic().run()}
+        />
+        <ToolButton
+          label="Underline"
+          icon={UnderlineIcon}
+          pressed={active?.underline}
+          disabled={disabled}
+          onClick={() => editor?.chain().focus().toggleUnderline().run()}
+        />
+      </ToolGroup>
 
-      <ToolbarDivider />
+      <ToolGroup>
+        <ToolButton
+          label="Heading 2"
+          icon={Heading2}
+          pressed={active?.h2}
+          disabled={disabled}
+          onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
+        />
+        <ToolButton
+          label="Heading 3"
+          icon={Heading3}
+          pressed={active?.h3}
+          disabled={disabled}
+          onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()}
+        />
+      </ToolGroup>
 
-      <ToolbarButton
-        label="Heading 2"
-        icon={Heading2}
-        active={active?.h2}
-        disabled={disabled}
-        onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
-      />
-      <ToolbarButton
-        label="Heading 3"
-        icon={Heading3}
-        active={active?.h3}
-        disabled={disabled}
-        onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()}
-      />
+      <ToolGroup>
+        <ToolButton
+          label="Bulleted list"
+          icon={List}
+          pressed={active?.bulletList}
+          disabled={disabled}
+          onClick={() => editor?.chain().focus().toggleBulletList().run()}
+        />
+        <ToolButton
+          label="Numbered list"
+          icon={ListOrdered}
+          pressed={active?.orderedList}
+          disabled={disabled}
+          onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+        />
+        <ToolButton
+          label="Quote"
+          icon={Quote}
+          pressed={active?.blockquote}
+          disabled={disabled}
+          onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+        />
+      </ToolGroup>
 
-      <ToolbarDivider />
-
-      <ToolbarButton
-        label="Bulleted list"
-        icon={List}
-        active={active?.bulletList}
-        disabled={disabled}
-        onClick={() => editor?.chain().focus().toggleBulletList().run()}
-      />
-      <ToolbarButton
-        label="Numbered list"
-        icon={ListOrdered}
-        active={active?.orderedList}
-        disabled={disabled}
-        onClick={() => editor?.chain().focus().toggleOrderedList().run()}
-      />
-      <ToolbarButton
-        label="Quote"
-        icon={Quote}
-        active={active?.blockquote}
-        disabled={disabled}
-        onClick={() => editor?.chain().focus().toggleBlockquote().run()}
-      />
-
-      <ToolbarDivider />
-
-      {linkOpen ? (
-        <div className="flex items-center gap-1">
-          <input
-            type="text"
-            inputMode="url"
-            value={linkUrl}
-            onChange={(e) => setLinkUrl(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                applyLink();
-              } else if (e.key === "Escape") {
-                e.preventDefault();
+      <ToolGroup>
+        {linkOpen ? (
+          <div className="flex items-center gap-4">
+            <input
+              type="text"
+              inputMode="url"
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  applyLink();
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  closeLinkInput();
+                  editor?.commands.focus();
+                }
+              }}
+              placeholder="https://…"
+              aria-label="Link URL"
+              autoFocus
+              className={cn(adminInputClass, "h-9 w-52 sm:w-64")}
+            />
+            <Button type="button" variant="outline" size="xs" onClick={applyLink}>
+              Apply
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={() => {
                 closeLinkInput();
                 editor?.commands.focus();
-              }
-            }}
-            placeholder="https://…"
-            aria-label="Link URL"
-            autoFocus
-            className={cn(adminInputClass, "h-8 w-48 text-xs sm:w-60")}
-          />
-          <ToolbarButton label="Apply link" icon={Check} onClick={applyLink} />
-          <ToolbarButton
-            label="Cancel"
-            icon={X}
-            onClick={() => {
-              closeLinkInput();
-              editor?.commands.focus();
-            }}
-          />
-        </div>
-      ) : (
-        <>
-          <ToolbarButton
-            label={active?.link ? "Edit link" : "Add link"}
-            icon={LinkIcon}
-            active={active?.link}
-            disabled={disabled}
-            onClick={openLinkInput}
-          />
-          <ToolbarButton
-            label="Remove link"
-            icon={Unlink}
-            disabled={disabled || !active?.link}
-            onClick={() => editor?.chain().focus().extendMarkRange("link").unsetLink().run()}
-          />
-        </>
-      )}
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        ) : (
+          <>
+            <ToolButton
+              label={active?.link ? "Edit link" : "Add link"}
+              icon={LinkIcon}
+              active={active?.link}
+              disabled={disabled}
+              onClick={openLinkInput}
+            />
+            <ToolButton
+              label="Remove link"
+              icon={Unlink}
+              disabled={disabled || !active?.link}
+              onClick={() => editor?.chain().focus().extendMarkRange("link").unsetLink().run()}
+            />
+          </>
+        )}
+      </ToolGroup>
     </div>
   );
 }

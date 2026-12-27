@@ -1,4 +1,3 @@
-import { ExternalLink } from "lucide-react";
 import type { getPost } from "@/app/admin/actions";
 import { Panel } from "@/components/admin/AdminUI";
 import { newsAge, plural } from "../../writer/format";
@@ -23,20 +22,11 @@ export function WriterNotesPanel({ notes, now }: { notes: WriterNotes; now: numb
   ].filter((f) => f.value);
 
   return (
-    <Panel title="Written by the AI writer" description="Read it before you publish it." bodyClassName="space-y-4 p-4">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-        {facts.map((f) => (
-          <div key={f.label} className="contents">
-            <dt className="text-text-muted">{f.label}</dt>
-            <dd className="text-text-primary">{f.value}</dd>
-          </div>
-        ))}
-      </dl>
-
+    <Panel title="Written by the AI writer" description="Read it before you publish it." bodyClassName="space-y-6">
       {notes.warnings.length > 0 && (
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/6 px-3 py-2.5">
-          <h3 className="text-xs font-semibold text-amber-700 dark:text-amber-300">{plural(notes.warnings.length, "thing")} to check</h3>
-          <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-text-secondary marker:text-amber-500">
+        <div className="bg-bg-secondary px-5 py-4">
+          <h3 className="text-base font-[650] text-warn">{plural(notes.warnings.length, "thing")} to check</h3>
+          <ul className="mt-2 space-y-2.5 text-[0.9375rem] leading-normal">
             {notes.warnings.map((warning) => (
               <li key={warning} className="wrap-break-word">
                 {warning}
@@ -46,18 +36,24 @@ export function WriterNotesPanel({ notes, now }: { notes: WriterNotes; now: numb
         </div>
       )}
 
+      <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 text-[0.9375rem]">
+        {facts.map((f) => (
+          <div key={f.label} className="contents">
+            <dt className="text-text-muted">{f.label}</dt>
+            <dd className="text-text-primary">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+
       {sources.length > 0 && (
         <div>
-          <h3 className="text-xs font-medium text-text-secondary">Sources</h3>
-          <ul className="mt-1.5 space-y-2">
+          <h3 className="mb-2 text-base">Sources</h3>
+          <ul className="rows">
             {sources.map((source) => (
-              <li key={source.url}>
-                <a href={source.url} target="_blank" rel="noopener noreferrer" className="group block text-sm text-text-primary hover:text-accent-blue-light">
-                  <span className="line-clamp-2">{source.title || source.site}</span>
-                  <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-text-muted">
-                    {source.site}
-                    <ExternalLink size={11} aria-hidden="true" />
-                  </span>
+              <li key={source.url} className="py-2.5">
+                <a href={source.url} target="_blank" rel="noopener noreferrer" className="group block text-[0.9375rem] leading-snug text-text-primary">
+                  <span className="title-link line-clamp-2">{source.title || source.site}</span>
+                  <span className="mt-0.5 block text-sm text-text-muted">{source.site}</span>
                 </a>
               </li>
             ))}

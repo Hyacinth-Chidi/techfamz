@@ -192,9 +192,23 @@ export function ListCount({ children }: { children: React.ReactNode }) {
 }
 
 /** Why a form could not be saved. */
-export function FormError({ children }: { children: React.ReactNode }) {
+export function FormError({ children, onDismiss, className }: { children: React.ReactNode; onDismiss?: () => void; className?: string }) {
   return (
-    <div role="alert" className="border-[1.5px] border-danger px-3.5 py-2.5 text-danger">
+    <div role="alert" className={cn("flex items-start gap-3 border-[1.5px] border-danger px-3.5 py-2.5 text-danger", className)}>
+      <div className="min-w-0 flex-1">{children}</div>
+      {onDismiss && (
+        <button type="button" onClick={onDismiss} aria-label="Dismiss message" title="Dismiss" className="-my-0.5 -mr-1.5 grid size-8 shrink-0 cursor-pointer place-items-center transition-colors hover:text-text-primary focus-visible:outline-offset-0">
+          <X size={16} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** What a field needs, or what is wrong with it. */
+export function FieldNote({ id, tone, children, className }: { id?: string; tone?: "warn" | "danger"; children: React.ReactNode; className?: string }) {
+  return (
+    <div id={id} className={cn("mt-1.5 text-sm", tone === "warn" ? "text-warn" : tone === "danger" ? "text-danger" : "text-text-muted", className)}>
       {children}
     </div>
   );

@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, Loader2 } from "lucide-react";
 import { continueWriterRun, getWriterRun, type RunView } from "@/app/admin/writer-actions";
+import { LaneArm, UP_TO_THREE, type ArmTone } from "@/components/admin/ArmLane";
 import { runAction } from "@/components/admin/run-action";
 import { Button } from "@/components/ui/button";
-import { stepNumber, stepWords } from "./format";
+import { stepNumber, stepWords, stepsAround } from "./format";
 
 const POLL_MS = 2000;
 /** Between two steps nobody holds the run for a moment, so one quiet look means nothing. */
 const QUIET_LOOKS = 2;
+
+const TONES: Record<"done" | "now" | "next", ArmTone> = { done: "done", now: "now", next: "soft" };
 
 const hasEnded = (run: RunView | null) => run !== null && run.status !== "running" && run.status !== "waiting";
 
@@ -64,38 +66,51 @@ export default function RunProgress({
     setContinuing(false);
   }
 
-  const problem = ended || stopped;
-  const title = !problem
-    ? `${stepWords(run?.step ?? "collect")}…`
-    : run?.status === "skipped"
+  const step = run?.step ?? "collect";
+
+  if (!ended && !stopped) {
+    return (
+      <section aria-label="The article being written" className="mb-10">
+        <div className="@container">
+          <ol className={UP_TO_THREE.grid}>
+            {stepsAround(step).map((s, i) => (
+              <LaneArm key={s.id} tone={TONES[s.state]} look={UP_TO_THREE} first={i === 0} title={s.name} current={s.state === "now"}>
+                {s.state === "done" ? "Done" : s.state === "now" ? `${s.words}, ${stepNumber(s.id)}` : s.words}
+              </LaneArm>
+            ))}
+          </ol>
+        </div>
+        <p className="mt-3.5 text-[0.9375rem] text-text-muted" role="status">
+          <span className="sr-only">
+            {stepWords(step)}, {stepNumber(step)}.{" "}
+          </span>
+          This can take a few minutes. You can leave this page, the article will be finished anyway.
+        </p>
+      </section>
+    );
+  }
+
+  const title =
+    run?.status === "skipped"
       ? "No article this time"
       : run?.status === "failed"
         ? "This article could not be finished"
         : run?.status === "waiting"
           ? "Waiting"
-          : `Stopped at: ${stepWords(run?.step ?? "collect").toLowerCase()}`;
-  const detail = !problem
-    ? `${stepNumber(run?.step ?? "collect")}. This can take a few minutes. You can leave this page, the article will be finished anyway.`
-    : (run?.note ?? "The server stopped before this step was done.");
+          : `Stopped at ${stepNumber(step)}: ${stepWords(step).toLowerCase()}`;
 
   return (
-    <div role="status" className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-border-glass bg-bg-card px-4 py-3">
-      {problem ? (
-        <AlertCircle size={18} className="shrink-0 text-amber-500" aria-hidden="true" />
-      ) : (
-        <Loader2 size={18} className="shrink-0 animate-spin text-accent-blue-light" aria-hidden="true" />
-      )}
-      <div className="min-w-0 flex-1 basis-56">
-        <p className="text-sm font-medium text-text-primary">{title}</p>
-        <p className="mt-0.5 text-xs text-text-muted">{detail}</p>
+    <div role="status" className="cut mb-10 flex flex-wrap items-center gap-x-10 gap-y-4 bg-bg-secondary py-6 pr-16 pl-6 [--c:44px]">
+      <div className="min-w-0 flex-1 basis-64">
+        <p className="text-lg font-[750] text-warn">{title}</p>
+        <p className="mt-1 max-w-[70ch] text-[0.9375rem]">{run?.note ?? "The server stopped before this step was done."}</p>
       </div>
-      {stopped && (
-        <Button size="xs" onClick={goOn} disabled={continuing}>
+      {stopped ? (
+        <Button onClick={goOn} disabled={continuing}>
           Continue
         </Button>
-      )}
-      {ended && (
-        <Button variant="outline" size="xs" onClick={onClose}>
+      ) : (
+        <Button variant="outline" onClick={onClose}>
           Close
         </Button>
       )}

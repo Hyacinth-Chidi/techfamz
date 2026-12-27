@@ -60,7 +60,7 @@ export default async function AdminShellLayout({
             {children}
           </main>
         </div>
-        <Toaster position="bottom-right" richColors closeButton />
+        <Toaster position="bottom-right" closeButton />
       </ConfirmProvider>
     </AdminMetricsProvider>
   );
