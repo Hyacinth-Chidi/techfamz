@@ -1,7 +1,7 @@
 # Techfamz rebrand, "The Cut": design
 
 Date: 27 December 2026
-Status: on 27 December 2026 the owner answered "everything look good except the left side of this login". The login page waits for their choice. Nothing on the site has been built or changed.
+Status: on 27 December 2026 the owner answered "everything look good except the left side of this login". For that left side they then asked: "just put on the logo as water mark there". Nothing on the site has been built or changed.
 
 Items marked **(my call)** were not decided by the owner. They are proposals to check.
 
@@ -156,7 +156,7 @@ The password reset and TID welcome emails get the new colours and a small PNG of
 - **Analytics:** the same periods, numbers and charts, in one blue. Charts keep square, honest bars. The cut is never used on data.
 - **AI Writer:** the same five tabs. Progress is a row of arms.
 - **Post and job editors:** the same tools and panels. The toolbar is one quiet strip with ink for the active tool.
-- **Settings, login, forgot and reset password:** new look. The owner rejected the giant cropped mark beside the login form. Three replacements are in the preview: the three footer lines ("Empowering minds. Engineering solutions. Shaping the continent.") on a blue block with a cut corner, the whole logo at a normal size on black, or no left side at all. The first is my proposal. The forgot and reset password pages follow the same choice.
+- **Settings, login, forgot and reset password:** new look. The login page has a blue block with a cut lower right corner on the left, holding only the whole logo mark as a watermark: white at 16% opacity, centred, never cropped, 76% of the block wide and at most 620px (the owner's choice; blue instead of black is my call, because on black the watermark disappears in dark mode). It is decoration, so screen readers skip it. At 900px and below the block goes away and the small full logo sits above the form. The forgot and reset password pages look the same.
 
 ## Search engines
 
