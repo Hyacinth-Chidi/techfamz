@@ -1,7 +1,7 @@
 # Techfamz rebrand, "The Cut": design
 
 Date: 27 December 2026
-Status: on 27 December 2026 the owner answered "everything look good except the left side of this login". For that left side they then asked: "just put on the logo as water mark there". Nothing on the site has been built or changed.
+Status: approved by the owner on 27 December 2026 ("desing approved start building"), including the six changes under "What needs the owner's yes". Not live.
 
 Items marked **(my call)** were not decided by the owner. They are proposals to check.
 
