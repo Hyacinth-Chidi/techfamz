@@ -12,6 +12,7 @@ Stack: Next.js 16 (App Router), React 19, TypeScript (strict), Prisma 7 on Neon 
 
 1. **Keep the SEO setup exactly as it is.** No change, including UI redesigns, may remove or alter it without explicit approval. See "SEO setup" below for what that covers.
 2. **Use clean, normal design that never hurts SEO.** No animation or UI-effects libraries, and no generic or templated "AI slop" UI. See "UI design rules" below.
+3. **Commit only as the owner.** Use the owner's own git profile (`Hyacinth-Chidi`, already set on this PC) as author and committer. Never add Claude or any other AI as co-author, and no `Co-Authored-By` or "Generated with Claude Code" lines in commits or pull requests.
 
 ## Commands
 
