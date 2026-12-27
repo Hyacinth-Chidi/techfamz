@@ -31,11 +31,23 @@ export function changedPaths(section: "/blog" | "/jobs", before: PublicState, af
 }
 
 /**
- * Submit paths such as "/blog/my-post". Only runs on the production Vercel deployment,
- * so local runs and preview deploys never submit. Never throws; failures are only logged.
+ * True on the server that runs the public site. On Vercel that is the production deployment.
+ * Anywhere else it is a production server whose NEXTAUTH_URL is the live address, so a test
+ * address and local runs don't count.
+ */
+function isLiveSite(): boolean {
+  const { VERCEL_ENV, NODE_ENV, NEXTAUTH_URL } = process.env;
+  if (VERCEL_ENV) return VERCEL_ENV === "production";
+  if (NODE_ENV !== "production" || !NEXTAUTH_URL || !URL.canParse(NEXTAUTH_URL)) return false;
+  return [HOST, "techfamz.com"].includes(new URL(NEXTAUTH_URL).hostname);
+}
+
+/**
+ * Submit paths such as "/blog/my-post". Only runs on the live site.
+ * Never throws; failures are only logged.
  */
 export async function submitToIndexNow(paths: string[]): Promise<void> {
-  if (process.env.VERCEL_ENV !== "production" || paths.length === 0) return;
+  if (paths.length === 0 || !isLiveSite()) return;
 
   const urlList = Array.from(new Set(paths)).map((p) => `${SITE_URL}${p}`);
   try {

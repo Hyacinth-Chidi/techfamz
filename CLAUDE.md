@@ -26,7 +26,7 @@ npx tsc --noEmit     # type-check (no npm script for this)
 npx prisma generate  # regenerate the client into generated/client (also runs on postinstall)
 ```
 
-The tests cover `lib/writer/` and `lib/dashboard.ts`. Node runs the TypeScript files directly, so files they load import each other with relative paths that end in `.ts`, not with `@/`. Everything else has no tests: type-check, lint, and run the app. `npm run lint` reports 4 errors and 3 warnings in older code; a change should add none.
+The tests cover `lib/writer/`, `lib/dashboard.ts` and `lib/indexnow.ts`. Node runs the TypeScript files directly, so files they load import each other with relative paths that end in `.ts`, not with `@/`. Everything else has no tests: type-check, lint, and run the app. `npm run lint` reports 4 errors and 3 warnings in older code; a change should add none.
 
 Scripts in `scripts/`:
 
@@ -126,7 +126,7 @@ Admins can also create developers with `createDeveloperAdmin`, which repeats the
 - **Static files** in `public/`: `og-image.png`, `logo.png`, `favicon.ico`, `app-ads.txt`, and the IndexNow key file `7ce0815f36dae623ac7ec3b02c43e1d3.txt`.
 - **IndexNow** (`lib/indexnow.ts`) tells Bing, Yandex and the other IndexNow engines when a public post or job page is added, changed or removed. Google doesn't use it.
   - The post and job actions in `app/admin/actions.ts` (save, publish toggle, delete) call `notifySearchEngines(changedPaths(...))`, which submits through `after()` so saving isn't slowed. Any new action that changes a public post or job page must do the same.
-  - It only sends when `VERCEL_ENV === "production"`, so local runs and preview deploys submit nothing. Submissions show up in Bing Webmaster Tools under IndexNow.
+  - It only sends from the live site: on Vercel the production deployment, elsewhere (the VPS) a production server whose `NEXTAUTH_URL` is `https://www.techfamz.com`. Local runs, previews and test addresses submit nothing. Submissions show up in Bing Webmaster Tools under IndexNow.
   - The key is public by design. `INDEXNOW_KEY` and the key file in `public/` must match; if the key changes, rename the file too.
   - Submit only real changes. Don't bulk-submit old URLs, and don't submit on page views.
 - **URLs**: the canonical host is `https://www.techfamz.com`, written directly into several files. Keep URL paths and slugs stable: `/blog/[slug]`, `/jobs/[slug]`, `/tid/[tid]`, `/identity`, `/identity/claim`, `/about`, and `/partners`.
