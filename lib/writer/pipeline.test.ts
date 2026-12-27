@@ -258,6 +258,16 @@ test("when web search does not work, the article is still written and the owner 
   const run = await finish(newRun(), deps);
   assert.deepEqual([run.status, run.warnings[0]], ["saved", "Web search did not work: no OpenRouter key has credit for it."]);
 });
+test("a busy model during the search does not make the session wait", async () => {
+  const { deps } = setup([PICK, article(), article(), NO_PROBLEMS], { headlines: [official], pages: launchPage(300) });
+  deps.ai.search = async () => { throw new AiWaitError("The model is busy right now."); };
+  const run = await finish(newRun(), deps);
+  assert.deepEqual([run.status, run.warnings[0]], ["saved", "Web search did not work: The model is busy right now."]);
+});
+test("a story that the AI names twice is checked once", async () => {
+  const { deps } = setup(['[{"id":1},{"id":1},{"id":2}]'], { headlines: THREE.slice(0, 2), pages: {} });
+  assert.equal((await finish(newRun(), deps)).state.report?.tried.length, 2);
+});
 test("with search off, nothing is searched", async () => {
   const { deps, searches } = setup([PICK, article(), article(), NO_PROBLEMS], { headlines: [official], pages: launchPage(300), deps: { searchEnabled: false } });
   assert.equal((await finish(newRun(), deps)).status, "saved");

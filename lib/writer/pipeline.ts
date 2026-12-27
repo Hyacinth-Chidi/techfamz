@@ -121,9 +121,11 @@ async function pick(run: Run, deps: Deps, ai: Ai) {
   const names = topics.filter((t) => writtenToday.includes(t.id)).map((t) => t.name);
   const { text } = await ai.complete({ ...pickPrompt({ groups, hint, covered: covered.slice(0, 100), writtenToday: names, now }), maxTokens: MAX_TOKENS.pick });
   const answers = readJsonArray(text) as { id?: unknown; voice?: unknown }[];
+  const named = new Set<Headline>();
   const candidates = answers.flatMap((a): Candidate[] => {
     const h = offered[Number(a?.id) - 1];
-    if (!h) return [];
+    if (!h || named.has(h)) return [];
+    named.add(h);
     return [{ headlineId: h.id, topicId: h.topicId, title: h.title, url: h.url, publishedAt: h.publishedAt.toISOString(), voice: a.voice === "reporter" ? "reporter" : "friend" }];
   });
   if (candidates.length === 0) return skipWithoutStory(run);
@@ -196,7 +198,7 @@ async function research(run: Run, deps: Deps, ai: Ai) {
     const topic = (await deps.store.topics()).find((t) => t.id === story.topicId);
     // The article is written either way, but the owner should know why nothing was added
     const hits = await ai.search(story.title, topic?.searchSites ?? []).then((r) => r.hits, (error) => {
-      if (!(error instanceof AiFailError)) throw error;
+      if (!(error instanceof AiFailError || error instanceof AiWaitError)) throw error;
       run.warnings.push(`Web search did not work: ${error.message}`);
       return [];
     });

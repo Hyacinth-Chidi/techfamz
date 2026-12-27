@@ -33,8 +33,8 @@ function PassedOver({ stories }: { stories: Row["passedOver"] }) {
     <details className="mt-1 max-w-[46ch] text-sm">
       <summary className="w-fit cursor-pointer text-text-secondary decoration-brand decoration-2 underline-offset-4 hover:underline">{stories.length === 1 ? "1 story" : `${stories.length} stories`} not used</summary>
       <ul className="mt-2 space-y-2">
-        {stories.map((s) => (
-          <li key={s.title}>
+        {stories.map((s, i) => (
+          <li key={i}>
             <span className="block text-text-primary">{s.title}</span>
             <span className="text-text-muted">{s.why}</span>
           </li>
@@ -81,11 +81,11 @@ export default function HistoryTab({ history }: { history: Row[] }) {
                     ) : (
                       <span className="text-text-secondary">{row.story ?? "No story"}</span>
                     )}
+                    {row.passedOver.length > 0 && <PassedOver stories={row.passedOver} />}
                   </td>
                   <td className={cn(adminTable.td, "min-w-40 align-top")}>
                     <StatusBadge status={r.status} label={r.label} />
                     {r.reason && <p className="mt-0.5 max-w-[38ch] text-sm text-text-muted">{r.reason}</p>}
-                    {row.passedOver.length > 0 && <PassedOver stories={row.passedOver} />}
                   </td>
                   <td className={cn(adminTable.td, "hidden align-top text-text-secondary xl:table-cell")}>{row.voice ? (VOICES[row.voice] ?? row.voice) : "–"}</td>
                   <td className={cn(adminTable.td, "hidden align-top text-sm text-text-muted xl:table-cell")}>{row.models.length > 0 ? row.models.map((m) => <span key={m} className="block whitespace-nowrap">{m}</span>) : "–"}</td>
