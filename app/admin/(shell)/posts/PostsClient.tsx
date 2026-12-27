@@ -7,7 +7,6 @@ import {
   Eye,
   EyeOff,
   ExternalLink,
-  FileText,
   MessageSquare,
   MoreHorizontal,
   Pencil,
@@ -365,14 +364,12 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
       <Panel>
         {posts.length === 0 ? (
           <EmptyState
-            icon={FileText}
             title="No posts yet"
             description="Posts you write appear here. Drafts stay private until you publish them."
             action={newPostButton}
           />
         ) : filteredPosts.length === 0 ? (
           <EmptyState
-            icon={Search}
             title="No posts match these filters"
             description="Try another search term, category or status."
             action={
@@ -608,7 +605,6 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
 
             {commentsState === "ready" && comments.length === 0 && (
               <EmptyState
-                icon={MessageSquare}
                 title="No comments yet"
                 description="Comments readers leave on this post will appear here."
               />

@@ -48,7 +48,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
   return (
     <>
       {error && <AuthAlert tone="error">{error}</AuthAlert>}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div>
           <label htmlFor="new-password" className={adminLabelClass}>New password</label>
           <div className="relative">
@@ -60,19 +60,19 @@ export default function ResetPasswordForm({ token }: { token: string }) {
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={`${adminInputClass} pr-10`}
+              className={`${adminInputClass} h-[52px] pr-14`}
             />
             <button
               type="button"
               onClick={() => setShow((s) => !s)}
               aria-label={show ? "Hide password" : "Show password"}
               title={show ? "Hide password" : "Show password"}
-              className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-text-muted hover:text-text-primary"
+              className="absolute top-1 right-1 flex size-11 cursor-pointer items-center justify-center text-text-muted hover:text-text-primary"
             >
-              {show ? <EyeOff size={15} /> : <Eye size={15} />}
+              {show ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          <p className="mt-1.5 text-xs text-text-muted">At least 8 characters.</p>
+          <p className="mt-2 text-[0.9375rem] text-text-muted">At least 8 characters.</p>
         </div>
 
         <div>
@@ -86,18 +86,18 @@ export default function ResetPasswordForm({ token }: { token: string }) {
             onChange={(e) => setConfirm(e.target.value)}
             aria-invalid={mismatch}
             aria-describedby={mismatch ? "confirm-error" : undefined}
-            className={adminInputClass}
+            className={`${adminInputClass} h-[52px]`}
           />
           {mismatch && (
-            <p id="confirm-error" className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+            <p id="confirm-error" className="mt-2 text-[0.9375rem] font-medium text-danger">
               The passwords don&apos;t match.
             </p>
           )}
         </div>
 
-        <Button type="submit" disabled={loading} size="sm" className="mt-2 w-full">
-          {loading && <Loader2 size={16} className="animate-spin" />}
+        <Button type="submit" disabled={loading} className="mt-2 self-start">
           {loading ? "Saving..." : "Save new password"}
+          {loading && <Loader2 className="animate-spin" />}
         </Button>
       </form>
     </>

@@ -11,7 +11,6 @@ import {
   AlertCircle,
   ArrowLeft,
   Bold,
-  Briefcase,
   Check,
   ExternalLink,
   Eye,
@@ -391,7 +390,6 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
       {loadState === "not-found" && (
         <Panel>
           <EmptyState
-            icon={Briefcase}
             title="Job not found"
             description="This listing doesn't exist any more. It may have been deleted."
             action={
@@ -409,7 +407,6 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
       {loadState === "error" && (
         <Panel>
           <EmptyState
-            icon={AlertCircle}
             title="Couldn't load this job"
             description="Check your connection and try again. If you were signed out, sign in again first."
             action={

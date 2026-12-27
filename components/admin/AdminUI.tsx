@@ -1,28 +1,29 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /*
  * Shared presentational pieces for the admin dashboard.
  * Server-safe (no hooks), so they can be used from server and client components.
+ * Nothing sits in a box here: headings, lines and space keep things apart.
  */
 
+const control =
+  "w-full border-[1.5px] border-border-glass-hover bg-bg-card px-3.5 text-base text-text-primary placeholder:text-text-muted transition-colors hover:border-text-secondary focus-visible:border-brand focus-visible:outline-offset-0 aria-invalid:border-danger disabled:opacity-60";
+
 /** Standard form control styling for admin inputs, selects and textareas. */
-export const adminInputClass =
-  "w-full h-9 rounded-md border border-border-glass bg-bg-primary px-3 text-sm text-text-primary placeholder:text-text-muted outline-none transition-colors hover:border-border-glass-hover focus-visible:border-accent-blue focus-visible:ring-2 focus-visible:ring-accent-blue/20 disabled:opacity-60";
+export const adminInputClass = `${control} h-11`;
 
-export const adminTextareaClass =
-  "w-full min-h-[96px] rounded-md border border-border-glass bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted outline-none transition-colors hover:border-border-glass-hover focus-visible:border-accent-blue focus-visible:ring-2 focus-visible:ring-accent-blue/20 disabled:opacity-60";
+export const adminTextareaClass = `${control} min-h-[96px] py-2.5`;
 
-export const adminLabelClass = "block text-xs font-medium text-text-secondary mb-1.5";
+export const adminLabelClass = "mb-2 block font-[650] text-text-primary";
 
 /** Table cell classes, so every admin table looks the same. */
 export const adminTable = {
   wrapper: "overflow-x-auto",
-  table: "w-full text-sm text-left border-collapse",
-  th: "px-4 py-2.5 text-xs font-medium text-text-muted border-b border-border-glass whitespace-nowrap",
-  tr: "border-b border-border-glass last:border-b-0 transition-colors hover:bg-text-primary/[0.025]",
-  td: "px-4 py-3 align-middle",
+  table: "w-full border-collapse text-left",
+  th: "pr-4 pb-2.5 text-sm font-semibold whitespace-nowrap text-text-muted last:pr-0",
+  tr: "border-t border-border-glass transition-colors last:border-b hover:bg-bg-secondary",
+  td: "py-3.5 pr-4 align-middle last:pr-0",
 };
 
 export function PageHeader({
@@ -35,12 +36,12 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8">
+    <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight text-text-primary">{title}</h1>
-        {description && <p className="mt-1 text-sm text-text-muted">{description}</p>}
+        <h1 className="display text-[clamp(1.6875rem,3.1vw,2.5625rem)] break-words">{title}</h1>
+        {description && <p className="mt-2.5 max-w-[65ch] text-text-muted">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3">{actions}</div>}
     </div>
   );
 }
@@ -58,14 +59,14 @@ export function StatCard({
 }) {
   const body = (
     <>
-      <div className="text-xs font-medium text-text-muted">{label}</div>
-      <div className="mt-1.5 text-2xl font-semibold tracking-tight text-text-primary tabular-nums">{value}</div>
-      {hint && <div className="mt-1 text-xs text-text-muted">{hint}</div>}
+      <div className="display text-[2.125rem] leading-[1.15] tabular-nums">{value}</div>
+      <div className={cn("text-[0.9375rem]", href && "title-link")}>{label}</div>
+      {hint && <div className="text-sm text-text-muted">{hint}</div>}
     </>
   );
-  const className = "block rounded-xl border border-border-glass bg-bg-card p-4";
+  const className = "block border-t-[3px] border-text-primary pt-3";
   return href ? (
-    <Link href={href} className={cn(className, "transition-colors hover:border-border-glass-hover")}>
+    <Link href={href} className={cn(className, "group")}>
       {body}
     </Link>
   ) : (
@@ -89,20 +90,16 @@ export function Panel({
   bodyClassName?: string;
 }) {
   return (
-    <section className={cn("rounded-xl border border-border-glass bg-bg-card", className)}>
+    <section className={cn("min-w-0", className)}>
       {(title || action) && (
-        <div className="flex items-center justify-between gap-4 px-4 py-3 border-b border-border-glass">
+        <div className="mb-3.5 flex items-baseline justify-between gap-5">
           <div className="min-w-0">
-            {title && <h2 className="text-sm font-semibold text-text-primary">{title}</h2>}
-            {description && <p className="text-xs text-text-muted mt-0.5">{description}</p>}
+            {title && <h2 className="text-xl [font-stretch:110%]">{title}</h2>}
+            {description && <p className="mt-1 max-w-[65ch] text-[0.9375rem] text-text-muted">{description}</p>}
           </div>
           {action && (
-            <Link
-              href={action.href}
-              className="inline-flex items-center gap-0.5 text-xs font-medium text-text-muted hover:text-text-primary transition-colors shrink-0"
-            >
+            <Link href={action.href} className="shrink-0 text-[0.9375rem] font-[650] text-accent-blue-light hover:underline hover:underline-offset-4">
               {action.label}
-              <ChevronRight size={14} />
             </Link>
           )}
         </div>
@@ -112,48 +109,41 @@ export function Panel({
   );
 }
 
+/** A blue tag means "this needs you". What is fine is plain text, and problems are coloured words. */
 const statusStyles = {
-  published: { dot: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400", label: "Published" },
-  draft: { dot: "bg-text-muted", text: "text-text-muted", label: "Draft" },
-  visible: { dot: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400", label: "Visible" },
-  hidden: { dot: "bg-amber-500", text: "text-amber-600 dark:text-amber-400", label: "Hidden" },
-  ok: { dot: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400", label: "OK" },
-  warning: { dot: "bg-amber-500", text: "text-amber-600 dark:text-amber-400", label: "Warning" },
-  error: { dot: "bg-red-500", text: "text-red-600 dark:text-red-400", label: "Error" },
+  published: { look: "", label: "Published" },
+  draft: { look: "tag bg-brand text-white", label: "Draft" },
+  visible: { look: "", label: "Visible" },
+  hidden: { look: "tag bg-brand text-white", label: "Hidden" },
+  ok: { look: "", label: "OK" },
+  warning: { look: "font-[650] text-warn", label: "Warning" },
+  error: { look: "font-[650] text-danger", label: "Error" },
 } as const;
 
 export function StatusBadge({ status, label }: { status: keyof typeof statusStyles; label?: string }) {
   const style = statusStyles[status];
-  return (
-    <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap", style.text)}>
-      <span className={cn("h-1.5 w-1.5 rounded-full", style.dot)} aria-hidden="true" />
-      {label ?? style.label}
-    </span>
-  );
+  return <span className={cn("text-[0.9375rem] whitespace-nowrap", style.look)}>{label ?? style.label}</span>;
 }
 
 export function EmptyState({
-  icon: Icon,
   title,
   description,
   action,
 }: {
-  icon?: React.ComponentType<{ size?: number; className?: string }>;
   title: string;
   description?: string;
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      {Icon && <Icon size={28} className="mb-3 text-text-muted" />}
-      <p className="text-sm font-medium text-text-primary">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-sm text-text-muted">{description}</p>}
-      {action && <div className="mt-4">{action}</div>}
+    <div className="cut bg-bg-secondary px-6 pt-7 pb-9 [--c:52px] sm:px-8 sm:pr-24 sm:[--c:64px]">
+      <p className="text-lg font-[750] text-text-primary">{title}</p>
+      {description && <p className="mt-1.5 max-w-[60ch]">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
 
-/** Segmented control for small sets of filters (e.g. All / Published / Drafts). */
+/** Underlined choices for small sets of filters (e.g. All / Published / Drafts). */
 export function Segmented<T extends string>({
   value,
   onChange,
@@ -164,19 +154,14 @@ export function Segmented<T extends string>({
   options: { value: T; label: string }[];
 }) {
   return (
-    <div className="inline-flex items-center rounded-md border border-border-glass bg-bg-primary p-0.5">
+    <div className="flex flex-wrap gap-x-[22px] gap-y-1">
       {options.map((opt) => (
         <button
           key={opt.value}
           type="button"
           onClick={() => onChange(opt.value)}
           aria-pressed={value === opt.value}
-          className={cn(
-            "h-7 px-3 rounded text-xs font-medium transition-colors",
-            value === opt.value
-              ? "bg-bg-card text-text-primary shadow-sm"
-              : "text-text-muted hover:text-text-primary"
-          )}
+          className="tab cursor-pointer"
         >
           {opt.label}
         </button>

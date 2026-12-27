@@ -39,15 +39,15 @@ export default async function ResetPasswordPage({
         title="Link expired"
         description="This reset link is invalid, has expired, or has already been used."
         footer={
-          <Link href="/admin/login" className="font-medium text-text-secondary hover:text-text-primary">
+          <Link href="/admin/login" className="under">
             Back to sign in
           </Link>
         }
       >
-        <p className="mb-5 text-sm text-text-secondary">
+        <p className="mb-6">
           Reset links work once and expire after 30 minutes. Request a new one to continue.
         </p>
-        <Button asChild size="sm" className="w-full">
+        <Button asChild>
           <Link href="/admin/forgot-password">Request a new link</Link>
         </Button>
       </AuthCard>

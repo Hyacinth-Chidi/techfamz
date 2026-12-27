@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Rss, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import {
   addWriterSource,
   checkWriterSource,
@@ -75,7 +75,7 @@ export default function TopicsTab({ topics, categories }: { topics: Topic[]; cat
 
       {topics.length === 0 && (
         <Panel>
-          <EmptyState icon={Rss} title="No topics" description="Add a topic and its feeds, so the writer has news to choose from." />
+          <EmptyState title="No topics" description="Add a topic and its feeds, so the writer has news to choose from." />
         </Panel>
       )}
 

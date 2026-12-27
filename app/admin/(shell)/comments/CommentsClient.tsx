@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { format, formatDistanceToNow } from "date-fns";
-import { ExternalLink, Eye, EyeOff, MessageSquare, Search, Trash2, X } from "lucide-react";
+import { ExternalLink, Eye, EyeOff, Search, Trash2, X } from "lucide-react";
 import { toggleCommentVisibility, deleteComment } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -197,13 +197,11 @@ export default function CommentsClient({
       <Panel>
         {comments.length === 0 ? (
           <EmptyState
-            icon={MessageSquare}
             title="No comments yet"
             description="Comments readers leave on blog posts will appear here for review."
           />
         ) : filteredComments.length === 0 ? (
           <EmptyState
-            icon={Search}
             title="No comments match these filters"
             description="Try another search term or status."
             action={

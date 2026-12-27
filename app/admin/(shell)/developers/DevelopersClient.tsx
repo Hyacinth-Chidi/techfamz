@@ -16,7 +16,6 @@ import {
   Plus,
   Search,
   Trash2,
-  Users,
   X,
 } from "lucide-react";
 import { createDeveloperAdmin, deleteDeveloper, updateDeveloperAdmin } from "@/app/admin/actions";
@@ -471,7 +470,6 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
 
         {developers.length === 0 ? (
           <EmptyState
-            icon={Users}
             title="No TID holders yet"
             description="Developers appear here when they claim a TID on /identity/claim, or when you add one."
             action={
@@ -483,7 +481,6 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
           />
         ) : filteredDevelopers.length === 0 ? (
           <EmptyState
-            icon={Search}
             title="No developers match your filters"
             description="Try a different search term, or clear the filters."
             action={

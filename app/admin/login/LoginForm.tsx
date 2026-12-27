@@ -7,7 +7,6 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { adminInputClass, adminLabelClass } from "@/components/admin/AdminUI";
 import { AuthAlert, AuthCard } from "@/components/admin/AuthCard";
-import { cn } from "@/lib/utils";
 
 export default function LoginForm({ passwordWasReset }: { passwordWasReset: boolean }) {
   const [email, setEmail] = useState("");
@@ -43,13 +42,13 @@ export default function LoginForm({ passwordWasReset }: { passwordWasReset: bool
   };
 
   return (
-    <AuthCard title="Sign in to Techfamz Admin" description="Manage posts, jobs, comments and TIDs.">
+    <AuthCard title="Sign in">
       {passwordWasReset && !error && (
         <AuthAlert tone="success">Your password was changed. Sign in with your new password.</AuthAlert>
       )}
       {error && <AuthAlert tone="error">{error}</AuthAlert>}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div>
           <label htmlFor="email" className={adminLabelClass}>Email</label>
           <input
@@ -60,20 +59,12 @@ export default function LoginForm({ passwordWasReset }: { passwordWasReset: bool
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className={adminInputClass}
+            className={`${adminInputClass} h-[52px]`}
           />
         </div>
 
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="password" className={cn(adminLabelClass, "mb-0")}>Password</label>
-            <Link
-              href="/admin/forgot-password"
-              className="text-xs font-medium text-accent-blue-light hover:underline"
-            >
-              Forgot password?
-            </Link>
-          </div>
+          <label htmlFor="password" className={adminLabelClass}>Password</label>
           <input
             id="password"
             type="password"
@@ -81,14 +72,19 @@ export default function LoginForm({ passwordWasReset }: { passwordWasReset: bool
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={adminInputClass}
+            className={`${adminInputClass} h-[52px]`}
           />
         </div>
 
-        <Button type="submit" disabled={loading} size="sm" className="mt-2 w-full">
-          {loading && <Loader2 size={16} className="animate-spin" />}
-          {loading ? "Signing in..." : "Sign in"}
-        </Button>
+        <div className="mt-2 flex flex-wrap items-center gap-x-7 gap-y-3">
+          <Button type="submit" disabled={loading}>
+            {loading ? "Signing in..." : "Sign in"}
+            {loading && <Loader2 className="animate-spin" />}
+          </Button>
+          <Link href="/admin/forgot-password" className="under">
+            Forgot password?
+          </Link>
+        </div>
       </form>
     </AuthCard>
   );

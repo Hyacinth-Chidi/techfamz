@@ -2,8 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Briefcase,
+import { 
   ExternalLink,
   Eye,
   EyeOff,
@@ -171,7 +170,6 @@ export default function JobsClient({ initialJobs }: { initialJobs: Job[] }) {
       <Panel>
         {jobs.length === 0 ? (
           <EmptyState
-            icon={Briefcase}
             title="No jobs yet"
             description="Post the first listing for the job board. Drafts stay private until you publish them."
             action={
@@ -255,7 +253,6 @@ export default function JobsClient({ initialJobs }: { initialJobs: Job[] }) {
 
             {filteredJobs.length === 0 ? (
               <EmptyState
-                icon={Search}
                 title="No jobs match your filters"
                 description="Try a different search, or clear the filters to see every listing."
                 action={

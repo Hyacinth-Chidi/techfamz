@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, FileText, RotateCw, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, RotateCw, Trash2 } from "lucide-react";
 import {
   addWriterKey,
   deleteWriterKey,
@@ -45,7 +45,6 @@ function Drafts({ drafts, ready }: { drafts: WriterOverview["drafts"]; ready: bo
     <Panel title={drafts.length > 0 ? `Waiting for you (${drafts.length})` : "Waiting for you"}>
       {drafts.length === 0 ? (
         <EmptyState
-          icon={FileText}
           title="No drafts yet"
           description={ready ? "Press Write now for an article, or switch the writer on." : "Add an OpenRouter key and choose a main model below to start."}
         />

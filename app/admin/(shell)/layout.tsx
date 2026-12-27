@@ -1,9 +1,11 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import type { Metadata } from "next";
 import LogoutButton from "@/components/shared/LogoutButton";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { Logo } from "@/components/brand/Logo";
 import { AdminMetricsProvider, AdminMobileNav, AdminSidebar } from "@/components/admin/AdminNav";
 import { ConfirmProvider } from "@/components/admin/ConfirmProvider";
 import { Toaster } from "@/components/ui/sonner";
@@ -28,11 +30,8 @@ export default async function AdminShellLayout({
 
   const accountFooter = (
     <>
-      <div className="mt-2 flex items-center gap-2.5 px-3 py-2">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-blue-glow-soft text-xs font-semibold text-accent-blue-light">
-          {email.charAt(0).toUpperCase()}
-        </div>
-        <p className="min-w-0 flex-1 truncate text-xs text-text-secondary" title={email}>
+      <div className="flex items-center gap-2 pr-3 pl-[22px]">
+        <p className="min-w-0 flex-1 truncate text-sm text-text-muted" title={email}>
           {email}
         </p>
         <ThemeToggle />
@@ -44,27 +43,22 @@ export default async function AdminShellLayout({
   return (
     <AdminMetricsProvider>
       <ConfirmProvider>
-        <div className="flex min-h-screen bg-bg-primary text-text-primary">
-          {/* Sidebar */}
-          <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-border-glass bg-bg-secondary md:block">
+        <div className="flex min-h-dvh flex-col bg-bg-primary md:flex-row">
+          <aside className="band-black sticky top-0 hidden h-dvh w-[232px] shrink-0 md:block">
             <AdminSidebar footer={accountFooter} />
           </aside>
 
-          {/* Main Content */}
-          <div className="flex min-w-0 flex-1 flex-col">
-            {/* Mobile Header */}
-            <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border-glass bg-bg-primary/95 px-3 backdrop-blur md:hidden">
-              <div className="flex items-center gap-1">
-                <AdminMobileNav footer={accountFooter} />
-                <span className="text-sm font-semibold">Techfamz Admin</span>
-              </div>
-              <ThemeToggle />
-            </header>
+          <header className="band-black sticky top-0 z-40 flex h-[66px] shrink-0 items-center justify-between px-5 md:hidden">
+            <Link href="/admin">
+              <Logo />
+              <span className="sr-only"> Admin</span>
+            </Link>
+            <AdminMobileNav footer={accountFooter} />
+          </header>
 
-            <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 md:px-8 md:py-8">
-              {children}
-            </main>
-          </div>
+          <main className="w-full max-w-[1210px] min-w-0 flex-1 px-5 pt-7 pb-14 text-[0.96875rem] leading-normal md:px-8 md:pt-9 lg:px-11 lg:pb-16">
+            {children}
+          </main>
         </div>
         <Toaster position="bottom-right" richColors closeButton />
       </ConfirmProvider>

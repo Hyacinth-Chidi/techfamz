@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Loader2, MailCheck } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { adminInputClass, adminLabelClass } from "@/components/admin/AdminUI";
 import { AuthAlert, AuthCard } from "@/components/admin/AuthCard";
@@ -37,21 +37,19 @@ export default function ForgotPasswordPage() {
       title="Reset your password"
       description="We'll email a link to choose a new password."
       footer={
-        <Link href="/admin/login" className="font-medium text-text-secondary hover:text-text-primary">
+        <Link href="/admin/login" className="under">
           Back to sign in
         </Link>
       }
     >
       {sentMessage ? (
-        <div className="flex flex-col items-center text-center">
-          <MailCheck size={28} className="mb-3 text-accent-blue-light" />
-          <p className="text-sm font-medium text-text-primary">Check your email</p>
-          <p className="mt-1 text-sm text-text-muted">{sentMessage}</p>
+        <div role="status">
+          <p className="text-xl font-[750] text-text-primary">Check your email</p>
+          <p className="mt-1.5">{sentMessage}</p>
           <Button
             type="button"
             variant="outline"
-            size="sm"
-            className="mt-5 w-full"
+            className="mt-4"
             onClick={() => {
               setSentMessage("");
               setEmail("");
@@ -63,7 +61,7 @@ export default function ForgotPasswordPage() {
       ) : (
         <>
           {error && <AuthAlert tone="error">{error}</AuthAlert>}
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
               <label htmlFor="email" className={adminLabelClass}>Admin email</label>
               <input
@@ -74,12 +72,12 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className={adminInputClass}
+                className={`${adminInputClass} h-[52px]`}
               />
             </div>
-            <Button type="submit" disabled={loading} size="sm" className="mt-2 w-full">
-              {loading && <Loader2 size={16} className="animate-spin" />}
+            <Button type="submit" disabled={loading} className="mt-2 self-start">
               {loading ? "Sending..." : "Send reset link"}
+              {loading && <Loader2 className="animate-spin" />}
             </Button>
           </form>
         </>

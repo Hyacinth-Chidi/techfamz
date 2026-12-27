@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { History } from "lucide-react";
 import { EmptyState, Panel, StatusBadge, adminTable } from "@/components/admin/AdminUI";
 import { formatCost, plural, stepWords } from "./format";
 import type { WriterDetails } from "./WriterClient";
@@ -31,7 +30,7 @@ export default function HistoryTab({ history }: { history: Row[] }) {
   if (history.length === 0) {
     return (
       <Panel>
-        <EmptyState icon={History} title="Nothing yet" description="Every session is listed here, with what it wrote or why it was skipped." />
+        <EmptyState title="Nothing yet" description="Every session is listed here, with what it wrote or why it was skipped." />
       </Panel>
     );
   }

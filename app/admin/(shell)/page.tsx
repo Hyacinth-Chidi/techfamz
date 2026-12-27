@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
-import { Cpu, ExternalLink, ImagePlus, PenLine } from "lucide-react";
+import { Cpu, ExternalLink, ImagePlus } from "lucide-react";
 import { DayBand } from "@/components/admin/dashboard/DayBand";
 import { YearBoard } from "@/components/admin/dashboard/YearBoard";
 import { EmptyState, Panel, StatusBadge } from "@/components/admin/AdminUI";
@@ -122,7 +122,6 @@ function Drafts({ drafts, count, now }: { drafts: Dashboard["drafts"]; count: nu
     <Panel title="Your drafts" action={{ label: count > drafts.length ? `All ${count}` : "All posts", href: "/admin/posts" }} className="min-w-0 lg:col-span-3">
       {drafts.length === 0 ? (
         <EmptyState
-          icon={PenLine}
           title="No drafts"
           description="Articles from the AI writer and your own unfinished posts wait here."
           action={
