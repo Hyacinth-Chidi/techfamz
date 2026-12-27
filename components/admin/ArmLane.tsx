@@ -58,7 +58,7 @@ export function LaneArm({
       )}
     >
       <p className="flex items-baseline gap-2.5 whitespace-nowrap text-inherit">
-        <span className={cn("text-xl leading-tight font-extrabold [font-stretch:120%] @3xl:text-[1.4375rem]", tone === "soft" && "text-text-primary")}>{title}</span>
+        <span className={cn("text-xl leading-tight font-extrabold font-wide @3xl:text-[1.4375rem]", tone === "soft" && "text-text-primary")}>{title}</span>
         {aside && <span className="tabular-nums">{aside}</span>}
       </p>
       <p className={cn("mt-1 line-clamp-2 text-inherit", problem && "font-[650] text-warn")}>{children}</p>

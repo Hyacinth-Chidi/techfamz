@@ -121,7 +121,7 @@ async function PostsList({ category }: { category?: string }) {
         <Cover src={featured.coverImage} alt={featured.title} cut={80} sizes="(min-width: 1264px) 684px, (min-width: 1024px) 55vw, 92vw" priority />
         <div>
           <PostMeta category={featured.category} date={featured.createdAt} />
-          <h2 className="title-link mt-3 mb-4 text-[clamp(1.6875rem,3vw,2.5rem)] leading-[1.1] [font-stretch:114%]">{featured.title}</h2>
+          <h2 className="title-link mt-3 mb-4 text-[clamp(1.6875rem,3vw,2.5rem)] leading-[1.1] font-mid">{featured.title}</h2>
           {featured.excerpt && <p className="mb-5 line-clamp-3">{featured.excerpt}</p>}
           <span className="under">Read article</span>
         </div>

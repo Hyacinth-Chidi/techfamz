@@ -28,8 +28,12 @@
 
 /* ─── Techfamz tokens ─── */
 @theme inline {
-  /* next/font exposes Archivo as --font-archivo (see app/layout.tsx) */
+  /* The three cuts of Archivo (see app/fonts.ts). The files with rare letters come first: each holds only its own */
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-wide:
+    var(--font-archivo-wide-latin-ext), var(--font-archivo-wide-vietnamese), var(--font-archivo-wide), ui-sans-serif, sans-serif;
+  --font-mid:
+    var(--font-archivo-mid-latin-ext), var(--font-archivo-mid-vietnamese), var(--font-archivo-mid), ui-sans-serif, sans-serif;
 
   --color-bg-primary: var(--bg-primary);
   --color-bg-secondary: var(--bg-secondary);
@@ -185,8 +189,7 @@
 @layer components {
   /* Wide headings */
   .display {
-    @apply text-balance text-text-primary;
-    font-stretch: 125%;
+    @apply font-wide text-balance text-text-primary;
     font-weight: 800;
     letter-spacing: -0.022em;
     line-height: 1.02;
@@ -285,6 +288,7 @@
    Colours come from the tokens, so no prose-invert is needed. */
 @layer utilities {
   .article {
+    overflow-wrap: break-word; /* long web addresses */
     --tw-prose-body: var(--text-secondary);
     --tw-prose-headings: var(--text-primary);
     --tw-prose-lead: var(--text-secondary);
@@ -333,8 +337,7 @@
   }
 
   .article :where(h1, h2, h3, h4) {
-    font-stretch: 112%;
-    font-weight: 750;
+    @apply font-mid font-extrabold;
     letter-spacing: -0.018em;
     line-height: 1.2;
     text-wrap: balance;

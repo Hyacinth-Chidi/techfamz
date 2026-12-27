@@ -78,7 +78,7 @@ export function TitleField({
           }
         }}
         aria-invalid={invalid || undefined}
-        className="block w-full resize-none overflow-hidden bg-transparent text-[clamp(1.6875rem,3vw,2.5rem)] leading-[1.12] font-[750] tracking-[-0.022em] text-text-primary [font-stretch:112%] placeholder:text-text-muted focus-visible:outline-none"
+        className="block w-full resize-none overflow-hidden bg-transparent text-[clamp(1.6875rem,3vw,2.5rem)] leading-[1.12] font-[750] tracking-[-0.022em] text-text-primary font-mid placeholder:text-text-muted focus-visible:outline-none"
         {...props}
       />
     </div>

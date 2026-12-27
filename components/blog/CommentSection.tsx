@@ -82,7 +82,7 @@ export default function CommentSection({ postId }: { postId: string }) {
     <section className="mt-14 border-t border-border-glass pt-10">
       <h2 className="display display-3 mb-6">
         Comments
-        {comments.length > 0 && <span className="ml-2.5 text-lg font-semibold text-text-muted [font-stretch:100%]">({comments.length})</span>}
+        {comments.length > 0 && <span className="ml-2.5 text-lg font-semibold text-text-muted font-sans">({comments.length})</span>}
       </h2>
 
       <form onSubmit={handleSubmit} className="mb-10 grid gap-3">

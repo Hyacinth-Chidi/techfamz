@@ -64,7 +64,7 @@ export default function BarChart({ items, unit, title, height = 200, className }
                 <span className="mb-1 text-sm leading-none font-bold text-text-primary tabular-nums">{fmt(item.value)}</span>
               )}
               <div
-                className={cn("w-full max-w-16 rounded-t-[3px] bg-chart transition-opacity", active !== null && active !== i && "opacity-45")}
+                className={cn("w-full max-w-16 bg-chart transition-opacity", active !== null && active !== i && "opacity-45")}
                 style={{ height: item.value > 0 ? Math.max((item.value / max) * plotHeight, 2) : 0 }}
               />
               {active === i && (

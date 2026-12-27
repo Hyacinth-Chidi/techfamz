@@ -532,7 +532,7 @@ export default function JobEditorPage({ params }: { params: Promise<{ id: string
           <p className="flex h-14 shrink-0 items-center border-b border-border-glass pr-14 pl-5 text-[0.9375rem] font-[650] md:pl-10">Preview: how people will see this job</p>
           <div className="overflow-y-auto px-5 py-8 md:px-10 md:py-10">
             <article className="mx-auto max-w-[712px]">
-              <DialogTitle className="mb-4 text-[clamp(1.875rem,4vw,2.875rem)] leading-[1.08] tracking-[-0.024em] wrap-break-word [font-stretch:112%]">
+              <DialogTitle className="mb-4 text-[clamp(1.875rem,4vw,2.875rem)] leading-[1.08] tracking-[-0.024em] wrap-break-word font-mid">
                 {form.title || "Untitled job"}
               </DialogTitle>
               <DialogDescription className="text-[1.3125rem] leading-snug">{form.company || "Company not set"}</DialogDescription>

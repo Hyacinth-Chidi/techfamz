@@ -95,7 +95,7 @@ export function Panel({
       {(title || action) && (
         <div className="mb-3.5 flex items-baseline justify-between gap-5">
           <div className="min-w-0">
-            {title && <h2 className="text-xl [font-stretch:110%]">{title}</h2>}
+            {title && <h2 className="text-xl font-mid">{title}</h2>}
             {description && <p className="mt-1 max-w-[65ch] text-[0.9375rem] text-text-muted">{description}</p>}
           </div>
           {action && (

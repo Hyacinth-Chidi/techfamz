@@ -21,7 +21,7 @@ export default function LatestPosts({ posts }: { posts: LatestPost[] }) {
         <div className="grid gap-10 lg:grid-cols-[1.62fr_1fr] lg:gap-11">
           <Link href={`/blog/${first.slug}`} className="group">
             <Cover src={first.coverImage} alt="" cut={80} sizes="(min-width: 1264px) 710px, (min-width: 1024px) 56vw, 92vw" />
-            <h3 className="title-link mt-5 mb-2.5 text-[clamp(1.5rem,2.5vw,2.125rem)] [font-stretch:112%]">
+            <h3 className="title-link mt-5 mb-2.5 text-[clamp(1.5rem,2.5vw,2.125rem)] font-mid">
               {first.title}
             </h3>
             <PostMeta category={first.category} date={first.createdAt} />

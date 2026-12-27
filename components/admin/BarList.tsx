@@ -36,7 +36,7 @@ export function BarList({
           </div>
           <div className="mt-1.5 h-2" aria-hidden="true">
             <div
-              className="h-full rounded-r-[3px] bg-chart"
+              className="h-full bg-chart"
               style={{ width: `${row.value > 0 ? Math.max((row.value / max) * 100, 1.5) : 0}%` }}
             />
           </div>

@@ -81,7 +81,7 @@ export default function TopicsTab({ topics, categories }: { topics: Topic[]; cat
         <section key={topic.id} aria-label={topic.name}>
           <div className="mb-3.5 flex flex-wrap items-center gap-x-6 gap-y-2">
             <div className="min-w-0 flex-1 basis-64">
-              <h2 className="text-xl [font-stretch:110%]">{topic.name}</h2>
+              <h2 className="text-xl font-mid">{topic.name}</h2>
               <p className="mt-0.5 text-[0.9375rem] text-text-muted">
                 Posts to {topic.postCategory}, {topic.searchSites.length > 0 ? `searches ${plural(topic.searchSites.length, "site")}` : "searches the whole web"}
               </p>

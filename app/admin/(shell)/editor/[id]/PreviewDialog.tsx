@@ -35,7 +35,7 @@ export function PreviewDialog({
           <article className="mx-auto max-w-[712px]">
             <header className="mb-8">
               {category && <p className="mb-5 text-[0.90625rem] font-semibold text-accent-blue-light">{category}</p>}
-              <DialogTitle className="mb-5 text-[clamp(1.875rem,4vw,2.875rem)] leading-[1.08] tracking-[-0.024em] wrap-break-word [font-stretch:112%]">
+              <DialogTitle className="mb-5 text-[clamp(1.875rem,4vw,2.875rem)] leading-[1.08] tracking-[-0.024em] wrap-break-word font-mid">
                 {title.trim() || "Untitled post"}
               </DialogTitle>
               {excerpt.trim() ? (

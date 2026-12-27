@@ -501,7 +501,7 @@ export default function DevelopersClient({ initialDevelopers }: { initialDevelop
       <Dialog open={formOpen} onOpenChange={(open) => !saving && setFormOpen(open)}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto bg-bg-primary ring-border-glass sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle className="flex flex-wrap items-baseline gap-x-3 text-xl font-[750] text-text-primary [font-stretch:110%]">
+            <DialogTitle className="flex flex-wrap items-baseline gap-x-3 text-xl font-[750] text-text-primary font-mid">
               {editing ? "Edit developer" : "Add developer"}
               {editing && <span className="text-base font-[650] text-accent-blue-light">{editing.tid}</span>}
             </DialogTitle>

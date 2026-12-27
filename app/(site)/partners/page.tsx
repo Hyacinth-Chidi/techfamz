@@ -63,7 +63,7 @@ export default function PartnersPage() {
                     i > 0 && "lg:arm-next"
                   )}
                 >
-                  <span className="font-semibold [font-stretch:100%]">{s.step}</span> {s.title}
+                  <span className="font-semibold font-sans">{s.step}</span> {s.title}
                 </h3>
                 <p className="mt-4 max-w-[17rem] lg:pr-6">{s.desc}</p>
               </li>

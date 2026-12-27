@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import { fontVariables } from "@/app/fonts";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
-
-// One variable font for everything: "wdth" gives the wide headings (see .display in globals.css)
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin"],
-  axes: ["wdth"],
-});
 
 const baseUrl = "https://www.techfamz.com";
 
@@ -121,7 +114,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={cn("scroll-smooth", "font-sans", archivo.variable)} suppressHydrationWarning>
+    <html lang="en" className={cn("scroll-smooth", "font-sans", fontVariables)} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

@@ -122,7 +122,7 @@ export function HumanizeDialog({
                   ] as const
                 ).map(([key, label, html]) => (
                   <section key={key} aria-label={label} className={cn("min-w-0 px-6 py-6 md:block", side !== key && "hidden")}>
-                    <h3 className="mb-4 hidden text-xl [font-stretch:110%] md:block">{label}</h3>
+                    <h3 className="mb-4 hidden text-xl font-mid md:block">{label}</h3>
                     <div className="prose article text-base" dangerouslySetInnerHTML={{ __html: html }} />
                   </section>
                 ))}

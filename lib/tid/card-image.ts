@@ -21,10 +21,8 @@ export function splitAtLines(parts: Part[]): number[][] {
   return lines;
 }
 
-/** Canvas knows only named widths. The card uses 100% and 125%. */
 function canvasFont(style: CSSStyleDeclaration) {
-  const width = style.fontStretch === "125%" ? "expanded " : "";
-  return `${style.fontWeight} ${width}${style.fontSize} ${style.fontFamily}`;
+  return `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
 }
 
 function cutOff(context: CanvasRenderingContext2D, width: number, height: number, cut: number) {

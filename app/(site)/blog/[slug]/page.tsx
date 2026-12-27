@@ -172,7 +172,7 @@ async function PostDetail({ slug }: { slug: string }) {
         </nav>
 
         <header className="mb-6">
-          <h1 className="mb-5 text-[clamp(2.0625rem,4vw,3.25rem)] leading-[1.08] font-extrabold tracking-[-0.024em] text-balance break-words [font-stretch:112%]">
+          <h1 className="mb-5 text-[clamp(2.0625rem,4vw,3.25rem)] leading-[1.08] font-extrabold tracking-[-0.024em] text-balance break-words font-mid">
             {post.title}
           </h1>
           {post.excerpt && <p className="mb-4 text-lg leading-normal text-text-muted md:text-[1.3125rem]">{post.excerpt}</p>}

@@ -33,7 +33,7 @@ export function CardFace({ id, name, nameAs: Name = "p", number, facts, corner, 
       </div>
 
       <div className="min-w-0">
-        <Name className="text-[clamp(1.3125rem,6.6vw,1.625rem)] leading-[1.12] font-extrabold tracking-normal text-balance break-words text-white [font-stretch:125%] sm:text-[2.125rem]">
+        <Name className="text-[clamp(1.3125rem,6.6vw,1.625rem)] leading-[1.12] font-extrabold tracking-normal text-balance break-words text-white font-wide sm:text-[2.125rem]">
           {name}
         </Name>
         <p className="mt-1.5 text-[1.1875rem] leading-snug font-[650] text-accent-blue-light">{number}</p>

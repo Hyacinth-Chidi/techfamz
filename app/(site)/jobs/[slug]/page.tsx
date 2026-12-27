@@ -119,7 +119,7 @@ async function JobDetail({ slug }: { slug: string }) {
           Back to Tech Jobs
         </Link>
 
-        <h1 className="mt-5 mb-4 text-[clamp(2.0625rem,4vw,3.25rem)] leading-[1.08] font-extrabold tracking-[-0.024em] text-balance break-words [font-stretch:112%]">
+        <h1 className="mt-5 mb-4 text-[clamp(2.0625rem,4vw,3.25rem)] leading-[1.08] font-extrabold tracking-[-0.024em] text-balance break-words font-mid">
           {job.title}
         </h1>
         <p className="text-[1.3125rem] leading-snug">{job.company}</p>
