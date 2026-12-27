@@ -58,7 +58,7 @@ export function DownloadCardButton({
       onClick={handleDownload}
       disabled={isDownloading}
       className="flex items-center gap-2"
-      variant="cta"
+     
     >
       {isDownloading ? (
         <Loader2 className="w-4 h-4 animate-spin" />

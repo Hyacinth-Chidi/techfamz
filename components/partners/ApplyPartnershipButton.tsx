@@ -9,7 +9,7 @@ export default function ApplyPartnershipButton() {
 
   return (
     <>
-      <Button variant="cta" size="lg" onClick={() => setShowComingSoon(true)}>
+      <Button size="lg" onClick={() => setShowComingSoon(true)}>
         Apply for Partnership
       </Button>
       <ComingSoonDialog

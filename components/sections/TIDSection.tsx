@@ -82,7 +82,7 @@ export default function TIDSection() {
           <p className="text-text-muted text-sm max-w-md">
             TID is more than a number. It is an immutable credential built to advance your career.
           </p>
-          <Button asChild variant="cta" size="lg" className="rounded-xl px-8 font-bold shadow-lg shadow-amber-500/20">
+          <Button asChild size="lg" className="rounded-xl px-8 font-bold shadow-lg shadow-amber-500/20">
             <Link href="/identity/claim" className="flex items-center gap-2">
               <Sparkles size={16} />
               Claim Your Developer TID Free

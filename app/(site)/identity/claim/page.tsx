@@ -492,7 +492,7 @@ export default function ClaimTIDPage() {
               )}
 
               {isLast ? (
-                <Button type="submit" variant="cta" disabled={loading} className="group">
+                <Button type="submit" disabled={loading} className="group">
                   {loading ? (
                     <>
                       <Loader2 size={16} className="animate-spin" />
@@ -506,7 +506,7 @@ export default function ClaimTIDPage() {
                   )}
                 </Button>
               ) : (
-                <Button type="button" variant="cta" onClick={handleContinue} className="group">
+                <Button type="button" onClick={handleContinue} className="group">
                   {step === 2 && skills.length === 0 ? "Skip for now" : "Continue"}
                   <ArrowRight size={16} className="transition-transform duration-150 group-hover:translate-x-0.5" />
                 </Button>

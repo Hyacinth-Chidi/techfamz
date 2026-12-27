@@ -80,7 +80,7 @@ export default function IdentityPage() {
               A unique developer identity within the Techfamz ecosystem.
             </p>
 
-            <Button variant="cta" size="lg" asChild className="group">
+            <Button size="lg" asChild className="group">
               <Link href="/identity/claim" className="flex items-center gap-2">
                 Claim Your TID
                 <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -136,7 +136,7 @@ export default function IdentityPage() {
           {/* Secondary CTA after features */}
           <div className="mt-16 p-6 md:p-8 rounded-xl border border-border-glass bg-bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <p className="text-sm text-text-muted m-0">Free forever. Takes 30 seconds.</p>
-            <Button variant="cta" size="lg" asChild className="group">
+            <Button size="lg" asChild className="group">
               <Link href="/identity/claim" className="flex items-center gap-2">
                 Get Started — Claim Your TID
                 <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />

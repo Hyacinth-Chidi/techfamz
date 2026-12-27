@@ -143,7 +143,7 @@ export function DayBand({ readAt, timeZone, hours, runs, drafts, newestDraftId, 
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           {newestDraftId && (
-            <Button asChild variant="cta" size="xs">
+            <Button asChild size="xs">
               <Link href={`/admin/editor/${newestDraftId}`}>Review the newest</Link>
             </Button>
           )}

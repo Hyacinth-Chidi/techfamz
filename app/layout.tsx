@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Archivo } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 
-const inter = Inter({
-  variable: "--font-inter",
+// One variable font for everything: "wdth" gives the wide headings (see .display in globals.css)
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  axes: ["wdth"],
 });
 
 const baseUrl = "https://www.techfamz.com";
@@ -107,6 +108,7 @@ export default function RootLayout({
     "@type": "Organization",
     name: "Techfamz Limited",
     url: baseUrl,
+    logo: `${baseUrl}/logo.png`,
     description:
       "Techfamz is building a structured technology ecosystem designed to unify developers, engineers, and forward-thinking companies across Africa and beyond.",
     foundingDate: "2024",
@@ -119,20 +121,17 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={cn("scroll-smooth", "font-sans", inter.variable)} suppressHydrationWarning>
+    <html lang="en" className={cn("scroll-smooth", "font-sans", archivo.variable)} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="theme-color" content="#060B18" />
+        <meta name="theme-color" content="#000000" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body
-        className={`${inter.variable}`}
-        style={{ fontFamily: "var(--font-inter), sans-serif" }}
-      >
+      <body>
         {/* Google tag (gtag.js) */}
         <Script
           strategy="afterInteractive"

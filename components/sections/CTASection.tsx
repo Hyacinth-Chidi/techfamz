@@ -24,7 +24,7 @@ export default function CTASection() {
           </p>
 
           <div className="flex items-center gap-3 flex-wrap">
-            <Button asChild variant="cta" size="lg" className="group">
+            <Button asChild size="lg" className="group">
               <Link href="/identity/claim" className="flex items-center gap-2">
                 Claim Developer Passport
                 <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />

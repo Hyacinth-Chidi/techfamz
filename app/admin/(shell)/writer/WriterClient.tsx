@@ -82,7 +82,7 @@ export default function WriterClient({ overview, details }: { overview: WriterOv
         actions={
           <>
             <OnOff on={enabled} label="Write articles on schedule" disabled={busy !== null} onClick={togglePower} />
-            <Button variant="cta" size="xs" onClick={writeNow} disabled={busy !== null || runId !== null}>
+            <Button size="xs" onClick={writeNow} disabled={busy !== null || runId !== null}>
               {busy === "write" ? "Starting…" : "Write now"}
             </Button>
           </>

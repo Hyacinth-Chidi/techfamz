@@ -85,7 +85,7 @@ export default function Navbar() {
           <ThemeToggle />
           <Button
             asChild
-            variant="cta"
+           
             size="sm"
             className="h-9 px-4 text-sm"
           >
@@ -154,7 +154,7 @@ export default function Navbar() {
 
         <Button
           asChild
-          variant="cta"
+         
           className="w-full h-11 text-sm flex items-center justify-center gap-2"
           onClick={() => setMenuOpen(false)}
         >

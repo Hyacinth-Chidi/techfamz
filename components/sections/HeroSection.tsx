@@ -38,7 +38,7 @@ export default function HeroSection() {
 
           {/* CTA buttons */}
           <div className="flex items-center gap-3 flex-wrap">
-            <Button variant="cta" size="lg" asChild className="group">
+            <Button size="lg" asChild className="group">
               <Link href="/identity/claim" className="flex items-center gap-2">
                 Claim Your Developer TID
                 <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
