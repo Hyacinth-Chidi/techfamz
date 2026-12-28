@@ -13,7 +13,7 @@ export default function HomeBadge() {
     <a href="https://twelve.tools" target="_blank" rel="nofollow noopener" className="inline-block shrink-0">
       {/* Their own file, so they can recognise it. next/image does not accept an SVG from another website. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="https://twelve.tools/badge3-white.svg" alt="Featured on Twelve Tools" width={148} height={40} loading="lazy" decoding="async" />
+      <img src="https://twelve.tools/badge0-white.svg" alt="Featured on Twelve Tools" width={148} height={40} loading="lazy" decoding="async" />
     </a>
   );
 }
