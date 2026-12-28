@@ -1,4 +1,5 @@
 import Link from "next/link";
+import HomeBadge from "@/components/layout/HomeBadge";
 import { LogoMark } from "@/components/brand/Logo";
 import { LOGO_BLUE, WORD_FAMZ, WORD_TECH } from "@/lib/brand/logo";
 
@@ -80,9 +81,12 @@ export default function Footer() {
           ))}
         </div>
 
-        <p className="pb-8 text-sm text-text-muted">
-          © {new Date().getFullYear()} Techfamz Limited. Built for African tech excellence.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5 pb-8">
+          <p className="text-sm text-text-muted">
+            © {new Date().getFullYear()} Techfamz Limited. Built for African tech excellence.
+          </p>
+          <HomeBadge />
+        </div>
       </div>
 
       {/* The name across the whole width, cut off by the end of the page */}
