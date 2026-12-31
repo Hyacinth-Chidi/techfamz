@@ -17,11 +17,11 @@ const ENDPOINT = "https://api.indexnow.org/indexnow";
 type PublicState = { slug: string; published: boolean } | null;
 
 /**
- * Public paths affected when a post or job goes from `before` to `after`
+ * Public paths affected when a post, job, service or product goes from `before` to `after`
  * (`null` means it doesn't exist: before a create, after a delete).
  * Drafts that were never public produce no paths.
  */
-export function changedPaths(section: "/blog" | "/jobs", before: PublicState, after: PublicState): string[] {
+export function changedPaths(section: "/blog" | "/jobs" | "/services" | "/products", before: PublicState, after: PublicState): string[] {
   const paths = new Set<string>();
   if (after?.published) paths.add(`${section}/${after.slug}`);
   // The old URL disappeared (unpublished, deleted or renamed): ask engines to recrawl and drop it.

@@ -6,12 +6,14 @@ import { usePathname } from "next/navigation";
 import { getAdminSidebarMetrics } from "@/app/admin/actions";
 import { ADMIN_DATA_CHANGED } from "@/components/admin/run-action";
 import { Logo } from "@/components/brand/Logo";
+import { MenuIcon } from "@/components/brand/MenuIcon";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
-type Metrics = { hiddenComments: number; draftPosts: number; draftJobs: number };
+type Metrics = Awaited<ReturnType<typeof getAdminSidebarMetrics>>;
 
-const MetricsContext = createContext<Metrics>({ hiddenComments: 0, draftPosts: 0, draftJobs: 0 });
+const NOTHING: Metrics = { hiddenComments: 0, draftPosts: 0, draftJobs: 0, newEnquiries: 0 };
+const MetricsContext = createContext<Metrics>(NOTHING);
 
 /**
  * Loads the sidebar counts and shares them with every nav instance.
@@ -19,7 +21,7 @@ const MetricsContext = createContext<Metrics>({ hiddenComments: 0, draftPosts: 0
  */
 export function AdminMetricsProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [metrics, setMetrics] = useState<Metrics>({ hiddenComments: 0, draftPosts: 0, draftJobs: 0 });
+  const [metrics, setMetrics] = useState<Metrics>(NOTHING);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,7 +53,14 @@ const NAV: { section?: string; items: NavItem[] }[] = [
   {
     items: [
       { href: "/admin", label: "Dashboard", exact: true },
-      { href: "/admin/analytics", label: "Analytics" },
+      { href: "/admin/enquiries", label: "Enquiries", count: (m) => m.newEnquiries, countLabel: "new" },
+    ],
+  },
+  {
+    section: "Company",
+    items: [
+      { href: "/admin/products", label: "Products" },
+      { href: "/admin/services", label: "Services" },
     ],
   },
   {
@@ -64,12 +73,11 @@ const NAV: { section?: string; items: NavItem[] }[] = [
     ],
   },
   {
-    section: "Community",
-    items: [{ href: "/admin/developers", label: "Developers & TIDs" }],
-  },
-  {
     section: "System",
-    items: [{ href: "/admin/settings", label: "Settings" }],
+    items: [
+      { href: "/admin/analytics", label: "Analytics" },
+      { href: "/admin/settings", label: "Settings" },
+    ],
   },
 ];
 
@@ -151,8 +159,8 @@ export function AdminMobileNav({ footer }: { footer: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger className="-mr-2 flex h-11 cursor-pointer items-center px-2 font-[650] text-text-primary" aria-label="Open menu">
-        Menu
+      <SheetTrigger className="-mr-2.5 grid size-12 cursor-pointer place-items-center text-text-primary" aria-label="Open the menu">
+        <MenuIcon />
       </SheetTrigger>
       <SheetContent
         side="left"

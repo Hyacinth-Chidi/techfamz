@@ -15,7 +15,7 @@ import type { ActionResult } from "./actions";
 
 const HOUR = 60 * 60 * 1000;
 
-// Simple in-memory rate limiting (per server instance), same approach as /api/tid
+// Simple in-memory rate limiting (per server instance)
 const hits = new Map<string, { count: number; resetAt: number }>();
 
 function isRateLimited(key: string, limit: number, windowMs: number): boolean {

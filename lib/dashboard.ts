@@ -85,7 +85,8 @@ export function sessionTone(sessions: DaySession[]): SessionTone[] {
   return sessions.map((s, i) => (i === now ? "now" : WRITTEN.includes(s.state) ? "done" : "soft"));
 }
 
-export function headline(drafts: number): string {
+export function headline(drafts: number, enquiries = 0): string {
+  if (enquiries > 0) return enquiries === 1 ? "1 person wants to work with you" : `${enquiries} people want to work with you`;
   if (drafts === 0) return "Nothing is waiting for you";
   return drafts === 1 ? "1 draft is waiting for you" : `${drafts} drafts are waiting for you`;
 }

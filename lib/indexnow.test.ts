@@ -1,6 +1,6 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { INDEXNOW_KEY, submitToIndexNow } from "./indexnow.ts";
+import { changedPaths, INDEXNOW_KEY, submitToIndexNow } from "./indexnow.ts";
 
 const realFetch = globalThis.fetch;
 const realEnv = { ...process.env };
@@ -53,4 +53,12 @@ test("the development server sends nothing, even with the live address", async (
 test("on Vercel only the production deployment sends, as before", async () => {
   assert.equal((await sentFrom({ VERCEL_ENV: "production", NODE_ENV: "production" })).length, 1);
   assert.equal((await sentFrom({ VERCEL_ENV: "preview", NODE_ENV: "production", NEXTAUTH_URL: "https://www.techfamz.com" })).length, 0);
+});
+
+test("a change of a service or a product tells the search engines about its page and the list", () => {
+  const live = { slug: "slimshot", published: true };
+  const hidden = { slug: "slimshot", published: false };
+  assert.deepEqual(changedPaths("/products", hidden, live), ["/products/slimshot", "/products"]);
+  assert.deepEqual(changedPaths("/products", live, hidden), ["/products/slimshot", "/products"]);
+  assert.deepEqual(changedPaths("/services", null, hidden), []);
 });

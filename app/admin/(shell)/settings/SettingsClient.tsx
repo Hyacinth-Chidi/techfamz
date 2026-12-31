@@ -41,7 +41,7 @@ const SERVICES: {
   {
     key: "resend",
     name: "Resend",
-    purpose: "Sends the TID welcome email",
+    purpose: "Sends password reset emails, and tells you about new enquiries",
     env: ["RESEND_API_KEY"],
     missingTone: "warning",
   },
@@ -65,8 +65,9 @@ const PUBLIC_PAGES = [
   { label: "Home", href: "/" },
   { label: "Blog", href: "/blog" },
   { label: "Jobs", href: "/jobs" },
-  { label: "TID overview", href: "/identity" },
-  { label: "Claim a TID", href: "/identity/claim" },
+  { label: "Services", href: "/services" },
+  { label: "Products", href: "/products" },
+  { label: "Start a project", href: "/contact" },
 ];
 
 /** One line of a list: what it is, and its state or number on the right. */
@@ -81,7 +82,7 @@ export default function SettingsClient({ userEmail, initialHealth }: SettingsCli
   const counts: { label: string; value: number }[] = [
     { label: "Posts", value: health.counts.posts },
     { label: "Jobs", value: health.counts.jobs },
-    { label: "TID holders", value: health.counts.developers },
+    { label: "Enquiries", value: health.counts.enquiries },
     { label: "Comments", value: health.counts.comments },
     { label: "Admin users", value: health.counts.users },
   ];

@@ -3,9 +3,11 @@ import { formatDistanceToNow } from "date-fns";
 import { TodayBand } from "@/components/admin/dashboard/TodayBand";
 import { Totals } from "@/components/admin/dashboard/Totals";
 import { EmptyState, Panel, StatusBadge } from "@/components/admin/AdminUI";
+import BarChart from "@/components/animata/graphs/bar-chart";
 import { Cover } from "@/components/brand/Cover";
-import { LogoMark } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
+import { dayChart } from "@/lib/daily-views";
+import { loadDailyViews } from "@/lib/post-views";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_SETTINGS } from "@/lib/writer/config";
 import { hasWorkingKey } from "@/lib/writer/secrets";
@@ -26,7 +28,9 @@ async function loadDashboard() {
   const [
     settings, keys, runs, writerDrafts,
     drafts, draftCount, postCount, views, topPosts,
-    developerCount, developers,
+    daily,
+    enquiryCount, newCount, enquiries,
+    productCount, hiddenProducts,
     commentCount, hiddenCount, comments,
     openJobs, jobCount,
   ] = await Promise.all([
@@ -48,8 +52,12 @@ async function loadDashboard() {
     prisma.post.count({ where: { published: true } }),
     prisma.post.aggregate({ where: { published: true }, _sum: { views: true } }),
     prisma.post.findMany({ where: { published: true }, orderBy: { views: "desc" }, take: 5, select: { id: true, title: true, views: true, coverImage: true } }),
-    prisma.developer.count(),
-    prisma.developer.findMany({ orderBy: { createdAt: "desc" }, take: 5, select: { id: true, fullName: true, tid: true, role: true, country: true, createdAt: true } }),
+    loadDailyViews(14),
+    prisma.enquiry.count(),
+    prisma.enquiry.count({ where: { status: "new" } }),
+    prisma.enquiry.findMany({ where: { status: "new" }, orderBy: { createdAt: "desc" }, take: 3, select: { id: true, name: true, service: true, message: true, createdAt: true } }),
+    prisma.product.count({ where: { status: { not: "hidden" } } }),
+    prisma.product.count({ where: { status: "hidden" } }),
     prisma.comment.count(),
     prisma.comment.count({ where: { isHidden: true } }),
     prisma.comment.findMany({
@@ -62,13 +70,14 @@ async function loadDashboard() {
   ]);
 
   const totals = [
+    { label: "Enquiries", href: "/admin/enquiries", total: enquiryCount, hint: newCount > 0 ? `${newCount} new` : undefined },
     { label: "Post views", href: "/admin/analytics", total: views._sum.views ?? 0, hint: `on ${plural(postCount, "post")}` },
     { label: "Published posts", href: "/admin/posts", total: postCount, hint: draftCount > 0 ? plural(draftCount, "draft") : "No drafts" },
-    { label: "TID holders", href: "/admin/developers", total: developerCount },
+    { label: "Products", href: "/admin/products", total: productCount, hint: hiddenProducts > 0 ? `${hiddenProducts} hidden` : "On the site" },
     { label: "Comments", href: "/admin/comments", total: commentCount, hint: hiddenCount > 0 ? `${hiddenCount} hidden` : "None hidden" },
     { label: "Open jobs", href: "/admin/jobs", total: openJobs, hint: jobCount > openJobs ? `${jobCount - openJobs} unpublished` : "All published" },
   ];
-  return { now, settings, keys, runs, writerDrafts, drafts, draftCount, topPosts, developers, comments, totals };
+  return { now, settings, keys, runs, writerDrafts, drafts, draftCount, topPosts, newCount, enquiries, days: dayChart(daily.rows, daily.days), comments, totals };
 }
 
 type Dashboard = Awaited<ReturnType<typeof loadDashboard>>;
@@ -83,6 +92,7 @@ export default async function AdminDashboard() {
         hours={d.settings?.sessionHours ?? DEFAULT_SETTINGS.sessionHours}
         runs={d.runs}
         drafts={d.draftCount}
+        enquiries={d.newCount}
         newestDraftId={d.drafts[0]?.id ?? null}
         writer={{
           hasKey: d.keys.length > 0,
@@ -96,13 +106,14 @@ export default async function AdminDashboard() {
 
       <div className="grid items-start gap-11 xl:grid-cols-[1.7fr_1fr]">
         <div className="grid min-w-0 gap-11">
+          <NewEnquiries enquiries={d.enquiries} count={d.newCount} />
           <Drafts drafts={d.drafts} count={d.draftCount} now={d.now} />
           <MostRead posts={d.topPosts} />
           <Comments comments={d.comments} />
         </div>
         <div className="grid min-w-0 gap-11 md:grid-cols-2 xl:grid-cols-1">
           <Totals rows={d.totals} />
-          <NewestMembers developers={d.developers} />
+          <LastDays days={d.days} />
         </div>
       </div>
     </>
@@ -195,55 +206,37 @@ function MostRead({ posts }: { posts: Dashboard["topPosts"] }) {
   );
 }
 
-/* ─── Newest TID holders ─── */
+/* ─── New enquiries ─── */
 
-function NewestMembers({ developers }: { developers: Dashboard["developers"] }) {
-  const [newest, ...others] = developers;
+function NewEnquiries({ enquiries, count }: { enquiries: Dashboard["enquiries"]; count: number }) {
+  if (enquiries.length === 0) return null;
   return (
-    <Panel title="Newest TID holders" action={{ label: "All developers", href: "/admin/developers" }}>
-      {!newest ? (
-        <EmptyState title="No TID holders yet" description="People who claim a TID appear here." />
-      ) : (
-        <>
-          {/* A small version of the card on the public TID page */}
-          <a
-            href={`/tid/${newest.tid}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${newest.fullName}, ${newest.tid}. Open the public TID page`}
-            className="band-black cut group mb-1 grid gap-3.5 p-5 pr-12 [--c:46px] focus-visible:-outline-offset-4 dark:bg-[#171c26]!"
-          >
-            <span className="flex items-start justify-between gap-4">
-              <LogoMark className="w-[46px]" />
-              <span className="text-sm text-text-muted">{ago(newest.createdAt)}</span>
-            </span>
-            <span className="min-w-0">
-              <span className="title-link display block text-[1.3125rem] leading-tight break-words">{newest.fullName}</span>
-              <span className="mt-1 block font-[650] text-accent-blue-light">{newest.tid}</span>
-              <span className="block text-sm">{[newest.role, newest.country].filter(Boolean).join(", ")}</span>
-            </span>
-          </a>
-          <ul>
-            {others.map((dev) => (
-              <li key={dev.id} className="flex items-center gap-4 border-b border-border-glass py-3 last:border-b-0">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-[650] text-text-primary">{dev.fullName}</span>
-                  <span className="block truncate text-sm text-text-muted">{[dev.role, dev.country].filter(Boolean).join(", ")}</span>
-                </span>
-                <a
-                  href={`/tid/${dev.tid}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${dev.tid}. Open the public TID page of ${dev.fullName}`}
-                  className="shrink-0 text-sm font-[650] text-accent-blue-light hover:underline hover:underline-offset-4"
-                >
-                  {dev.tid}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+    <Panel title="New enquiries" action={{ label: count > enquiries.length ? `All ${count}` : "All enquiries", href: "/admin/enquiries" }}>
+      <ul className="rows">
+        {enquiries.map((enquiry) => (
+          <li key={enquiry.id}>
+            <Link href={`/admin/enquiries?id=${enquiry.id}`} className="group block py-4 focus-visible:-outline-offset-2">
+              <span className="flex flex-wrap items-baseline gap-x-3.5 text-sm text-text-muted">
+                <span className="title-link min-w-0 text-[1.03125rem] font-[650] break-words text-text-primary">{enquiry.name}</span>
+                {enquiry.service && <span>{enquiry.service}</span>}
+                <span>{ago(enquiry.createdAt)}</span>
+              </span>
+              <span className="mt-1 line-clamp-2 max-w-[70ch] break-words">{enquiry.message}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+/* ─── Views per day ─── */
+
+function LastDays({ days }: { days: Dashboard["days"] }) {
+  const today = days[days.length - 1].value;
+  return (
+    <Panel title="Views per day" description={`${plural(today, "view")} today`} action={{ label: "Analytics", href: "/admin/analytics#daily" }}>
+      <BarChart items={days} unit="views" title="Views per day, the last 14 days" height={150} labelEvery={3} />
     </Panel>
   );
 }

@@ -58,7 +58,7 @@ export function DailyViews({
   return (
     <section id="daily" aria-labelledby="daily-title" className="mb-14 scroll-mt-20">
       <div className="mb-6 flex flex-col gap-x-8 gap-y-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
+        <div className="min-w-0">
           <h2 id="daily-title" className="display text-[1.625rem]">
             Views per day
           </h2>
@@ -67,8 +67,8 @@ export function DailyViews({
             Older views only exist as a total for each post. A day starts at midnight in Lagos.
           </p>
         </div>
-        <div className="flex w-full flex-col gap-x-6 gap-y-3 sm:flex-row sm:items-center lg:w-auto">
-          <select value={post} onChange={(e) => setPost(e.target.value)} aria-label="Which post" className={cn(adminInputClass, "sm:w-72")}>
+        <div className="flex w-full flex-col gap-x-6 gap-y-3 sm:flex-row sm:items-center lg:w-auto lg:shrink-0">
+          <select value={post} onChange={(e) => setPost(e.target.value)} aria-label="Which post" className={cn(adminInputClass, "sm:w-64")}>
             <option value="">All posts together</option>
             {posts.map((p) => (
               <option key={p.id} value={p.id}>

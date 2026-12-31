@@ -87,11 +87,13 @@ export type TodayBandProps = {
   hours: number[];
   runs: TodayRun[];
   drafts: number;
+  /** How many people wrote and have no answer yet. */
+  enquiries: number;
   newestDraftId: string | null;
   writer: WriterFacts;
 };
 
-export function TodayBand({ readAt, timeZone, hours, runs, drafts, newestDraftId, writer }: TodayBandProps) {
+export function TodayBand({ readAt, timeZone, hours, runs, drafts, enquiries, newestDraftId, writer }: TodayBandProps) {
   // The first render must match the server's, so the browser's clock and zone come right after it
   const [here, setHere] = useState({ now: readAt, zone: timeZone ?? "UTC" });
   useEffect(() => {
@@ -115,7 +117,7 @@ export function TodayBand({ readAt, timeZone, hours, runs, drafts, newestDraftId
       <div className="mb-8 flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
         <div className="min-w-0">
           <h1 id="today" className="display text-[clamp(1.6875rem,3.1vw,2.5625rem)]">
-            {headline(drafts)}
+            {headline(drafts, enquiries)}
           </h1>
           <p className="mt-2.5">
             {date}. <span className={status.needsYou ? "font-[650] text-warn" : undefined}>{status.text}</span>{" "}
@@ -127,10 +129,16 @@ export function TodayBand({ readAt, timeZone, hours, runs, drafts, newestDraftId
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-start gap-x-6 gap-y-3 sm:flex-row sm:items-center">
-          {newestDraftId && (
+          {enquiries > 0 ? (
             <Button asChild>
-              <Link href={`/admin/editor/${newestDraftId}`}>Review the newest</Link>
+              <Link href="/admin/enquiries">Open enquiries</Link>
             </Button>
+          ) : (
+            newestDraftId && (
+              <Button asChild>
+                <Link href={`/admin/editor/${newestDraftId}`}>Review the newest draft</Link>
+              </Button>
+            )
           )}
           <div className="flex gap-6">
             <Button asChild variant="outline">

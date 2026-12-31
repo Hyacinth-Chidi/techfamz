@@ -7,9 +7,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import slugify from "slugify";
 import bcrypt from "bcryptjs";
-import { generateTID } from "@/lib/tid";
 import { resend } from "@/lib/resend";
-import { TIDWelcomeEmail } from "@/components/emails/TIDWelcomeEmail";
 import { changedPaths, submitToIndexNow } from "@/lib/indexnow";
 import { viewsToday } from "@/lib/post-views";
 import { firstPublishDate } from "@/lib/writer/publish-date";
@@ -489,182 +487,6 @@ export async function deleteComment(id: string): Promise<ActionResult> {
 }
 
 // ───────────────────────────────────────────
-// Developers / TID Management
-// ───────────────────────────────────────────
-
-export async function getDevelopers() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) throw new Error("Unauthorized");
-
-  return await prisma.developer.findMany({
-    orderBy: { createdAt: "desc" },
-  });
-}
-
-export async function deleteDeveloper(id: string): Promise<ActionResult> {
-  if (!(await hasAdminSession())) return { ok: false, error: SESSION_EXPIRED };
-
-  try {
-    await prisma.developer.delete({
-      where: { id },
-    });
-  } catch (err) {
-    console.error("deleteDeveloper failed:", err);
-    return { ok: false, error: "Couldn't delete the developer. Please try again." };
-  }
-
-  revalidatePath("/admin/developers");
-  revalidatePath("/admin");
-  return { ok: true, data: null };
-}
-
-type DeveloperInput = {
-  fullName: string;
-  email: string;
-  role: string;
-  skills: string[];
-  githubUrl?: string;
-  country?: string;
-};
-
-function validateDeveloperInput(data: DeveloperInput): string | null {
-  if (!data.fullName?.trim() || data.fullName.trim().length < 2) {
-    return "Full name is required (at least 2 characters).";
-  }
-  if (!data.email?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) {
-    return "A valid email address is required.";
-  }
-  if (!data.role?.trim()) {
-    return "Role is required.";
-  }
-  return null;
-}
-
-function normalizeDeveloperInput(data: DeveloperInput) {
-  const cleanSkills = Array.isArray(data.skills)
-    ? data.skills.filter((s) => typeof s === "string" && s.trim()).map((s) => s.trim())
-    : [];
-
-  let cleanGithubUrl = data.githubUrl?.trim() || null;
-  if (cleanGithubUrl && !cleanGithubUrl.startsWith("http")) {
-    cleanGithubUrl = `https://${cleanGithubUrl}`;
-  }
-
-  return {
-    fullName: data.fullName.trim(),
-    email: data.email.trim().toLowerCase(),
-    role: data.role.trim(),
-    skills: cleanSkills,
-    githubUrl: cleanGithubUrl,
-    country: data.country?.trim() || null,
-  };
-}
-
-export async function createDeveloperAdmin(
-  data: DeveloperInput & { sendEmail?: boolean }
-): Promise<ActionResult<Awaited<ReturnType<typeof prisma.developer.create>>>> {
-  if (!(await hasAdminSession())) return { ok: false, error: SESSION_EXPIRED };
-
-  const invalid = validateDeveloperInput(data);
-  if (invalid) return { ok: false, error: invalid };
-
-  const clean = normalizeDeveloperInput(data);
-
-  const existing = await prisma.developer.findUnique({
-    where: { email: clean.email },
-  });
-  if (existing) {
-    return { ok: false, error: `${clean.email} already has a TID (${existing.tid}).` };
-  }
-
-  let tid = generateTID();
-  let attempts = 0;
-  while (attempts < 10) {
-    const collision = await prisma.developer.findUnique({ where: { tid } });
-    if (!collision) break;
-    tid = generateTID();
-    attempts++;
-  }
-
-  let developer;
-  try {
-    developer = await prisma.developer.create({
-      data: { tid, ...clean },
-    });
-  } catch (err) {
-    if (isUniqueViolation(err)) {
-      return { ok: false, error: `${clean.email} already has a TID.` };
-    }
-    console.error("createDeveloperAdmin failed:", err);
-    return { ok: false, error: "Couldn't create the developer. Please try again." };
-  }
-
-  if (data.sendEmail && resend) {
-    const baseUrl = process.env.NEXTAUTH_URL || "https://www.techfamz.com";
-    resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || "Techfamz <no-reply@techfamz.com>",
-      to: [developer.email],
-      subject: `Welcome to Techfamz! Your TID: ${developer.tid}`,
-      react: TIDWelcomeEmail({
-        fullName: developer.fullName,
-        tid: developer.tid,
-        role: developer.role,
-        skills: developer.skills,
-        memberSince: developer.createdAt.toLocaleDateString("en-US", {
-          month: "long",
-          year: "numeric",
-        }),
-        verificationUrl: `${baseUrl}/tid/${developer.tid}`,
-      }),
-    }).catch((err) => {
-      console.error("Failed to send TID welcome email:", err);
-    });
-  }
-
-  revalidatePath("/admin/developers");
-  revalidatePath("/admin");
-  return { ok: true, data: developer };
-}
-
-export async function updateDeveloperAdmin(
-  id: string,
-  data: DeveloperInput
-): Promise<ActionResult<Awaited<ReturnType<typeof prisma.developer.update>>>> {
-  if (!(await hasAdminSession())) return { ok: false, error: SESSION_EXPIRED };
-
-  const invalid = validateDeveloperInput(data);
-  if (invalid) return { ok: false, error: invalid };
-
-  const clean = normalizeDeveloperInput(data);
-
-  const existingDev = await prisma.developer.findUnique({
-    where: { email: clean.email },
-  });
-  if (existingDev && existingDev.id !== id) {
-    return { ok: false, error: `${clean.email} is already used by another developer (${existingDev.tid}).` };
-  }
-
-  let updated;
-  try {
-    updated = await prisma.developer.update({
-      where: { id },
-      data: clean,
-    });
-  } catch (err) {
-    if (isUniqueViolation(err)) {
-      return { ok: false, error: `${clean.email} is already used by another developer.` };
-    }
-    console.error("updateDeveloperAdmin failed:", err);
-    return { ok: false, error: "Couldn't save the developer. Please try again." };
-  }
-
-  revalidatePath("/admin/developers");
-  revalidatePath("/admin");
-  revalidatePath(`/tid/${updated.tid}`);
-  return { ok: true, data: updated };
-}
-
-// ───────────────────────────────────────────
 // Settings & System Health Actions
 // ───────────────────────────────────────────
 
@@ -733,13 +555,13 @@ export async function getSystemHealth() {
 
   // When the database is down, report zero counts instead of crashing the settings page,
   // so the "unreachable" status above can actually be shown.
-  const [usersCount, postsCount, jobsCount, developersCount, commentsCount] =
+  const [usersCount, postsCount, jobsCount, enquiriesCount, commentsCount] =
     dbStatus === "connected"
       ? await Promise.all([
           prisma.user.count(),
           prisma.post.count(),
           prisma.job.count(),
-          prisma.developer.count(),
+          prisma.enquiry.count(),
           prisma.comment.count(),
         ]).catch(() => [0, 0, 0, 0, 0])
       : [0, 0, 0, 0, 0];
@@ -760,7 +582,7 @@ export async function getSystemHealth() {
       users: usersCount,
       posts: postsCount,
       jobs: jobsCount,
-      developers: developersCount,
+      enquiries: enquiriesCount,
       comments: commentsCount,
     },
     environment: process.env.NODE_ENV || "development",
@@ -769,13 +591,14 @@ export async function getSystemHealth() {
 
 export async function getAdminSidebarMetrics() {
   const session = await getServerSession(authOptions);
-  if (!session?.user) return { hiddenComments: 0, draftPosts: 0, draftJobs: 0 };
+  if (!session?.user) return { hiddenComments: 0, draftPosts: 0, draftJobs: 0, newEnquiries: 0 };
 
-  const [hiddenComments, draftPosts, draftJobs] = await Promise.all([
+  const [hiddenComments, draftPosts, draftJobs, newEnquiries] = await Promise.all([
     prisma.comment.count({ where: { isHidden: true } }),
     prisma.post.count({ where: { published: false } }),
     prisma.job.count({ where: { published: false } }),
+    prisma.enquiry.count({ where: { status: "new" } }),
   ]);
 
-  return { hiddenComments, draftPosts, draftJobs };
+  return { hiddenComments, draftPosts, draftJobs, newEnquiries };
 }

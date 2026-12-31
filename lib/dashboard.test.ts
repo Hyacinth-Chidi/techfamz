@@ -106,3 +106,8 @@ test("sessions that gave no article stay quiet, so their reason can be read", ()
 test("a day without sessions has no tones", () => {
   assert.deepEqual(tones(), []);
 });
+
+test("new enquiries come before drafts in the headline", () => {
+  assert.equal(headline(4, 1), "1 person wants to work with you");
+  assert.equal(headline(0, 3), "3 people want to work with you");
+});
