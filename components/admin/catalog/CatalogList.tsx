@@ -70,7 +70,7 @@ export function CatalogList({ kind, rows }: { kind: CatalogKind; rows: CatalogRo
     <>
       <PageHeader title={words.title} description={words.about} actions={rows.length > 0 && add} />
       {rows.length === 0 ? (
-        <EmptyState title={`No ${kind} yet`} description="Add the first one. It stays hidden until you publish it." action={add} />
+        <EmptyState title={`No ${kind} yet`} description="Add the first one. It stays hidden until you show it." action={add} />
       ) : (
         <>
           <ul className="rows">
@@ -103,7 +103,7 @@ export function CatalogList({ kind, rows }: { kind: CatalogKind; rows: CatalogRo
               </li>
             ))}
           </ul>
-          <p className="mt-5 max-w-[62ch] text-sm text-text-muted">{words.order} A new one stays hidden until you publish it.</p>
+          <p className="mt-5 max-w-[62ch] text-sm text-text-muted">{words.order} A new one stays hidden until you show it.</p>
         </>
       )}
     </>
