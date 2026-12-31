@@ -14,7 +14,7 @@ const COMPANY: FooterLink[] = [
 const FOLLOW: FooterLink[] = [
   { label: "Blog", href: "/blog" },
   { label: "Tech jobs", href: "/jobs" },
-  { label: "WhatsApp Community", href: "https://chat.whatsapp.com/KLihH50meiH8XxvjGsS1cf" },
+  { label: "WhatsApp", href: "https://chat.whatsapp.com/KLihH50meiH8XxvjGsS1cf" },
   { label: "X", href: "https://twitter.com/techfamz" },
   { label: "LinkedIn", href: "https://linkedin.com/company/techfamz" },
   { label: "GitHub", href: "https://github.com/techfamz" },

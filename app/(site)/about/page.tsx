@@ -17,7 +17,7 @@ const FACTS = [
 
 /** The bars get longer with the years. */
 const TIMELINE = [
-  { year: "2024", width: "lg:w-[66%]", events: ["Founded as a developer community that grew to more than 500 members"] },
+  { year: "2024", width: "lg:w-[66%]", events: ["Techfamz founded"] },
   { year: "2026", width: "lg:w-[83%]", events: ["Incorporated as Techfamz Limited", "First software products launched"] },
   { year: "2027", width: "", events: ["Software services open to businesses"] },
 ];
@@ -82,7 +82,7 @@ export default function AboutPage() {
             <span className="ml-[1.6em] block">Shaping the continent.</span>
           </h2>
           <div>
-            <p className="lede">We remain committed to the community we began with, through the Techfamz Journal and an open technology job board.</p>
+            <p className="lede">We share what we know in the Techfamz Journal and keep an open technology job board.</p>
             <p className="mt-6 flex flex-wrap gap-x-7 gap-y-3.5">
               <Link href="/blog" className="under">
                 Read the Journal

@@ -5,10 +5,10 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Tech Jobs",
-  description: "Discover the latest tech job openings curated by the Techfamz community. Find your next opportunity in engineering, design, product, and more.",
+  description: "Discover the latest tech job openings curated by Techfamz. Find your next opportunity in engineering, design, product, and more.",
   openGraph: {
     title: "Tech Jobs — Techfamz",
-    description: "Discover the latest tech job openings curated by the Techfamz community. Find your next opportunity in engineering, design, product, and more.",
+    description: "Discover the latest tech job openings curated by Techfamz. Find your next opportunity in engineering, design, product, and more.",
     url: "https://www.techfamz.com/jobs",
     type: "website",
     images: ["/og-image.png"],
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Tech Jobs — Techfamz",
-    description: "Discover the latest tech job openings curated by the Techfamz community.",
+    description: "Discover the latest tech job openings curated by Techfamz.",
     images: ["/og-image.png"],
   },
   alternates: {

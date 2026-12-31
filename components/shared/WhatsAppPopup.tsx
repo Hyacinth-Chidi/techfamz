@@ -114,34 +114,21 @@ export default function WhatsAppPopup() {
             <WhatsAppSign className="size-6.5" />
           </span>
           <div className="text-sm leading-snug">
-            <p className="font-[650] text-text-primary">Community</p>
-            <p className="text-text-muted">500+ builders already inside</p>
+            <p className="font-[650] text-text-primary">Techfamz</p>
+            <p className="text-text-muted">Software development company</p>
           </div>
         </div>
 
         <h3 id="whatsapp-title" className="display mb-3 text-[1.5rem] leading-[1.12]">
-          Join the Techfamz <br />
-          WhatsApp Community
+          Follow Techfamz <br />
+          on WhatsApp
         </h3>
         <p className="mb-6 text-base">
-          Get early access to opportunities, meet other developers, and be part of conversations shaping African tech.
+          Get news about our products, new articles from the Techfamz Journal and open technology jobs.
         </p>
 
-        <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <div className="flex gap-0.5">
-            {["AO", "FK", "ME", "DA", "JB"].map((initials) => (
-              <div key={initials} className="grid size-8 place-items-center bg-bg-secondary text-xs font-bold text-text-primary">
-                {initials}
-              </div>
-            ))}
-          </div>
-          <p className="text-sm text-text-muted">
-            <span className="font-[650] text-text-primary">+500</span> members joined this week
-          </p>
-        </div>
-
         <Button size="lg" onClick={handleJoin}>
-          Join Community
+          Join on WhatsApp
         </Button>
         <p className="mt-4 text-sm text-text-muted">Free to join · No spam · Leave anytime</p>
       </div>
@@ -151,7 +138,7 @@ export default function WhatsAppPopup() {
         ref={fab}
         type="button"
         onClick={handleFabClick}
-        aria-label="Join WhatsApp Community"
+        aria-label="Follow Techfamz on WhatsApp"
         aria-expanded={showPopup}
         className={cn(
           "fixed right-5 bottom-6 z-[198] grid size-12 cursor-pointer place-items-center border border-[#6b7483] bg-black text-[#25d366] transition-[opacity,visibility,background-color] duration-200 hover:bg-[#14171d] md:right-8",
