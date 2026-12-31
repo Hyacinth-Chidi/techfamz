@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./catalog.css";
 
 @custom-variant dark (&:is(.dark *));
 @plugin "@tailwindcss/typography";
@@ -52,6 +53,9 @@
   /* Small blue text and links */
   --color-accent-blue-light: var(--link);
   --color-accent-blue-glow-soft: var(--blue-soft);
+
+  /* The ground of a service card */
+  --color-panel: var(--panel);
 
   --color-warn: var(--warn);
   --color-danger: var(--danger);

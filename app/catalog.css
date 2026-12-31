@@ -1,0 +1,252 @@
+/* ─── Services and products ───
+   The illustrations (lib/catalog/art.ts) take their colours from here, so one drawing fits white, black and blue. */
+:root {
+  /* The ground of a service card */
+  --panel: #eef1f6;
+}
+.dark {
+  --panel: #171b22;
+}
+
+@layer components {
+  .ill {
+    display: block;
+    --ai: #000000;
+    --ab: #015afe;
+    --ap: #ffffff;
+    --ag: #aab3c2;
+    --as: #d6dde8;
+    --am: #2a303b;
+    --ad: #0141b8;
+    --ac: var(--panel);
+  }
+  .dark .ill,
+  .band-black .ill {
+    --ai: #ffffff;
+    --ap: #0c0e12;
+    --ag: #7d8797;
+    --as: #2a303b;
+    --am: #c9d0dc;
+  }
+  .band-black .ill {
+    --ac: var(--bg-primary);
+  }
+  .band-blue .ill {
+    --ai: #000000;
+    --ab: #8fbaff;
+    --ap: #ffffff;
+    --ag: #a9b6cc;
+    --as: #0a49cf;
+    --am: #1f2b42;
+    --ad: #5a93ec;
+    --ac: #015afe;
+  }
+  .ill svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* One part of the drawing moves when somebody points at its card (class "group") */
+  .ill .mv {
+    transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .group:is(:hover, :focus-visible) .ill .mv {
+    transform: translate(var(--x), var(--y));
+  }
+}
+
+/* ─── Service cards: six in a row, three on a tablet, two by two on a phone. --n = how many there are ─── */
+@layer components {
+  .service-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: center;
+    gap: 12px;
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  /* The home page shows four on a phone. The others are one link away. */
+  .service-cards[data-short] > :nth-child(n + 5) {
+    display: none;
+  }
+  .service-card {
+    --c: 52px;
+    position: relative;
+    display: block;
+    height: 100%;
+    color: var(--text-primary);
+  }
+  .service-card:focus-visible {
+    outline-offset: 4px;
+  }
+  .service-card > :first-child {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 18px 14px calc(var(--c) - 2px);
+    background: var(--panel);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c) * 0.8136) 100%, 0 100%);
+  }
+  .service-card .ill {
+    margin-bottom: 18px;
+  }
+  .service-card h3 {
+    font-family: var(--font-wide);
+    font-size: clamp(13px, 4.2vw, 20px);
+    font-weight: 800;
+    letter-spacing: -0.022em;
+    line-height: 1.1;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    text-wrap: balance;
+  }
+  .service-card:is(:hover, :focus-visible) h3 {
+    color: var(--link);
+  }
+  .service-card > :last-child {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: calc((var(--c) - 13px) * 0.8136);
+    height: calc(var(--c) - 13px);
+    background: #015afe;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .service-card:is(:hover, :focus-visible) > :last-child {
+    transform: translate(-5px, -6px);
+  }
+  @media (max-width: 360px) {
+    .service-cards {
+      padding: 0 16px;
+    }
+    .service-card > :first-child {
+      padding-inline: 12px 10px;
+    }
+  }
+  @media (min-width: 640px) {
+    .service-cards {
+      grid-template-columns: repeat(min(3, var(--n)), minmax(0, 300px));
+      gap: 16px;
+      padding: 0 32px;
+    }
+    .service-cards[data-short] > :nth-child(n + 5) {
+      display: block;
+    }
+    .service-card {
+      --c: 70px;
+    }
+    .service-card > :first-child {
+      padding: 22px 18px calc(var(--c) - 4px);
+    }
+    .service-card .ill {
+      margin-bottom: 24px;
+    }
+    .service-card h3 {
+      font-size: clamp(17px, 2.1vw, 22px);
+    }
+  }
+  @media (min-width: 1181px) {
+    .service-cards {
+      grid-template-columns: repeat(var(--n), minmax(0, 252px));
+      gap: 18px;
+      padding: 0 40px;
+    }
+    .service-card h3 {
+      font-size: clamp(16px, 1.42vw, 22px);
+    }
+  }
+
+  /* ─── The screen of a phone and the window of a computer ─── */
+  .phone {
+    display: block;
+    flex: none;
+    width: var(--w, 300px);
+    aspect-ratio: 460 / 1010;
+    padding: calc(var(--w, 300px) * 0.022);
+    overflow: hidden;
+    border: 2px solid #4b515e;
+    border-radius: calc(var(--w, 300px) * 0.135);
+    background: #000000;
+  }
+  .phone img {
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--w, 300px) * 0.11);
+    object-fit: cover;
+    object-position: top;
+  }
+  .window {
+    display: block;
+    width: 100%;
+    border: 2px solid #4b515e;
+    background: #000000;
+  }
+  .window::before {
+    content: "";
+    display: block;
+    height: 20px;
+    background: #1d2129;
+  }
+  .window img {
+    width: 100%;
+    height: auto;
+  }
+
+  /* Phones side by side, cut off by the end of their section. Every second one stands lower. */
+  .shelf {
+    --w: 210px;
+    display: grid;
+    grid-auto-columns: var(--w);
+    grid-auto-flow: column;
+    align-items: start;
+    gap: 16px;
+    height: 440px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin-right: -20px;
+    scrollbar-width: none;
+  }
+  .shelf::-webkit-scrollbar {
+    display: none;
+  }
+  .shelf > :nth-child(even) {
+    margin-top: 26px;
+  }
+  .shelf-pair {
+    --w: calc((min(100vw, 520px) - 54px) / 2);
+    display: grid;
+    grid-template-columns: repeat(2, var(--w));
+    align-items: start;
+    gap: 14px;
+    height: 290px;
+    overflow: hidden;
+  }
+  .shelf-pair > :nth-child(even) {
+    margin-top: 26px;
+  }
+  @media (min-width: 1024px) {
+    .shelf {
+      --w: calc((min(100vw, 1264px) - 80px - 78px) / 4);
+      gap: 26px;
+      height: 520px;
+      margin-right: 0;
+      overflow: hidden;
+    }
+    .shelf > :nth-child(even) {
+      margin-top: 54px;
+    }
+    .shelf-pair {
+      --w: 270px;
+      justify-content: end;
+      gap: 26px;
+      height: 430px;
+    }
+    .shelf-pair > :nth-child(even) {
+      margin-top: 54px;
+    }
+  }
+}

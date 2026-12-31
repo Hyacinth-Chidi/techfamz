@@ -111,7 +111,7 @@ export default function JobsPage() {
         <div className="wrap">
           <h1 className="display display-1">Tech Opportunities</h1>
           <p className="lede mt-5 max-w-[40rem]">
-            Curated roles from top tech hubs across Africa and remote teams worldwide. Connect directly using your verified TID.
+            Curated roles from top tech hubs across Africa and remote teams worldwide.
           </p>
         </div>
       </section>

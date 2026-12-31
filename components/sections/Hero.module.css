@@ -1,0 +1,267 @@
+/*
+ * The hero: one headline in two voices. The client speaks in Bodoni, Techfamz answers in Archivo, and the cut of the
+ * logo stands between them. It is the one place of the site with gradients and slow lights.
+ */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  /* The header lies on top of it */
+  margin-top: -66px;
+}
+
+/* --p = the width of the content, --e = the space beside it */
+.stage {
+  --p: min(100cqw - 80px, 1184px);
+  --e: max(40px, (100cqw - 1184px) / 2);
+  position: relative;
+  min-height: 660px;
+  display: flex;
+}
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.62), transparent 130px),
+    linear-gradient(90deg, rgb(0 0 0 / 0.86), rgb(0 0 0 / 0.66) 50%, rgb(0 0 0 / 0.34));
+}
+
+.sheets {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+}
+/* Three short lights that glide down the edges of the sheets */
+.light {
+  opacity: 0.42;
+  animation: glide 9s linear infinite;
+}
+@keyframes glide {
+  to {
+    transform: translate(-862px, 1060px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .light {
+    display: none;
+  }
+}
+
+.blade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--e) + var(--p) * 0.335);
+  width: calc(var(--p) * 0.08);
+  transform: skewX(-39.13deg);
+  transform-origin: 50% 100%;
+  background: linear-gradient(180deg, rgb(1 90 254 / 0) 0, rgb(1 90 254 / 0.22) 70px, #2f78ff 200px, #015afe 52%, #0141b8);
+}
+
+.grid {
+  position: relative;
+  width: 100%;
+  max-width: 79rem;
+  margin: 0 auto;
+  padding: 110px 40px 64px;
+  display: grid;
+  grid-template: "idea ." auto "say eng" 1fr "say arm" auto / minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 0 40px;
+}
+.headline {
+  display: contents;
+}
+.headline span {
+  display: block;
+}
+
+.idea {
+  grid-area: idea;
+  font-family: var(--font-bodoni), Georgia, serif;
+  font-size: calc(var(--p) * 0.131);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+  white-space: nowrap;
+  color: #fff;
+}
+.idea > :last-child {
+  margin-left: 0.66em;
+}
+.software {
+  grid-area: eng;
+  align-self: end;
+  justify-self: end;
+  text-align: right;
+  font-family: var(--font-archivo-wide), sans-serif;
+  font-size: calc(var(--p) * 0.0745);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.96;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.say {
+  grid-area: say;
+  align-self: end;
+}
+.say p {
+  max-width: 250px;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: #c3c9d4;
+}
+.say b {
+  font-weight: 650;
+  color: #fff;
+}
+.links {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.start {
+  --h: 76px;
+  grid-area: arm;
+  justify-self: end;
+  width: calc(var(--p) * 0.4545);
+  height: var(--h);
+  margin-top: 30px;
+  padding-left: 28px;
+  display: flex;
+  align-items: center;
+  background: #015afe;
+  color: #fff;
+  font-size: 1.3125rem;
+  font-weight: 700;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--h) * 0.8136) 100%, 0 100%);
+  transition: background-color 0.15s;
+}
+.start:hover {
+  background: #0049d1;
+}
+.start:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    margin-top: -80px;
+  }
+  .stage {
+    min-height: 748px;
+  }
+  .grid {
+    padding-top: 124px;
+  }
+  .say p {
+    max-width: 290px;
+  }
+  .links {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 14px 28px;
+  }
+}
+@media (min-width: 1200px) {
+  .say p {
+    max-width: 370px;
+    font-size: 1.0625rem;
+  }
+}
+
+/* Phones: the idea above on black, the software below on blue, the cut between them.
+   --u is one pixel on a phone that is 390 wide. */
+@media (max-width: 639px) {
+  .stage {
+    --u: calc(100cqw / 390);
+    min-height: 0;
+  }
+  .stage::after {
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.6));
+  }
+  .blade {
+    top: calc(var(--u) * 290);
+    left: 0;
+    right: 0;
+    width: auto;
+    transform: none;
+    background: #015afe;
+    clip-path: polygon(100% 0, calc(var(--u) * 262) 0, calc(var(--u) * 187) calc(var(--u) * 92), 0 calc(var(--u) * 92), 0 100%, 100% 100%);
+  }
+  .grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: calc(var(--u) * 92) 20px 40px;
+  }
+  .idea {
+    margin-left: calc(var(--u) * -3);
+    font-size: calc(var(--u) * 93);
+    line-height: 1;
+  }
+  .idea > :last-child {
+    margin-left: 0.32em;
+  }
+  .software {
+    align-self: stretch;
+    margin-top: calc(var(--u) * 130);
+    font-size: calc((100cqw - 40px) * 0.1278);
+    line-height: 1;
+  }
+  .say {
+    display: contents;
+  }
+  .say p {
+    order: 1;
+    max-width: none;
+    margin-top: 16px;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #fff;
+  }
+  .start {
+    --h: 64px;
+    order: 2;
+    align-self: stretch;
+    width: auto;
+    margin: 24px -20px 0 0;
+    background: #000;
+    font-size: 1.1875rem;
+  }
+  .start:hover {
+    background: #10151f;
+  }
+  .links {
+    order: 3;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 24px;
+    font-size: 0.9375rem;
+  }
+  .links a {
+    text-decoration-color: #fff;
+  }
+}
+@media (max-width: 350px) {
+  .say p,
+  .links {
+    font-size: 0.875rem;
+  }
+  .links {
+    gap: 12px 16px;
+  }
+}

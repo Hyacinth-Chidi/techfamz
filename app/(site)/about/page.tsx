@@ -1,40 +1,25 @@
-import { Metadata } from "next";
-import { FactRows } from "@/components/shared/FactRows";
+import Link from "next/link";
+import { StartBand } from "@/components/sections/StartBand";
+import { pageMeta } from "@/lib/page-meta";
 
-export const metadata: Metadata = {
-  title: "About Techfamz — Vision, Mission & Legal Foundation",
-  description:
-    "Discover the vision, mission, and legal foundation behind Techfamz Limited — building a unified technology network for Africa.",
-  openGraph: {
-    title: "About Techfamz — Vision, Mission & Legal Foundation",
-    description: "Discover the vision, mission, and legal foundation behind Techfamz Limited.",
-    url: "https://www.techfamz.com/about",
-    type: "website",
-    images: ["/og-image.png"],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "About Techfamz — Vision, Mission & Legal Foundation",
-    description: "Discover the vision, mission, and legal foundation behind Techfamz Limited.",
-    images: ["/og-image.png"],
-  },
-  alternates: {
-    canonical: "/about",
-  },
-};
+export const metadata = pageMeta({
+  title: "About Techfamz | Software Development Company in Nigeria",
+  fullTitle: true,
+  description: "Techfamz Limited engineers custom software for businesses and operates its own software products. Read how we work, where we come from and what we believe in.",
+  path: "/about",
+});
 
-const pillars = [
-  { title: "Credibility", description: "Established trust through proper governance and accountability." },
-  { title: "Transparency", description: "Open operations ensuring stakeholder confidence." },
-  { title: "Sustainability", description: "Long-term strategies for enduring impact." },
-  { title: "Recognition", description: "Institutional acknowledgement and formal partnerships." },
+const FACTS = [
+  ["Company", "Techfamz Limited"],
+  ["Founded", "2024"],
+  ["Based in", "Nigeria"],
 ];
 
 /** The bars get longer with the years. */
-const timeline = [
-  { year: "2024", width: "lg:w-[66%]", events: ["Techfamz founded as a developer community", "Community grows to 500+ active members"] },
-  { year: "2025", width: "lg:w-[83%]", events: ["Transition from community to structured ecosystem", "TID (Techfamz Identity) system announced"] },
-  { year: "2026", width: "", events: ["Legal incorporation & partnership platform launch"] },
+const TIMELINE = [
+  { year: "2024", width: "lg:w-[66%]", events: ["Founded as a developer community that grew to more than 500 members"] },
+  { year: "2026", width: "lg:w-[83%]", events: ["Incorporated as Techfamz Limited", "First software products launched"] },
+  { year: "2027", width: "", events: ["Software services open to businesses"] },
 ];
 
 export default function AboutPage() {
@@ -42,29 +27,27 @@ export default function AboutPage() {
     <main>
       <section className="band-black pt-11 pb-16 lg:pt-16 lg:pb-24">
         <div className="wrap">
-          <h1 className="display display-1 max-w-[61rem]">Building the Infrastructure for African Tech Talent</h1>
-          <p className="lede mt-6">
-            From community roots to technology infrastructure — here is the story, the vision, and
-            the foundation behind Techfamz.
+          <h1 className="display display-1 max-w-[65rem]">Engineering Software That Moves Businesses Forward</h1>
+          <p className="lede mt-6 max-w-[41rem]">
+            Techfamz is a software development company. We engineer custom platforms for businesses, and we own and operate software products of our own.
           </p>
         </div>
       </section>
 
       <section className="py-[68px] lg:py-[110px]">
         <div className="wrap grid gap-7 lg:grid-cols-2 lg:gap-[60px]">
-          <h2 className="display display-2">A Unified Technology Network for Africa</h2>
+          <h2 className="display display-2">We operate what we build</h2>
           <div className="grid content-start gap-5">
-            <p className="lede">
-              Africa holds extraordinary technical potential. Techfamz exists to help organize it.
-            </p>
-            <p className="lede">
-              Our long-term vision is to become a recognized digital infrastructure layer where talent,
-              innovation, and opportunity intersect seamlessly — locally and globally.
-            </p>
-            <p className="lede font-[750] text-text-primary">
-              This is not just a platform. <br />
-              It is the beginning of a technology movement.
-            </p>
+            <p className="lede">Running our own products gives us first-hand experience of payments, security, uptime and customer support.</p>
+            <p className="lede">We bring that experience to every client project. We design for the day after launch, because we live with that day ourselves.</p>
+            <dl className="rows mt-3">
+              {FACTS.map(([name, text]) => (
+                <div key={name} className="grid grid-cols-[110px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+                  <dt className="text-text-muted">{name}</dt>
+                  <dd className="font-[650] text-text-primary">{text}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>
@@ -73,7 +56,7 @@ export default function AboutPage() {
         <div className="wrap">
           <h2 className="display display-2 mb-9 lg:mb-11">The Road So Far</h2>
           <ol className="grid gap-2.5">
-            {timeline.map((item) => (
+            {TIMELINE.map((item) => (
               <li
                 key={item.year}
                 className={`band-black cut grid content-center gap-x-5 gap-y-2 py-5 pr-20 pl-5 [--c:60px] lg:min-h-32 lg:grid-cols-[190px_1fr] lg:items-center lg:pr-32 lg:pl-7 lg:[--c:104px] ${item.width}`}
@@ -90,16 +73,29 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="py-[68px] lg:py-[110px]">
-        <div className="wrap">
-          <h2 className="display display-2 max-w-[54rem]">Built With Legitimacy. Built to Scale.</h2>
-          <p className="lede mt-5 mb-11 max-w-[42rem]">
-            Techfamz Limited is undergoing structured legal and organizational development to ensure
-            durability, not temporary growth.
-          </p>
-          <FactRows items={pillars} />
+      <section className="band-black py-[68px] lg:py-[110px]">
+        <div className="wrap grid items-center gap-x-[60px] gap-y-8 lg:grid-cols-[1.5fr_1fr]">
+          {/* Each line starts further in, like the steps of the logo */}
+          <h2 className="display display-2 text-[clamp(1rem,5.5vw,3.5rem)] whitespace-nowrap lg:text-[clamp(2rem,3.7vw,3.25rem)]">
+            <span className="block">Empowering minds. </span>
+            <span className="ml-[0.8em] block">Engineering solutions. </span>
+            <span className="ml-[1.6em] block">Shaping the continent.</span>
+          </h2>
+          <div>
+            <p className="lede">We remain committed to the community we began with, through the Techfamz Journal and an open technology job board.</p>
+            <p className="mt-6 flex flex-wrap gap-x-7 gap-y-3.5">
+              <Link href="/blog" className="under">
+                Read the Journal
+              </Link>
+              <Link href="/jobs" className="under">
+                See tech jobs
+              </Link>
+            </p>
+          </div>
         </div>
       </section>
+
+      <StartBand title="Put your project in capable hands">Share your goals and we will respond with a clear approach, a defined scope and a transparent estimate.</StartBand>
     </main>
   );
 }

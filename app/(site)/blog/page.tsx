@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { Metadata } from "next";
 import { Suspense } from "react";
 import { PostsListSkeleton } from "@/components/blog/PostCardSkeleton";
 import { CategoryFilter } from "@/components/blog/CategoryFilter";
@@ -9,27 +8,14 @@ import { PostMeta } from "@/components/blog/PostMeta";
 import { Cover } from "@/components/brand/Cover";
 import { EmptyBlock } from "@/components/shared/EmptyBlock";
 import { Button } from "@/components/ui/button";
+import { pageMeta } from "@/lib/page-meta";
 
-export const metadata: Metadata = {
-  title: "Ecosystem Insights & Updates — Techfamz Blog",
-  description: "Deep dives, tutorials, and updates from the network building the infrastructure for African tech talent.",
-  openGraph: {
-    title: "Ecosystem Insights & Updates — Techfamz Blog",
-    description: "Deep dives, tutorials, and updates from the network building the infrastructure for African tech talent.",
-    url: "https://www.techfamz.com/blog",
-    type: "website",
-    images: ["/og-image.png"],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Ecosystem Insights & Updates — Techfamz Blog",
-    description: "Deep dives, tutorials, and updates from the network building the infrastructure for African tech talent.",
-    images: ["/og-image.png"],
-  },
-  alternates: {
-    canonical: "/blog",
-  },
-};
+export const metadata = pageMeta({
+  title: "The Techfamz Journal: Technology News and Guides",
+  fullTitle: true,
+  description: "Technology news, practical guides and engineering insight from the software team at Techfamz, with a focus on what they mean for Africa.",
+  path: "/blog",
+});
 
 export const dynamic = "force-dynamic";
 
@@ -152,7 +138,7 @@ export default async function BlogIndexPage({
         <div className="wrap">
           <h1 className="display display-1">The Techfamz Journal</h1>
           <p className="lede mt-5 mb-8 max-w-[40rem]">
-            Engineering perspectives, platform evolution, and architectural deep dives from the builders shaping African tech.
+            Technology news, practical guides and engineering insight from the team at Techfamz.
           </p>
           {categories.length > 0 && <CategoryFilter categories={categories} active={category} />}
         </div>

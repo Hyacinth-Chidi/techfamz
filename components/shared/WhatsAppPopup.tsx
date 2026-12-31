@@ -124,7 +124,7 @@ export default function WhatsAppPopup() {
           WhatsApp Community
         </h3>
         <p className="mb-6 text-base">
-          Get early access to opportunities, connect with verified developers, and be part of conversations shaping African tech.
+          Get early access to opportunities, meet other developers, and be part of conversations shaping African tech.
         </p>
 
         <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2">

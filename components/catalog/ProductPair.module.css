@@ -1,0 +1,107 @@
+/* Two products on one phone. The cut of the logo runs through it: 48 across for every 59 down, so half the height
+   of the section times 0.8136 to each side of the middle. */
+.pair {
+  --h: 600px;
+  --w: 246px;
+  --lean: calc(var(--h) * 0.4068);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #000;
+}
+.stage {
+  position: relative;
+  order: 2;
+  height: var(--h);
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.blue {
+  background: #015afe;
+  clip-path: polygon(calc(50% + var(--lean)) 0, 100% 0, 100% 100%, calc(50% - var(--lean)) 100%);
+}
+.second {
+  clip-path: polygon(calc(50% + var(--lean) + 16px) 0, 100% 0, 100% 100%, calc(50% - var(--lean) + 16px) 100%);
+}
+/* The second screen starts lower, so its top is in the half that shows it */
+.second img {
+  transform: translateY(34%);
+}
+.words {
+  display: contents;
+}
+.words > * {
+  padding-inline: 20px;
+}
+.first {
+  order: 1;
+  padding-top: 64px;
+  padding-bottom: 26px;
+}
+.last {
+  /* One pixel over the stage, so no line of the black shows between two blues */
+  position: relative;
+  order: 3;
+  margin-top: -1px;
+  padding-top: 9px;
+  padding-bottom: 64px;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .words > * {
+    padding-inline: 40px;
+  }
+  .last {
+    padding-top: 41px;
+  }
+}
+@media (min-width: 1024px) {
+  .pair {
+    --h: 700px;
+    --w: 260px;
+    position: relative;
+    display: block;
+    height: var(--h);
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+  }
+  .words {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    height: 100%;
+    /* The wide row lies on the phone, but only its words take clicks */
+    pointer-events: none;
+  }
+  .words > * {
+    max-width: 300px;
+    padding-inline: 0;
+    pointer-events: auto;
+  }
+  .first {
+    padding-top: 84px;
+    padding-bottom: 0;
+  }
+  .last {
+    align-self: flex-end;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 84px;
+    background: none;
+  }
+}
+@media (min-width: 1181px) {
+  .pair {
+    --h: 780px;
+    --w: 300px;
+  }
+  .words > * {
+    max-width: 372px;
+  }
+}
