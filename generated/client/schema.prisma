@@ -33,6 +33,18 @@ model Post {
   author     User       @relation(fields: [authorId], references: [id])
   comments   Comment[]
   writerRun  WriterRun?
+  days       PostDay[]
+}
+
+/// The views of one post on one day (midnight to midnight in Lagos). Post.views stays the total of all time.
+model PostDay {
+  postId String
+  day    DateTime @db.Date
+  views  Int      @default(0)
+  post   Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([postId, day])
+  @@index([day])
 }
 
 model Comment {
@@ -64,6 +76,7 @@ model Job {
   postedBy    User     @relation(fields: [postedById], references: [id])
 }
 
+/// The former Techfamz Identity (TID). No page uses it any more; the rows stay until the owner decides.
 model Developer {
   id        String   @id @default(cuid())
   tid       String   @unique
@@ -74,6 +87,62 @@ model Developer {
   githubUrl String?
   country   String?
   createdAt DateTime @default(now())
+}
+
+// ─── The software company (see docs/superpowers/specs) ───
+
+model Service {
+  id        String   @id @default(cuid())
+  slug      String   @unique // made from the name once; a new name keeps the address
+  name      String
+  line      String   @db.Text // one sentence: cards, the top of its page, Google
+  audience  String   @default("") @db.Text // who it is for: "When ..."
+  about     String   @default("") @db.Text
+  delivers  String   @default("") @db.Text // one on each line: "Name: explanation"
+  proof     String   @default("")
+  art       String   @default("custom") // one of lib/catalog/art.ts
+  status    String   @default("hidden") // live | hidden
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  title     String   @default("") // what it is, for Google: "AI Video Editor"
+  kind      String   @default("Web application")
+  line      String   @default("") @db.Text
+  about     String   @default("") @db.Text
+  features  String   @default("") @db.Text // one on each line: "Name: explanation"
+  facts     String   @default("") @db.Text // one on each line: "Works on: Android"
+  url       String   @default("")
+  linkText  String   @default("")
+  icon      String   @default("")
+  pictures  String[] @default([])
+  shape     String   @default("wide") // phone | wide: how the pictures are framed
+  featured  Boolean  @default(false) // large on the home page
+  status    String   @default("hidden") // live | soon | hidden
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// What somebody sent with the form on /contact.
+model Enquiry {
+  id        String   @id @default(cuid())
+  name      String
+  contact   String // an email address or a phone number
+  service   String   @default("") // the name at that moment, so it stays readable when the service changes
+  message   String   @db.Text
+  budget    String   @default("")
+  status    String   @default("new") // new | replied | closed
+  note      String   @default("") @db.Text // only the admin sees it
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
 }
 
 // ─── AI blog writer (see docs/superpowers/specs) ───

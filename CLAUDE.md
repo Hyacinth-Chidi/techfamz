@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Techfamz (www.techfamz.com) is the public site and admin CMS for an African developer ecosystem. It has four products: the marketing site, a blog, a job board, and **TID** (Techfamz Identity), which gives developers a verifiable ID such as `TF4K9XMR2` with a public card page at `/tid/[tid]`.
+Techfamz (www.techfamz.com) is the public site and admin CMS of a software company. It sells software services, shows the company's own products (SlimShot, Vesmo), takes enquiries from clients, and has a blog and a job board. Until the end of 2026 it was a developer community with an identity called TID. That part is gone; only its `Developer` table is left.
 
 Stack: Next.js 16 (App Router), React 19, TypeScript (strict), Prisma 7 on Neon Postgres (via the `@prisma/adapter-neon` driver adapter), NextAuth v4 (Credentials provider, JWT sessions), Tailwind CSS v4 with shadcn/ui (`radix-nova` style), Tiptap v3, Cloudinary, Resend, Google Gemini, OpenRouter (the AI writer). The server needs Node 22.12 or newer.
 
@@ -26,7 +26,7 @@ npx tsc --noEmit     # type-check (no npm script for this)
 npx prisma generate  # regenerate the client into generated/client (also runs on postinstall)
 ```
 
-The tests cover `lib/writer/`, `lib/dashboard.ts`, `lib/indexnow.ts`, `lib/tid/` and `lib/checks/`. Node runs the TypeScript files directly, so files they load import each other with relative paths that end in `.ts`, not with `@/`. Everything else has no tests: type-check, lint, and run the app. `npm run lint` reports 4 errors and 3 warnings in older code; a change should add none.
+The tests cover `lib/writer/`, `lib/catalog/`, `lib/checks/` and the `lib/*.ts` files that have a `.test.ts` beside them. Node runs the TypeScript files directly, so files they load import each other with relative paths that end in `.ts`, not with `@/`. Everything else has no tests: type-check, lint, and run the app. `npm run lint` reports 2 errors and 3 warnings in older code; a change should add none.
 
 Scripts in `scripts/`:
 
@@ -74,11 +74,11 @@ Environment variables (`.env`; `.env.example` lists most of them): `DATABASE_URL
 
 ### Data and server logic
 
-- Schema: `prisma/schema.prisma`. Models are `User` (admins), `Post`, `Comment` (cascades when its post is deleted), `Job`, `Developer` (TID holders, with a `skills: String[]` field), and the AI writer's `WriterSettings`, `WriterKey`, `WriterTopic`, `WriterSource`, `WriterHeadline` and `WriterRun`. The writer's tables come from `prisma/sql/2026-12-ai-writer.sql`, which must run on a database before this code does: the dashboard and the Posts page read them.
+- Schema: `prisma/schema.prisma`. Models are `User` (admins), `Post`, `Comment` (cascades when its post is deleted), `Job`, `Service`, `Product`, `Enquiry`, `PostDay` (views of one post on one day), `Developer` (people who claimed a TID; no code reads it, and the owner decides when it goes), and the AI writer's `WriterSettings`, `WriterKey`, `WriterTopic`, `WriterSource`, `WriterHeadline` and `WriterRun`. The writer's tables come from `prisma/sql/2026-12-ai-writer.sql`, and those of `Service`, `Product`, `Enquiry` and `PostDay` from `prisma/sql/2026-12-software-company.sql`. Both must run on a database before this code does.
 - Prisma generates its client into `generated/client`. Import it only through `lib/prisma.ts`, which sets up the Neon adapter and reuses one client across hot reloads in development.
-- All admin create, update, and delete logic lives in `app/admin/actions.ts` (the AI writer's is in `app/admin/writer-actions.ts`). These actions call `revalidatePath` for both the admin and public routes they affect.
+- All admin create, update, and delete logic lives in `app/admin/actions.ts` (the AI writer's is in `app/admin/writer-actions.ts`, services and products in `catalog-actions.ts`, enquiries in `enquiry-actions.ts`). These actions call `revalidatePath` for both the admin and public routes they affect.
 - Public reads are written as server components that query Prisma directly. Listing pages use `export const dynamic = "force-dynamic"` and wrap data loading in `<Suspense>` with skeleton fallbacks from `components/blog` and `components/jobs`.
-- API routes are for interactions from public client components: `tid` (create an identity), `tid/[tid]` (look one up), `comments`, and `views`. They are also used for admin features that need a plain endpoint: `upload` (Cloudinary) and `generate-summary` (Gemini).
+- API routes are for interactions from public client components: `enquiries` (the form on `/contact`), `comments`, and `views`. They are also used for admin features that need a plain endpoint: `upload` (Cloudinary) and `generate-summary` (Gemini).
 
 ### Rich-text pipeline
 
@@ -104,14 +104,20 @@ Tables come from `TableKit` (`@tiptap/extension-table`) in the post editor only;
 - **Starting settings.** `DEFAULT_SETTINGS` and `DEFAULT_TOPICS` in `config.ts` fill the tables once, when there are none. They are the owner's own choices. Change them there, not in the Prisma schema, whose defaults only matter when code gives no value.
 - **The publish date.** `Post.createdAt` is the date readers and search engines see. A writer's draft gets it again when it is **first** published (`publish-date.ts`), because a draft can wait for days. Posts written by hand keep the date they were created.
 
-### TID flow
+### Services, products and enquiries
 
-1. `app/(site)/identity/claim` (client form) sends `POST /api/tid`.
-2. The route validates the input (roles must be in `VALID_ROLES`, skills are limited to 5), applies a per-IP rate limit held in memory, and generates an ID with `lib/tid.ts`: `TF` plus 7 characters from a charset with no ambiguous characters, retrying if the ID is already taken.
-3. It creates the `Developer` record and sends `components/emails/TIDWelcomeEmail.tsx` through Resend without waiting for the result.
-4. The browser is redirected to `/tid/[tid]?new=true`. That page shows `TIDCard` with a QR code, a PNG download (`lib/tid/card-image.ts`), and share buttons.
+- **The owner edits all services and products in the admin.** Never write one into the code. The first ones came from the SQL file.
+- `lib/catalog/input.ts` checks what the owner types, `text.ts` reads the "one on each line" fields, and `art.ts` lists the ten drawings a service can have (`components/catalog/ServiceArt.tsx`).
+- **Address.** `slug` is made from the name once. Renaming keeps it, so links and search results stay valid.
+- **Reading.** Public pages read through `lib/catalog/store.ts`, which keeps the result for 5 minutes under one cache tag. The actions clear that tag, so a change shows at once. `getCatalog()` answers with empty lists when the database is down, because the header and footer of every page need it. A page of one service or product throws instead, so a search engine never sees a wrong 404.
+- **Nothing to show is normal.** The front page, footer, sitemap and form must stay tidy with no services, no products, or a product without pictures, link or logo.
+- **Order.** The front page shows the first six services (four on phones), and the first two products marked as large share one phone (`lib/catalog/home.ts`).
+- **Enquiries.** `POST /api/enquiries` checks the text (`lib/catalog/enquiry.ts`), allows five an hour per address, saves it, and then emails contact@techfamz.com. The field `website` is a trap for robots. The email can fail without losing anything.
+- **Facts about products** must be true and current: SlimShot has ads and paid credits, Vesmo is not on Google Play yet. Never invent clients, prices, numbers or awards.
 
-Admins can also create developers with `createDeveloperAdmin`, which repeats the ID-generation and email logic.
+### Views
+
+`POST /api/views` adds one to `Post.views` and to today's row in `PostDay`, in one statement. A day starts at midnight in Lagos (`lib/daily-views.ts`). Views from before `PostDay` exist only as a total.
 
 ### Theming
 
@@ -122,18 +128,18 @@ Admins can also create developers with `createDeveloperAdmin`, which repeats the
 ## SEO setup (do not change without approval)
 
 - **Root metadata** (`app/layout.tsx`): `metadataBase`, the title template `%s | Techfamz`, description, keywords, Open Graph and Twitter cards (`/og-image.png`), robots and googleBot directives, the Google Search Console `verification.google` token, the Organization JSON-LD (with the logo), the GA4 `gtag` scripts (`NEXT_PUBLIC_GA_ID`), and the `theme-color` and icon links.
-- **Per-page metadata**: the `metadata` exports and `generateMetadata` functions in `app/(site)/**` pages and layouts, including `alternates.canonical`. Blog posts and job listings build their titles, descriptions, Open Graph/Twitter tags, and canonical URLs from database fields. `/tid/[tid]` builds profile metadata.
-- **Structured data**: `BlogPosting` JSON-LD in `blog/[slug]` and `JobPosting` JSON-LD in `jobs/[slug]`.
-- **Generated files**: `app/sitemap.ts` (static routes plus published posts and jobs, read from the database), `app/robots.ts` (disallows `/admin`), `app/manifest.ts`, and `app/not-found.tsx` (`noindex`).
+- **Per-page metadata**: the `metadata` exports and `generateMetadata` functions in `app/(site)/**` pages and layouts, including `alternates.canonical`. Blog posts and job listings build their titles, descriptions, Open Graph/Twitter tags, and canonical URLs from database fields. Pages with fixed words use `pageMeta()` from `lib/page-meta.ts`, which fills all of these in the same way. Services and products build theirs from the fields in the admin.
+- **Structured data**: `BlogPosting` JSON-LD in `blog/[slug]`, `JobPosting` in `jobs/[slug]`, and `Service`, `SoftwareApplication` and `BreadcrumbList` from `lib/structured-data.ts` on the service and product pages. Print new JSON-LD with `components/shared/JsonLd.tsx`, which escapes `<`.
+- **Generated files**: `app/sitemap.ts` (static routes plus visible services and products, and published posts and jobs, read from the database), `app/robots.ts` (disallows `/admin`), `app/manifest.ts`, and `app/not-found.tsx` (`noindex`).
   - The sitemap uses `dynamic = "force-dynamic"`. Without it, Next.js renders it once at deploy time and new posts never appear (that happened until October 2026).
   - `lastModified` must be accurate, because Google and Bing ignore lastmod they can't trust. The static routes have none; `/blog` and `/jobs` take their newest published item's `updatedAt`; each post or job uses its own `updatedAt`.
 - **Static files** in `public/`: `og-image.png`, `logo.png`, `apple-touch-icon.png` (the browser icon is `app/favicon.ico`), `app-ads.txt`, and the IndexNow key file `7ce0815f36dae623ac7ec3b02c43e1d3.txt`.
-- **IndexNow** (`lib/indexnow.ts`) tells Bing, Yandex and the other IndexNow engines when a public post or job page is added, changed or removed. Google doesn't use it.
+- **IndexNow** (`lib/indexnow.ts`) tells Bing, Yandex and the other IndexNow engines when a public post or job page is added, changed or removed, and also a service or product. Google doesn't use it.
   - The post and job actions in `app/admin/actions.ts` (save, publish toggle, delete) call `notifySearchEngines(changedPaths(...))`, which submits through `after()` so saving isn't slowed. Any new action that changes a public post or job page must do the same.
   - It only sends from the live site: on Vercel the production deployment, elsewhere (the VPS) a production server whose `NEXTAUTH_URL` is `https://www.techfamz.com`. Local runs, previews and test addresses submit nothing. Submissions show up in Bing Webmaster Tools under IndexNow.
   - The key is public by design. `INDEXNOW_KEY` and the key file in `public/` must match; if the key changes, rename the file too.
   - Submit only real changes. Don't bulk-submit old URLs, and don't submit on page views.
-- **URLs**: the canonical host is `https://www.techfamz.com`, written directly into several files. Keep URL paths and slugs stable: `/blog/[slug]`, `/jobs/[slug]`, `/tid/[tid]`, `/identity`, `/identity/claim`, `/about`, and `/partners`.
+- **URLs**: the canonical host is `https://www.techfamz.com`, written directly into several files. Keep URL paths and slugs stable: `/blog/[slug]`, `/jobs/[slug]`, `/services/[slug]`, `/products/[slug]`, `/about` and `/contact`. `/partners` redirects to `/contact`. The old TID addresses (`/identity`, `/tid/...`) answer 410 with the page `/gone`, from `proxy.ts`. Keep both.
 
 When you change UI:
 - Keep pages server-rendered, so content and metadata stay in the initial HTML.
@@ -152,7 +158,7 @@ The look since December 2026, approved by the owner. Design: `docs/superpowers/s
 - **No pop-up may open by itself.** The WhatsApp pop-up opens only when the visitor clicks its button, because Google treats a self-opening overlay on mobile as an intrusive interstitial.
 - **No animation or UI-effects library, and no new dependency for visual effects.** Use Tailwind, the primitives in `components/ui`, `lucide-react`, and CSS. Brand icons (GitHub, LinkedIn, X and others) come from `components/shared/BrandIcons.tsx`, because lucide-react 1.x has none.
 - **Images go through `next/image`** with `alt` text and either explicit dimensions or `fill` plus `sizes`. Use `priority` only on the single image that is the Largest Contentful Paint element.
-- **Fonts** are three small cuts of Archivo, declared in `app/fonts.ts`: `font-sans` for text, `font-wide` for large headings (`.display` has it), `font-mid` for headings of articles and lists. The wide and mid files exist only in weight 800. Don't go back to one file with the `wdth` axis: it weighed more, and headings moved when it arrived.
+- **Fonts** are three small cuts of Archivo, declared in `app/fonts.ts`: `font-sans` for text, `font-wide` for large headings (`.display` has it), `font-mid` for headings of articles and lists. The wide and mid files exist only in weight 800. Bodoni Moda Italic (`--font-bodoni`) belongs to "Bring the idea." on the front page, nowhere else. Don't go back to one file with the `wdth` axis: it weighed more, and headings moved when it arrived.
 - **After a change to a public page**, run `scripts/compare-seo.mjs`, and `scripts/compare-text.mjs` when text may have moved.
 
 ### Colours
@@ -168,7 +174,7 @@ The look since December 2026, approved by the owner. Design: `docs/superpowers/s
 - The slanted edge goes 48 across for every 59 down. Always use the classes, so the angle stays right: `arm` for a bar with its right end cut (buttons, tags, steps, the selected menu item; it needs a fixed height through `--arm-h`), `arm-next` for the bar that follows in a row, `cut` for a block without its lower right corner, `cut-media` for pictures.
 - Never use the cut on data. Bars in charts are square.
 - One blue arm per section: the main button. Other actions are `outline` buttons, which are underlined text. Text buttons have no icons.
-- Corners are square and nothing has a shadow, gradient, glow or blur: the radius and shadow tokens are 0, so `rounded-*` and `shadow-*` do nothing.
+- Corners are square and nothing has a shadow, gradient, glow or blur: the radius and shadow tokens are 0, so `rounded-*` and `shadow-*` do nothing. The one exception is the hero of the front page (`components/sections/Hero.tsx`), which the owner chose: slanted sheets of light with gradients that move slowly, and stand still with reduced motion.
 
 ### Layout and type
 
@@ -184,7 +190,6 @@ The look since December 2026, approved by the owner. Design: `docs/superpowers/s
 - **Logo:** `components/brand/Logo.tsx`. The shapes are in `lib/brand/logo.ts`, traced from the owner's pictures. After a change there, run `node scripts/make-brand-images.mjs`, which makes the icons, `public/logo.png` and the email logo. `public/og-image.png` was made separately.
 - **Articles:** `className="prose article"` is used by blog posts, job descriptions, the admin editors, and the editor preview. Never add `dark:prose-invert`, because the colours already follow the tokens. Articles sit in a 760px column.
 - **Loading skeletons** (`components/blog/PostCardSkeleton.tsx`, `components/jobs/JobCardSkeleton.tsx`) mirror the real layouts, so content doesn't jump when it streams in. Update them whenever a layout changes.
-- **TID card:** `components/tid/CardFace.tsx` draws every card. The PNG download is `lib/tid/card-image.ts`: it copies the background, the inline SVGs and the words from the page to a canvas. A new kind of decoration on the card (a border, a photo) has to be added there too. After a change to the card, download one and compare it with the page.
 - **Emails** share `components/emails/EmailFrame.tsx`. Mail programs know no CSS variables, so those colours are written out.
 
 ### Admin conventions
@@ -192,7 +197,7 @@ The look since December 2026, approved by the owner. Design: `docs/superpowers/s
 - **Server actions return results, never throw.** Mutations in `app/admin/actions.ts` return `ActionResult<T>` (`{ ok: true, data } | { ok: false, error }`), because production builds hide the messages of errors thrown in server actions. In the client, call them through `runAction(promise, "Saved")` (`components/admin/run-action.ts`): it shows a toast and returns `{ data }`, or `null` on failure. Roll back optimistic updates when it returns `null`. Read actions (`getPosts`, `getJob`, …) still throw `Unauthorized`.
 - **The shell** (`app/admin/(shell)/layout.tsx`) provides the black menu, the phone menu, `ConfirmProvider`, and the sonner `Toaster`, and wraps pages in a padded `<main>`. Pages must not add their own outer padding or background. Navigation is defined once, in `components/admin/AdminNav.tsx`.
 - **Shared kit:** `components/admin/AdminUI.tsx` has the page header, panels, numbers, status, filters, empty states, form errors, field notes and the input and table classes. `useConfirm()` from `components/admin/ConfirmProvider.tsx` replaces `window.confirm`. Both editors use `components/admin/editor/`. Rows of arms (the dashboard's day, the writer's progress) use `components/admin/ArmLane.tsx`.
-- **Dashboard** (`app/admin/(shell)/page.tsx`): the headline says what waits for the owner, `TodayBand.tsx` shows today's writing sessions, `Totals.tsx` the numbers. What they say is decided and tested in `lib/dashboard.ts`.
+- **Dashboard** (`app/admin/(shell)/page.tsx`): the headline says what waits for the owner, `TodayBand.tsx` shows today's writing sessions, `Totals.tsx` the numbers. New enquiries come first. What they say is decided and tested in `lib/dashboard.ts`.
 - **List pages** are server components that fetch their data and pass it to a `*Client.tsx` component, so no data loads in the browser after the page appears.
 - **Analytics** (`/admin/analytics`, `lib/analytics.ts`, `components/admin/BarList.tsx`) is built from existing data only. One period filter scopes every number on the page, and month grouping is done in UTC so server and browser labels match. Charts use one series in `bg-chart`; text uses text tokens, never the series colour. Post views are lifetime totals, because no daily history is stored. Real traffic-over-time needs either a page-view table (a database change, so ask first) or the GA4 Data API.
 - `components/animata/graphs/` holds two adapted charts from Animata under the MIT notice in `components/animata/LICENSE.md`. They are for the admin only.
@@ -201,11 +206,11 @@ The look since December 2026, approved by the owner. Design: `docs/superpowers/s
 
 - In production builds, Next.js replaces the message of an `Error` thrown inside a server action with a generic one. That is why admin mutations return `ActionResult` (see "Admin conventions"). Never show `err.message` from a thrown server-action error to the user.
 - API routes that serve admin data or spend paid quota check the admin session with `getToken`: `GET /api/comments?admin=1`, `POST /api/generate-summary`, and `POST /api/upload`. Any new route of that kind needs the same check, because `proxy.ts` does not cover `/api/*`.
-- Public URLs in `/tid/[tid]` and in the welcome email are built from `NEXTAUTH_URL`.
+- Links in emails are built from `NEXTAUTH_URL`.
 - The Turbopack dev server can keep serving an old compiled `globals.css` after the file changes, even across restarts. If a CSS change doesn't show up in `npm run dev`, stop the server and delete `.next/dev`.
 - `next dev` creates an `AGENTS.md` in the project. Don't commit it.
 - `generated/` is listed in `.gitignore` but its files are already committed. `lint_output*.txt` files are stale output from an old lint run.
-- Lists that are duplicated in several files and must be kept in sync: post categories (`app/admin/actions.ts` and the post editor) and TID roles (`app/api/tid/route.ts` and the claim page).
+- Lists that are duplicated and must be kept in sync: post categories (`app/admin/actions.ts` and the post editor).
 - In `npm run dev`, a class that appears only in a **new** file can be missing from the styles until `app/globals.css` changes. The production build is not affected.
-- `POST /api/views` increments `Post.views` with raw SQL on purpose: `prisma.post.update()` would bump `updatedAt`, which feeds `dateModified` in the JSON-LD and `lastmod` in the sitemap. Keep it that way. When testing in a browser against the real database, still block `/api/views` so test visits are not counted.
-- Copy must describe what the system actually does. TIDs are random IDs, not hashes; nothing is encrypted or "cryptographically" verified; skills are self-reported. What is true: the public `/tid/[tid]` page and its QR code let anyone confirm that a TID exists.
+- `POST /api/views` uses raw SQL on purpose: `prisma.post.update()` would bump `updatedAt`, which feeds `dateModified` in the JSON-LD and `lastmod` in the sitemap. Keep it that way. When testing in a browser against the real database, still block `/api/views` so test visits are not counted.
+- Copy must describe what the company and its products actually do. The seven services, the products' numbers and the steps of a project were confirmed by the owner; ask before you promise more.

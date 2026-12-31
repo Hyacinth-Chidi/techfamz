@@ -143,6 +143,12 @@ exports.Prisma.PostScalarFieldEnum = {
   views: 'views'
 };
 
+exports.Prisma.PostDayScalarFieldEnum = {
+  postId: 'postId',
+  day: 'day',
+  views: 'views'
+};
+
 exports.Prisma.CommentScalarFieldEnum = {
   id: 'id',
   content: 'content',
@@ -180,6 +186,57 @@ exports.Prisma.DeveloperScalarFieldEnum = {
   githubUrl: 'githubUrl',
   country: 'country',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.ServiceScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  line: 'line',
+  audience: 'audience',
+  about: 'about',
+  delivers: 'delivers',
+  proof: 'proof',
+  art: 'art',
+  status: 'status',
+  position: 'position',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProductScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  title: 'title',
+  kind: 'kind',
+  line: 'line',
+  about: 'about',
+  features: 'features',
+  facts: 'facts',
+  url: 'url',
+  linkText: 'linkText',
+  icon: 'icon',
+  pictures: 'pictures',
+  shape: 'shape',
+  featured: 'featured',
+  status: 'status',
+  position: 'position',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.EnquiryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  contact: 'contact',
+  service: 'service',
+  message: 'message',
+  budget: 'budget',
+  status: 'status',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.WriterSettingsScalarFieldEnum = {
@@ -293,9 +350,13 @@ exports.Prisma.JsonNullValueFilter = {
 exports.Prisma.ModelName = {
   User: 'User',
   Post: 'Post',
+  PostDay: 'PostDay',
   Comment: 'Comment',
   Job: 'Job',
   Developer: 'Developer',
+  Service: 'Service',
+  Product: 'Product',
+  Enquiry: 'Enquiry',
   WriterSettings: 'WriterSettings',
   WriterKey: 'WriterKey',
   WriterTopic: 'WriterTopic',

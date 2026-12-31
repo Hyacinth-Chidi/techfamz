@@ -3,8 +3,12 @@ import { getToken } from "next-auth/jwt";
 import type { NextRequest } from "next/server";
 
 export async function proxy(req: NextRequest) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
   const { pathname } = req.nextUrl;
+
+  // The Developer TID ended in 2027. "Gone" makes search engines forget these addresses sooner than "not found".
+  if (/^\/(identity|tid)(\/|$)/.test(pathname)) return NextResponse.rewrite(new URL("/gone", req.url), { status: 410 });
+
+  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
 
   // Protect /admin routes, except the sign-in and password-reset pages
   const isPublicAdminPage = ["/admin/login", "/admin/forgot-password", "/admin/reset-password"].some(
@@ -27,5 +31,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/identity/:path*", "/tid/:path*"],
 };

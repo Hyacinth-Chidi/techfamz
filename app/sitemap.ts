@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getCatalog } from "@/lib/catalog/store";
 import { prisma } from "@/lib/prisma";
 
 // Build the sitemap on every request. Without this, Next.js renders it once at deploy time
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.techfamz.com";
 
-  // Static routes. Their content only changes with a deploy, so they carry no lastModified:
+  // Static routes. Their words only change with a deploy, so they carry no lastModified:
   // search engines trust lastmod only when it is accurate. /blog and /jobs get theirs below.
   const routes: MetadataRoute.Sitemap = [
     {
@@ -22,17 +23,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/identity`,
+      url: `${baseUrl}/services`,
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/identity/claim`,
+      url: `${baseUrl}/products`,
       changeFrequency: "monthly",
-      priority: 0.8,
+      priority: 0.9,
     },
     {
-      url: `${baseUrl}/partners`,
+      url: `${baseUrl}/contact`,
       changeFrequency: "monthly",
       priority: 0.8,
     },
@@ -47,6 +48,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
   ];
+
+  // Services and products that visitors can see. Empty when the database does not answer.
+  const { services, products } = await getCatalog();
+  const catalogRoutes = [...services.map((s) => ({ path: `/services/${s.slug}`, ...s })), ...products.map((p) => ({ path: `/products/${p.slug}`, ...p }))].map((entry) => ({
+    url: `${baseUrl}${entry.path}`,
+    lastModified: new Date(entry.updatedAt),
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }));
+  routes.push(...catalogRoutes);
 
   // Dynamic Blog Posts & Job Listings
   try {

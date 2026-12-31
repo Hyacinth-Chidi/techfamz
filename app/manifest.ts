@@ -1,9 +1,9 @@
 export default function manifest() {
   return {
-    name: "Techfamz — Engineering the Future of African Technology",
+    name: "Techfamz: Software Development Company in Nigeria",
     short_name: "Techfamz",
     description:
-      "A structured technology ecosystem for African developers, engineers, and companies.",
+      "Custom software, websites, web applications, mobile apps and AI, engineered for growing businesses.",
     start_url: "/",
     display: "standalone",
     background_color: "#000000",

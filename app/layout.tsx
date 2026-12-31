@@ -3,34 +3,36 @@ import Script from "next/script";
 import "./globals.css";
 import { fontVariables } from "@/app/fonts";
 import { cn } from "@/lib/utils";
+import { JsonLd } from "@/components/shared/JsonLd";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
+import { SITE_URL } from "@/lib/site";
+import { organizationData } from "@/lib/structured-data";
 
-const baseUrl = "https://www.techfamz.com";
+/** What Google shows for the home page, and other apps when somebody shares the site. */
+const TITLE = "Techfamz: Software Development Company in Nigeria";
+const DESCRIPTION =
+  "Techfamz engineers custom software, websites, web applications, mobile apps and AI solutions for growing businesses. Discuss your project with our team.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(baseUrl),
+  metadataBase: new URL(SITE_URL),
 
   title: {
-    default: "Techfamz — Engineering the Future of African Technology",
+    default: TITLE,
     template: "%s | Techfamz",
   },
 
-  description:
-    "Techfamz is building a structured technology ecosystem designed to unify developers, engineers, and forward-thinking companies across Africa and beyond.",
+  description: DESCRIPTION,
 
   keywords: [
     "Techfamz",
-    "African technology",
-    "developer ecosystem",
-    "tech talent Africa",
-    "TID",
-    "Techfamz Identity",
-    "developer identity",
-    "African developers",
-    "tech community Africa",
-    "software engineering Africa",
-    "developer network",
-    "tech infrastructure",
+    "software development company in Nigeria",
+    "software company in Nigeria",
+    "custom software development",
+    "website development",
+    "web application development",
+    "mobile app development",
+    "AI and automation",
+    "payment integration",
   ],
 
   authors: [{ name: "Techfamz Limited" }],
@@ -44,10 +46,9 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "Techfamz — Engineering the Future of African Technology",
-    description:
-      "A verified, structured, and scalable ecosystem for African tech talent. Join the movement.",
-    url: baseUrl,
+    title: TITLE,
+    description: DESCRIPTION,
+    url: SITE_URL,
     siteName: "Techfamz",
     locale: "en_US",
     type: "website",
@@ -56,16 +57,15 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Techfamz — Engineering the Future of African Technology",
+        alt: "Techfamz: Bring the idea. We engineer the software.",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Techfamz — Engineering the Future of African Technology",
-    description:
-      "A verified, structured, and scalable ecosystem for African tech talent. Join the movement.",
+    title: TITLE,
+    description: DESCRIPTION,
     images: ["/og-image.png"],
     creator: "@techfamz",
   },
@@ -96,33 +96,13 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Techfamz Limited",
-    url: baseUrl,
-    logo: `${baseUrl}/logo.png`,
-    description:
-      "Techfamz is building a structured technology ecosystem designed to unify developers, engineers, and forward-thinking companies across Africa and beyond.",
-    foundingDate: "2024",
-    sameAs: ["https://chat.whatsapp.com/KLihH50meiH8XxvjGsS1cf"],
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "General Inquiry",
-      url: baseUrl,
-    },
-  };
-
   return (
     <html lang="en" className={cn("scroll-smooth", "font-sans", fontVariables)} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="theme-color" content="#000000" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd data={organizationData} />
       </head>
       <body>
         {/* Google tag (gtag.js) */}
