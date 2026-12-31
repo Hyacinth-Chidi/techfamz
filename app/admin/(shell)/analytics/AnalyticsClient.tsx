@@ -3,20 +3,18 @@
 import { useMemo, useState } from "react";
 import BarChart from "@/components/animata/graphs/bar-chart";
 import DonutChart from "@/components/animata/graphs/donut-chart";
-import { PageHeader, Panel, Segmented, StatCard } from "@/components/admin/AdminUI";
+import { Panel, Segmented, StatCard } from "@/components/admin/AdminUI";
 import { BarList } from "@/components/admin/BarList";
 import {
   countByMonth,
-  normalizeLabel,
   percent,
   startOfMonthUTC,
   sumBy,
-  tally,
   topWithOther,
 } from "@/lib/analytics";
 
 export type AnalyticsData = {
-  developers: { createdAt: string; role: string; country: string | null; skills: string[]; hasGithub: boolean }[];
+  enquiries: { createdAt: string; status: string }[];
   posts: {
     title: string;
     slug: string;
@@ -87,7 +85,7 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
 
   const view = useMemo(() => {
     const allDates = [
-      ...data.developers.map((d) => d.createdAt),
+      ...data.enquiries.map((e) => e.createdAt),
       ...data.posts.map((p) => p.createdAt),
       ...data.comments.map((c) => c.createdAt),
     ].map((iso) => new Date(iso));
@@ -95,20 +93,20 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
     const start = range.months ? startOfMonthUTC(now, range.months - 1) : startOfMonthUTC(firstRecord);
     const inRange = (iso: string) => new Date(iso) >= start;
 
-    const developers = data.developers.filter((d) => inRange(d.createdAt));
+    const enquiries = data.enquiries.filter((e) => inRange(e.createdAt));
     const posts = data.posts.filter((p) => inRange(p.createdAt));
     const published = posts.filter((p) => p.published);
     const comments = data.comments.filter((c) => inRange(c.createdAt));
     const jobs = data.jobs.filter((j) => inRange(j.createdAt));
 
     return {
-      developers,
+      enquiries,
       posts,
       published,
       comments,
       jobs,
       views: published.reduce((sum, p) => sum + p.views, 0),
-      registrationsByMonth: countByMonth(developers.map((d) => new Date(d.createdAt)), start, now),
+      enquiriesByMonth: countByMonth(enquiries.map((e) => new Date(e.createdAt)), start, now),
       postsByMonth: countByMonth(published.map((p) => new Date(p.createdAt)), start, now),
       commentsByMonth: countByMonth(comments.map((c) => new Date(c.createdAt)), start, now),
       topPosts: [...published]
@@ -119,21 +117,12 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
         sumBy(published, (p) => p.category?.trim() || "Uncategorized", (p) => p.views),
         6
       ),
-      roles: topWithOther(tally(developers, (d) => d.role), 6),
-      countries: topWithOther(tally(developers, (d) => (d.country ? normalizeLabel(d.country) : null)), 6),
-      skills: tally(developers, (d) => d.skills).slice(0, 8),
     };
   }, [data, now, range.months]);
 
-  const totals = { developers: data.developers.length };
-
   return (
     <>
-      <PageHeader
-        title="Analytics"
-        description="Growth of the TID registry, the blog and the community. Every number below follows the selected period."
-      />
-
+      <h2 className="display mb-3 text-[1.625rem]">Month by month</h2>
       {/* Period filter: scopes everything below it */}
       <div role="group" aria-label="Time period">
         <Segmented value={period} onChange={setPeriod} options={RANGES.map(({ value, label }) => ({ value, label }))} />
@@ -142,9 +131,9 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
       {/* Key numbers */}
       <div className="mt-7 mb-11 grid grid-cols-2 gap-x-7 gap-y-6 sm:grid-cols-3 xl:grid-cols-5">
         <StatCard
-          label="New TID holders"
-          value={count(view.developers.length)}
-          hint={`${totals.developers.toLocaleString("en-US")} in total`}
+          label="Enquiries"
+          value={count(view.enquiries.length)}
+          hint={`${view.enquiries.filter((e) => e.status === "new").length} not answered yet`}
         />
         <StatCard
           label="Posts published"
@@ -170,12 +159,12 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
 
       <div className="grid gap-x-12 gap-y-11 lg:grid-cols-2">
         <ChartPanel
-          title="TID registrations"
-          description="New Techfamz Identities per month"
-          total={view.developers.length}
-          emptyText="No registrations in this period."
+          title="Enquiries"
+          description="What clients sent with the form, per month"
+          total={view.enquiries.length}
+          emptyText="No enquiries in this period."
         >
-          <BarChart items={view.registrationsByMonth} unit="registrations" title="TID registrations per month" />
+          <BarChart items={view.enquiriesByMonth} unit="enquiries" title="Enquiries per month" />
         </ChartPanel>
 
         <ChartPanel
@@ -208,10 +197,10 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
           <div className="flex flex-col gap-5">
             <Meter label="Posts published" part={view.published.length} whole={view.posts.length} unitLabel="posts created" />
             <Meter
-              label="TID holders with a GitHub link"
-              part={view.developers.filter((d) => d.hasGithub).length}
-              whole={view.developers.length}
-              unitLabel="TID holders"
+              label="Enquiries answered"
+              part={view.enquiries.filter((e) => e.status !== "new").length}
+              whole={view.enquiries.length}
+              unitLabel="enquiries"
             />
             <Meter
               label="Comments visible"
@@ -223,22 +212,8 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
         </Panel>
       </div>
 
-      <h2 className="display mt-14 mb-6 text-[1.625rem]">TID holders in this period</h2>
-      <div className="grid gap-x-12 gap-y-11 md:grid-cols-2 xl:grid-cols-3">
-        <Panel title="By role">
-          <BarList rows={view.roles} unit="TID holders" emptyText="No TID holders in this period." />
-        </Panel>
-        <Panel title="By country">
-          <BarList rows={view.countries} unit="TID holders" emptyText="No countries given in this period." />
-        </Panel>
-        <Panel title="Top skills" description="Self-reported, up to 5 per person">
-          <BarList rows={view.skills} unit="TID holders" emptyText="No skills given in this period." />
-        </Panel>
-      </div>
-
       <p className="mt-11 max-w-[75ch] text-sm text-text-muted">
-        Post views are lifetime totals per post; the site does not record daily view history, so views are grouped by
-        each post&apos;s publish month rather than by when the visit happened.
+        In this part, views are the total of each post, grouped by the month in which the post was published.
       </p>
     </>
   );

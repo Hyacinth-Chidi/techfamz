@@ -25,6 +25,8 @@ interface BarChartProps {
   title: string;
   /** Plot height in px (labels are added below) */
   height?: number;
+  /** Writes every so many labels in full, also on a phone. For days, where one letter says nothing. */
+  labelEvery?: number;
   className?: string;
 }
 
@@ -32,7 +34,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 /** With more columns than this, only the highest one shows its value and some months stay unnamed. */
 const ROOM_FOR_LABELS = 12;
 
-export default function BarChart({ items, unit, title, height = 200, className }: BarChartProps) {
+export default function BarChart({ items, unit, title, height = 200, labelEvery: everySo, className }: BarChartProps) {
   const [active, setActive] = useState<number | null>(null);
 
   const max = Math.max(1, ...items.map((i) => i.value));
@@ -40,7 +42,7 @@ export default function BarChart({ items, unit, title, height = 200, className }
   // Room above the tallest column for its value
   const plotHeight = height - 26;
   const crowded = items.length > ROOM_FOR_LABELS;
-  const labelEvery = Math.ceil(items.length / ROOM_FOR_LABELS);
+  const labelEvery = everySo ?? Math.ceil(items.length / ROOM_FOR_LABELS);
   const gap = crowded ? "gap-[2px]" : "gap-1.5 sm:gap-2.5";
 
   return (
@@ -88,7 +90,9 @@ export default function BarChart({ items, unit, title, height = 200, className }
       <div className={cn("mt-2 flex", gap)} aria-hidden="true">
         {items.map((item, i) => (
           <span key={`${item.label}-axis-${i}`} className="min-w-0 flex-1 text-center text-sm whitespace-nowrap text-text-muted">
-            {i % labelEvery === 0 && (
+            {/* Counted from the right, so today always has its label */}
+            {everySo && (items.length - 1 - i) % labelEvery === 0 && <span className="flex justify-center max-sm:text-[0.8125rem] last:justify-end">{item.label}</span>}
+            {!everySo && i % labelEvery === 0 && (
               <>
                 {item.label.slice(0, 1)}
                 {/* Next to each other, whole month names need a wide chart */}

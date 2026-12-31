@@ -1,4 +1,6 @@
+import { VIEWS_TIME_ZONE } from "@/lib/daily-views";
 import { prisma } from "@/lib/prisma";
+import { localDay } from "@/lib/writer/schedule";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
@@ -10,12 +12,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Slug is required" }, { status: 400 });
     }
 
-    // Atomically increment the views count for this post.
+    // Counts the view twice in one step: in the total of the post, and on today's date.
     // Raw SQL on purpose: prisma.post.update() would also bump @updatedAt, and updatedAt
     // feeds dateModified (JSON-LD) and the sitemap lastmod, which must change only on real edits.
-    const updated = await prisma.$executeRaw`UPDATE "Post" SET "views" = "views" + 1 WHERE "slug" = ${slug}`;
+    const counted = await prisma.$executeRaw`
+      WITH "seen" AS (UPDATE "Post" SET "views" = "views" + 1 WHERE "slug" = ${slug} RETURNING "id")
+      INSERT INTO "PostDay" ("postId", "day", "views") SELECT "id", ${localDay(new Date(), VIEWS_TIME_ZONE)}::date, 1 FROM "seen"
+      ON CONFLICT ("postId", "day") DO UPDATE SET "views" = "PostDay"."views" + 1`;
 
-    if (updated === 0) {
+    if (counted === 0) {
       return NextResponse.json({ success: false }, { status: 404 });
     }
 

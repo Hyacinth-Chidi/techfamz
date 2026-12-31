@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { format, formatDistanceToNow } from "date-fns";
 import {
   Eye,
@@ -43,7 +44,7 @@ import {
   StatusBadge,
   EmptyState,
   FilterBar,
-  ListCount,
+  Pager,
   SearchField,
   Segmented,
   adminInputClass,
@@ -52,6 +53,7 @@ import {
 import { Cover } from "@/components/brand/Cover";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
 import { runAction } from "@/components/admin/run-action";
+import { pageOf } from "@/lib/paging";
 import { cn } from "@/lib/utils";
 
 type PostRow = Awaited<ReturnType<typeof getPosts>>[number];
@@ -68,6 +70,8 @@ type PostComment = {
 
 type StatusFilter = "all" | "published" | "draft";
 type CommentsState = "idle" | "loading" | "error" | "ready";
+
+const POSTS_ON_A_PAGE = 10;
 
 // Fixed locale so the server render and the browser agree on number formatting
 const numberFormat = new Intl.NumberFormat("en-US");
@@ -142,10 +146,32 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
 
   const filtersActive = search.trim() !== "" || category !== "" || status !== "all";
 
+  // The page stands in the address, so the browser's back button returns from a post to the same page
+  const list = useRef<HTMLDivElement>(null);
+  const shown = pageOf(filteredPosts, Number(useSearchParams().get("page")), POSTS_ON_A_PAGE);
+
+  function openPage(page: number) {
+    window.history.replaceState(null, "", page > 1 ? `?page=${page}` : window.location.pathname);
+  }
+
+  function turnTo(page: number) {
+    openPage(page);
+    list.current?.scrollIntoView({ block: "start" });
+  }
+
+  /** Another choice above the list starts at its first page again. */
+  function filterBy<T>(set: (value: T) => void) {
+    return (value: T) => {
+      set(value);
+      openPage(1);
+    };
+  }
+
   function clearFilters() {
     setSearch("");
     setCategory("");
     setStatus("all");
+    openPage(1);
   }
 
   function adjustCommentCount(postId: string, update: (count: number) => number) {
@@ -295,11 +321,11 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
 
       {posts.length > 0 && (
         <FilterBar>
-          <SearchField value={search} onChange={setSearch} placeholder="Search title, slug or category" label="Search posts" />
+          <SearchField value={search} onChange={filterBy(setSearch)} placeholder="Search title, slug or category" label="Search posts" />
 
           <select
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={(e) => filterBy(setCategory)(e.target.value)}
             aria-label="Filter by category"
             className={cn(adminInputClass, "md:w-48")}
           >
@@ -313,7 +339,7 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
 
           <Segmented
             value={status}
-            onChange={setStatus}
+            onChange={filterBy(setStatus)}
             options={[
               { value: "all", label: "All" },
               { value: "published", label: `Published (${publishedCount})` },
@@ -347,7 +373,7 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
           />
         ) : (
           <>
-            <div className={adminTable.wrapper}>
+            <div ref={list} className={cn(adminTable.wrapper, "scroll-mt-20 md:scroll-mt-6")}>
               <table className={adminTable.table}>
                 <thead>
                   <tr>
@@ -372,9 +398,10 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredPosts.map((post) => {
+                  {shown.items.map((post) => {
                     const busy = busyPostIds.has(post.id);
                     const commentCount = post._count.comments;
+                    const today = post.days[0]?.views ?? 0;
                     return (
                       <tr key={post.id} className={adminTable.tr}>
                         <td className={cn(adminTable.td, "w-full max-w-0 min-w-36")}>
@@ -391,6 +418,11 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                               <span className="title-link line-clamp-2 leading-snug font-[650] text-text-primary">{post.title}</span>
                               <span className="mt-0.5 flex min-w-0 gap-x-3.5 text-sm text-text-muted">
                                 {post.category && <span className="shrink-0">{post.category}</span>}
+                                {post.published && (
+                                  <span className="shrink-0 sm:hidden">
+                                    {numberFormat.format(post.views)} views{today > 0 && `, ${numberFormat.format(today)} today`}
+                                  </span>
+                                )}
                                 <span className="truncate max-lg:hidden">/blog/{post.slug}</span>
                               </span>
                             </span>
@@ -410,7 +442,11 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                             "hidden text-right tabular-nums text-text-secondary sm:table-cell"
                           )}
                         >
-                          {numberFormat.format(post.views)}
+                          <Link href={`/admin/analytics?post=${post.id}#daily`} title="Views of every day" className="underline-offset-4 hover:underline">
+                            {numberFormat.format(post.views)}
+                            <span className="sr-only"> views of {post.title}</span>
+                            {today > 0 && <span className="block text-sm font-[650] whitespace-nowrap text-accent-blue-light">{numberFormat.format(today)} today</span>}
+                          </Link>
                         </td>
                         <td className={cn(adminTable.td, "hidden text-right sm:table-cell")}>
                           <button
@@ -486,11 +522,7 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                 </tbody>
               </table>
             </div>
-            <ListCount>
-              {filteredPosts.length === posts.length
-                ? plural(posts.length, "post")
-                : `Showing ${filteredPosts.length} of ${plural(posts.length, "post")}`}
-            </ListCount>
+            <Pager page={shown} unit={shown.total === 1 ? "post" : "posts"} onChange={turnTo} />
           </>
         )}
       </Panel>

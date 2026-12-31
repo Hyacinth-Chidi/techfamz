@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Search, X } from "lucide-react";
+import { pageNumbers, type Page } from "@/lib/paging";
 import { cn } from "@/lib/utils";
 
 /*
@@ -190,6 +191,49 @@ export function SearchField({
 /** The line under a list, such as "Showing 3 of 30 posts". */
 export function ListCount({ children }: { children: React.ReactNode }) {
   return <p className="mt-4 text-sm text-text-muted">{children}</p>;
+}
+
+/** Under a list that is split into pages: what is shown, and the way to the other pages. */
+export function Pager({ page, unit, onChange }: { page: Page<unknown>; /** What the list holds, such as "posts". */ unit: string; onChange: (page: number) => void }) {
+  const step = "h-11 cursor-pointer px-1 font-[650] text-accent-blue-light underline-offset-4 hover:underline disabled:cursor-default disabled:text-text-muted disabled:no-underline disabled:opacity-60";
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+      <p className="text-sm text-text-muted" role="status">
+        {page.pages === 1 ? `${page.total} ${unit}` : `${page.from} to ${page.to} of ${page.total} ${unit}`}
+      </p>
+      {page.pages > 1 && (
+        <nav aria-label="Pages" className="flex flex-wrap items-center gap-x-3 sm:gap-x-4">
+          <button type="button" className={step} disabled={page.page === 1} onClick={() => onChange(page.page - 1)}>
+            Previous
+          </button>
+          <ol className="flex items-center">
+            {pageNumbers(page.page, page.pages).map((n, i) => (
+              <li key={n === "gap" ? `gap-${i}` : n}>
+                {n === "gap" ? (
+                  <span className="grid h-11 w-6 place-items-center text-text-muted" aria-hidden="true">
+                    …
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onChange(n)}
+                    aria-label={`Page ${n}`}
+                    aria-current={n === page.page ? "page" : undefined}
+                    className="tab h-11 min-w-9 cursor-pointer px-1.5 text-center tabular-nums sm:min-w-10"
+                  >
+                    {n}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
+          <button type="button" className={step} disabled={page.page === page.pages} onClick={() => onChange(page.page + 1)}>
+            Next
+          </button>
+        </nav>
+      )}
+    </div>
+  );
 }
 
 /** Why a form could not be saved. */

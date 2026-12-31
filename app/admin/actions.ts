@@ -11,6 +11,7 @@ import { generateTID } from "@/lib/tid";
 import { resend } from "@/lib/resend";
 import { TIDWelcomeEmail } from "@/components/emails/TIDWelcomeEmail";
 import { changedPaths, submitToIndexNow } from "@/lib/indexnow";
+import { viewsToday } from "@/lib/post-views";
 import { firstPublishDate } from "@/lib/writer/publish-date";
 
 /**
@@ -67,6 +68,8 @@ export async function getPosts() {
       views: true,
       _count: { select: { comments: true } },
       writerRun: { select: { topicName: true, storyAt: true, firstPublishedAt: true } },
+      // The views of today: one row, or none when nobody has read it yet
+      days: { where: { day: viewsToday() }, select: { views: true } },
     },
   });
 }

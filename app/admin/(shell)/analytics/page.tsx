@@ -1,3 +1,6 @@
+import { DailyViews } from "@/components/admin/DailyViews";
+import { PageHeader } from "@/components/admin/AdminUI";
+import { loadDailyViews } from "@/lib/post-views";
 import { prisma } from "@/lib/prisma";
 import AnalyticsClient, { type AnalyticsData } from "./AnalyticsClient";
 
@@ -7,13 +10,16 @@ export const metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function AnalyticsPage() {
-  const [developers, posts, comments, jobs] = await Promise.all([
-    prisma.developer.findMany({
-      select: { createdAt: true, role: true, country: true, skills: true, githubUrl: true },
-    }),
+export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ post?: string | string[] }> }) {
+  const { post: startWith } = await searchParams;
+  const [daily, firstDay, enquiries, posts, comments, jobs] = await Promise.all([
+    loadDailyViews(30),
+    prisma.postDay.aggregate({ _min: { day: true } }),
+    prisma.enquiry.findMany({ select: { createdAt: true, status: true } }),
     prisma.post.findMany({
+      orderBy: { createdAt: "desc" },
       select: {
+        id: true,
         title: true,
         slug: true,
         category: true,
@@ -29,13 +35,7 @@ export default async function AnalyticsPage() {
 
   // Only plain, serialisable fields go to the client
   const data: AnalyticsData = {
-    developers: developers.map((d) => ({
-      createdAt: d.createdAt.toISOString(),
-      role: d.role,
-      country: d.country,
-      skills: d.skills,
-      hasGithub: Boolean(d.githubUrl),
-    })),
+    enquiries: enquiries.map((e) => ({ createdAt: e.createdAt.toISOString(), status: e.status })),
     posts: posts.map((p) => ({
       title: p.title,
       slug: p.slug,
@@ -49,5 +49,17 @@ export default async function AnalyticsPage() {
     jobs: jobs.map((j) => ({ createdAt: j.createdAt.toISOString(), published: j.published })),
   };
 
-  return <AnalyticsClient data={data} now={new Date().toISOString()} />;
+  const since = firstDay._min.day;
+  return (
+    <>
+      <PageHeader title="Analytics" description="How the blog is read, day by day and month by month, and what else happens on the site." />
+      <DailyViews
+        {...daily}
+        since={since && new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }).format(since)}
+        posts={posts.filter((p) => p.published).map(({ id, title, slug }) => ({ id, title, slug }))}
+        startWith={typeof startWith === "string" ? startWith : undefined}
+      />
+      <AnalyticsClient data={data} now={new Date().toISOString()} />
+    </>
+  );
 }

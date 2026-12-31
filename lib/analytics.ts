@@ -52,30 +52,6 @@ export function countByMonth(dates: Date[], start: Date, end: Date): MonthBucket
   return buckets;
 }
 
-/** "nigeria" / " Nigeria " → "Nigeria", so free-text values group together. */
-export function normalizeLabel(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase());
-}
-
-/** Count items by one or more keys each (e.g. skills), sorted by count, then name. */
-export function tally<T>(items: T[], keys: (item: T) => string | string[] | null | undefined): Tally[] {
-  const counts = new Map<string, number>();
-  for (const item of items) {
-    const raw = keys(item);
-    const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
-    for (const value of new Set(list.map((v) => v.trim()).filter(Boolean))) {
-      counts.set(value, (counts.get(value) ?? 0) + 1);
-    }
-  }
-  return [...counts.entries()]
-    .map(([label, value]) => ({ label, value }))
-    .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
-}
-
 /** Sum a number per key, sorted descending. */
 export function sumBy<T>(items: T[], key: (item: T) => string, amount: (item: T) => number): Tally[] {
   const sums = new Map<string, number>();
