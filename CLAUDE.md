@@ -117,7 +117,7 @@ Tables come from `TableKit` (`@tiptap/extension-table`) in the post editor only;
 
 ### Views
 
-`POST /api/views` adds one to `Post.views` and to today's row in `PostDay`, in one statement. A day starts at midnight in Lagos (`lib/daily-views.ts`). Views from before `PostDay` exist only as a total.
+`POST /api/views` adds one to `Post.views` and to today's row in `PostDay`, in one statement. A day starts at midnight in Lagos (`lib/daily-views.ts`). Views from before `PostDay` exist only as a total. The admin shows them in two places: "+12" beside the total in the posts list, and the 14 day chart on the dashboard. The owner had a bigger section on the Analytics page removed because it was too complicated (31 Dec 2026).
 
 ### Theming
 
@@ -199,7 +199,7 @@ The look since December 2026, approved by the owner. Design: `docs/superpowers/s
 - **Shared kit:** `components/admin/AdminUI.tsx` has the page header, panels, numbers, status, filters, empty states, form errors, field notes and the input and table classes. `useConfirm()` from `components/admin/ConfirmProvider.tsx` replaces `window.confirm`. Both editors use `components/admin/editor/`. Rows of arms (the dashboard's day, the writer's progress) use `components/admin/ArmLane.tsx`.
 - **Dashboard** (`app/admin/(shell)/page.tsx`): the headline says what waits for the owner, `TodayBand.tsx` shows today's writing sessions, `Totals.tsx` the numbers. New enquiries come first. What they say is decided and tested in `lib/dashboard.ts`.
 - **List pages** are server components that fetch their data and pass it to a `*Client.tsx` component, so no data loads in the browser after the page appears.
-- **Analytics** (`/admin/analytics`, `lib/analytics.ts`, `components/admin/BarList.tsx`) is built from existing data only. One period filter scopes every number on the page, and month grouping is done in UTC so server and browser labels match. Charts use one series in `bg-chart`; text uses text tokens, never the series colour. Post views are lifetime totals, because no daily history is stored. Real traffic-over-time needs either a page-view table (a database change, so ask first) or the GA4 Data API.
+- **Analytics** (`/admin/analytics`, `lib/analytics.ts`, `components/admin/BarList.tsx`) is built from existing data only. One period filter scopes every number on the page, and month grouping is done in UTC so server and browser labels match. Charts use one series in `bg-chart`; text uses text tokens, never the series colour. Post views on this page are lifetime totals; the views of each day are not shown here.
 - `components/animata/graphs/` holds two adapted charts from Animata under the MIT notice in `components/animata/LICENSE.md`. They are for the admin only.
 
 ## Known gotchas

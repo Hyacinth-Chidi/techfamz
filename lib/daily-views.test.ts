@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dayChart, lastDays, viewsPerPost } from "./daily-views.ts";
+import { dayChart, lastDays } from "./daily-views.ts";
 
 const LAGOS = "Africa/Lagos";
 const rows = [
@@ -24,20 +24,8 @@ test("adds the views of all posts for each day, and a day without views is zero"
   assert.deepEqual(chart.map((d) => d.value), [0, 7, 1]);
 });
 
-test("can count one post only", () => {
-  assert.deepEqual(dayChart(rows, ["2026-12-30", "2026-12-31"], "b").map((d) => d.value), [2, 0]);
-});
-
 test("names the days in full and in short", () => {
   const [day] = dayChart(rows, ["2026-12-31"]);
   assert.equal(day.fullLabel, "Thursday 31 December");
   assert.equal(day.label, "31 Dec");
-});
-
-test("ranks the posts by their views on those days only", () => {
-  assert.deepEqual(viewsPerPost(rows, ["2026-12-30", "2026-12-31"]), [
-    { postId: "a", views: 6 },
-    { postId: "b", views: 2 },
-  ]);
-  assert.deepEqual(viewsPerPost(rows, ["2026-11-01"]), []);
 });

@@ -88,6 +88,16 @@ function withId(set: ReadonlySet<string>, id: string, present: boolean): Readonl
   return next;
 }
 
+/** "+12": the views since midnight in Lagos. */
+function TodayViews({ count }: { count: number }) {
+  return (
+    <span title="Views today" className="font-[650] text-accent-blue-light">
+      <span aria-hidden="true">+{numberFormat.format(count)}</span>
+      <span className="sr-only">, {numberFormat.format(count)} today</span>
+    </span>
+  );
+}
+
 export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] }) {
   const confirm = useConfirm();
 
@@ -387,7 +397,8 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                       Date
                     </th>
                     <th scope="col" className={cn(adminTable.th, "hidden text-right sm:table-cell")}>
-                      Views
+                      {/* The margin is the room for "+12", so the totals stand under the word */}
+                      <span className="mr-13">Views</span>
                     </th>
                     <th scope="col" className={cn(adminTable.th, "hidden text-right sm:table-cell")}>
                       Comments
@@ -420,7 +431,7 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                                 {post.category && <span className="shrink-0">{post.category}</span>}
                                 {post.published && (
                                   <span className="shrink-0 sm:hidden">
-                                    {numberFormat.format(post.views)} views{today > 0 && `, ${numberFormat.format(today)} today`}
+                                    {numberFormat.format(post.views)} views{today > 0 && <> <TodayViews count={today} /></>}
                                   </span>
                                 )}
                                 <span className="truncate max-lg:hidden">/blog/{post.slug}</span>
@@ -439,14 +450,11 @@ export default function PostsClient({ initialPosts }: { initialPosts: PostRow[] 
                         <td
                           className={cn(
                             adminTable.td,
-                            "hidden text-right tabular-nums text-text-secondary sm:table-cell"
+                            "hidden text-right whitespace-nowrap tabular-nums text-text-secondary sm:table-cell"
                           )}
                         >
-                          <Link href={`/admin/analytics?post=${post.id}#daily`} title="Views of every day" className="underline-offset-4 hover:underline">
-                            {numberFormat.format(post.views)}
-                            <span className="sr-only"> views of {post.title}</span>
-                            {today > 0 && <span className="block text-sm font-[650] whitespace-nowrap text-accent-blue-light">{numberFormat.format(today)} today</span>}
-                          </Link>
+                          {numberFormat.format(post.views)}
+                          <span className="ml-2 inline-block min-w-11 text-left">{today > 0 && <TodayViews count={today} />}</span>
                         </td>
                         <td className={cn(adminTable.td, "hidden text-right sm:table-cell")}>
                           <button

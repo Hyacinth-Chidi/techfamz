@@ -20,21 +20,12 @@ export function lastDays(now: Date, timeZone: string, count: number): string[] {
   return Array.from({ length: count }, (_, i) => new Date(today - (count - 1 - i) * DAY).toISOString().slice(0, 10));
 }
 
-/** One column for each day: all posts together, or one of them. */
-export function dayChart(rows: DayViews[], days: string[], postId?: string) {
+/** One column for each day, all posts together. */
+export function dayChart(rows: DayViews[], days: string[]) {
   const sums = new Map(days.map((day) => [day, 0]));
   for (const row of rows) {
-    if (postId && row.postId !== postId) continue;
     const sum = sums.get(row.day);
     if (sum !== undefined) sums.set(row.day, sum + row.views);
   }
   return days.map((day) => ({ label: short.format(noon(day)), fullLabel: `${weekday.format(noon(day))} ${date.format(noon(day))}`, value: sums.get(day) ?? 0 }));
-}
-
-/** The posts that were read on these days, most read first. */
-export function viewsPerPost(rows: DayViews[], days: string[]): { postId: string; views: number }[] {
-  const wanted = new Set(days);
-  const sums = new Map<string, number>();
-  for (const row of rows) if (wanted.has(row.day)) sums.set(row.postId, (sums.get(row.postId) ?? 0) + row.views);
-  return [...sums].map(([postId, views]) => ({ postId, views })).sort((a, b) => b.views - a.views);
 }

@@ -235,7 +235,7 @@ function NewEnquiries({ enquiries, count }: { enquiries: Dashboard["enquiries"];
 function LastDays({ days }: { days: Dashboard["days"] }) {
   const today = days[days.length - 1].value;
   return (
-    <Panel title="Views per day" description={`${plural(today, "view")} today`} action={{ label: "Analytics", href: "/admin/analytics#daily" }}>
+    <Panel title="Views per day" description={`${plural(today, "view")} today`} action={{ label: "All posts", href: "/admin/posts" }}>
       <BarChart items={days} unit="views" title="Views per day, the last 14 days" height={150} labelEvery={3} />
     </Panel>
   );

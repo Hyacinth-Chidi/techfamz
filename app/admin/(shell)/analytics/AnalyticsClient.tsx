@@ -122,7 +122,6 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
 
   return (
     <>
-      <h2 className="display mb-3 text-[1.625rem]">Month by month</h2>
       {/* Period filter: scopes everything below it */}
       <div role="group" aria-label="Time period">
         <Segmented value={period} onChange={setPeriod} options={RANGES.map(({ value, label }) => ({ value, label }))} />
@@ -213,7 +212,7 @@ export default function AnalyticsClient({ data, now: nowIso }: { data: Analytics
       </div>
 
       <p className="mt-11 max-w-[75ch] text-sm text-text-muted">
-        In this part, views are the total of each post, grouped by the month in which the post was published.
+        Views are the total of each post, grouped by the month in which the post was published.
       </p>
     </>
   );
